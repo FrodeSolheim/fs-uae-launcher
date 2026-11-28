@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import os
 import sys
 import traceback
@@ -31,6 +32,20 @@ from launcher.ui.behaviors.platformbehavior import AMIGA_PLATFORMS
 from launcher.ui.download import DownloadGameWindow, DownloadTermsDialog
 from launcher.ui.launch import LaunchDialog
 from launcher.ui.launcherwindow import LauncherWindow
+
+
+def _load_source(name, path):
+    """Loads the Python source file path as the module name, as
+    imp.load_source did (imp was removed in Python 3.12)."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return module
 
 
 class StringDict(defaultdict):
@@ -254,12 +269,8 @@ class LauncherApp(ApplicationMixin, fsui.Application):
             print("[PLUGINS] Loading", path)
             name = "plugin_" + hashlib.sha1(path.encode("UTF-8")).hexdigest()
             print(name)
-            # noinspection PyDeprecation
-            import imp
-
             try:
-                # noinspection PyDeprecation
-                plugin = imp.load_source(name, path)
+                plugin = _load_source(name, path)
                 print("[PLUGINS] Name:", getattr(plugin, "name", ""))
                 print("[PLUGINS] Version:", getattr(plugin, "version", ""))
                 plugin.fsgs = fsgs
