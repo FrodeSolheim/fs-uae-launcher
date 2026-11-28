@@ -11,7 +11,7 @@ from typing import Dict, Tuple
 import fsboot
 from fsbc.signal import Signal
 from fsbc.util import Version
-from launcher.version import VERSION
+from launcher.version import VERSION, base_version, is_development_version
 
 
 class Settings(object):
@@ -241,6 +241,8 @@ def set_path(path: str) -> None:
 def fix_settings(settings, version_str):
     """Fix settings, based on the version used top save the newly loaded
     settings."""
+    if is_development_version(version_str):
+        version_str = base_version(version_str)
     old = Version(version_str)
     if old < Version("2.9.10"):
         if settings.get("fullscreen_mode"):
