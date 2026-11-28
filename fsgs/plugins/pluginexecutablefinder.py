@@ -7,6 +7,8 @@ from fsbc.system import System
 X86_MACHINES = ["x86", "i386", "i486", "i586", "i686"]
 X86_64_MACHINES = ["x86_64", "x86-64", "amd64"]
 X86_ANY_MACHINES = X86_MACHINES + X86_64_MACHINES
+# Linux reports aarch64, macOS arm64.
+ARM64_MACHINES = ["aarch64", "arm64"]
 
 # Mapping between executable name and plugin
 known_executables = {
@@ -195,7 +197,11 @@ def arch_name() -> str:
             return "x86-64"
         else:
             return "x86"
-    # FIXME: arm7/8 and ARM64
+    if (
+        platform.machine().lower() in ARM64_MACHINES
+        and platform.architecture()[0] == "64bit"
+    ):
+        return "ARM64"
     return "Unknown"
 
 

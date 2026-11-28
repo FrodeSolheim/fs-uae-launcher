@@ -10,6 +10,8 @@ Version 3.2.36:
 * Fixed .7z archives, which could not be read.
 * Fixed loading plugins (.py files in the System directory), which failed with
   Python 3.12 and newer.
+* Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon):
+  the launcher looked in an "Unknown" folder instead of "ARM64".
 
 Version 3.2.35:
 

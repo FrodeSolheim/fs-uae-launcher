@@ -14,6 +14,8 @@ from fsgs.FSGSDirectories import FSGSDirectories
 X86_MACHINES = ["x86", "i386", "i486", "i586", "i686"]
 X86_64_MACHINES = ["x86_64", "x86-64", "amd64"]
 X86_ANY_MACHINES = X86_MACHINES + X86_64_MACHINES
+# Linux reports aarch64, macOS arm64.
+ARM64_MACHINES = ["aarch64", "arm64"]
 
 logger = logging.getLogger("PLUGINS")
 
@@ -106,6 +108,13 @@ class Plugin(BasePlugin):
                 return "x86-64"
             else:
                 return "x86"
+        elif (
+            platform.machine().lower() in ARM64_MACHINES
+            and platform.architecture()[0] == "64bit"
+        ):
+            if pretty:
+                return "ARM64"
+            return "arm64"
         else:
             if pretty:
                 return "Unknown"
