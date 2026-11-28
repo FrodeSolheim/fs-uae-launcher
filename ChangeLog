@@ -7,6 +7,7 @@ Version 3.2.36:
 * The latest development build is available from the "dev" pre-release on
   GitHub.
 * The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
+* Fixed .7z archives, which could not be read.
 * Fixed loading plugins (.py files in the System directory), which failed with
   Python 3.12 and newer.
 
