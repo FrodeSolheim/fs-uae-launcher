@@ -50,7 +50,7 @@ FS-UAE Launcher version 3.2.36-dev.20261126T1656+gb96cb28950
   Commit: b96cb28950cdba8504238a36a19d6a53af824f18
   Build date: 2026-11-26 17:10:07 UTC
   Build environment: Ubuntu 22.04.5 LTS; GitHub Actions runner image ubuntu22 20261109.1.0
-  Running with: Python 3.12.15, Qt 6.9.0 (PyQt6 6.9.0) (frozen), on Linux-6.8.0-1017-azure-x86_64-with-glibc2.35
+  Running with: Python 3.14.8, Qt 6.9.2 (PyQt6 6.9.1) (frozen), on Linux-6.8.0-1017-azure-x86_64-with-glibc2.35
 ```
 
 The build writes the version and identity to `launcher/build_info.py` (not
@@ -94,6 +94,23 @@ pushes, pull requests, tags and manual runs.
   earlier push that finishes later does not replace a newer one. Since the
   tag moves, `git fetch --tags` in a clone with an older `dev` tag needs
   `--force`.
+
+## Python and the dependencies
+
+Every platform is bundled the same way: `uv python install` installs the
+Python that `.python-version` names (3.14), `uv sync` installs the locked
+dependencies (`uv.lock`), and PyInstaller bundles both. The Python is a
+python-build-standalone build that uv downloads, the same kind on Linux,
+macOS and Windows (where MSYS2 only provides make, dos2unix, tar and zip);
+nothing builds Python. Each uv version knows a fixed set of these builds, so
+the uv version pinned in the workflow (`setup-uv`) decides the exact Python
+release and the OpenSSL it comes with: raise it from time to time to get
+their fixes.
+
+The newest Qt is not always wanted: Qt (`PyQt6-Qt6`) sets the oldest macOS
+and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
+6.10 and 6.11 macOS 13 and glibc 2.34, and 6.12 macOS 14.4, so
+`pyproject.toml` keeps PyQt6 at 6.9 for now.
 
 ## Making a release
 
