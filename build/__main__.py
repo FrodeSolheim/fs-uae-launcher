@@ -2,6 +2,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
+import zipfile
 from pathlib import Path
 
 from build import version as build_version
@@ -502,23 +504,35 @@ def dist_archive_path():
 
 
 def archive():
+    """The Linux (.tar.xz) or Windows (.zip) archive, with the contents of
+    the bundle folder and no top folder, as FS-UAE 3's and FS-UAE 5's
+    archives: unpacking it and FS-UAE 3's into one folder puts the two
+    programs side by side."""
+    if macos:
+        return
     package = getPackageInformation()
+    bundle_dir = os.path.join("build", "_build", package.pretty_name)
+    path = dist_archive_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        os.remove(path)
+    names = sorted(os.listdir(bundle_dir))
     if windows:
-        # archive_file = archive_base_name + ".zip"
-        archive_format = "zip"
-    elif macos:
-        archive_format = ""
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name in names:
+                top = os.path.join(bundle_dir, name)
+                zf.write(top, name)
+                for dir_path, dir_names, file_names in os.walk(top):
+                    dir_names.sort()
+                    for item in dir_names + sorted(file_names):
+                        item_path = os.path.join(dir_path, item)
+                        arcname = os.path.relpath(item_path, bundle_dir)
+                        zf.write(item_path, arcname.replace(os.sep, "/"))
     else:
-        archive_format = "xztar"
-
-    if archive_format:
-        archive = shutil.make_archive(
-            os.path.join("build", "_dist", archive_base_name()),
-            archive_format,
-            os.path.join("build", "_build"),
-            package.pretty_name,
-        )
-        print(archive)
+        with tarfile.open(path, "w:xz") as tf:
+            for name in names:
+                tf.add(os.path.join(bundle_dir, name), arcname=name)
+    print(path)
 
 
 def build_dmg():

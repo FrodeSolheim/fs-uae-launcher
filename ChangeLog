@@ -17,6 +17,7 @@ Version 3.2.36:
   program and its libraries are in Libs/<triplet>: Libs/x86_64-linux-gnu,
   Libs/aarch64-linux-gnu or Libs/x86_64-pc-windows-msvc (was <os>/<arch>,
   for example Windows/x86-64), with PyInstaller's libraries in _internal.
+  As FS-UAE 5's, the archives have no top folder.
 * FS-UAE is no longer a plugin: the launcher finds FS-UAE 3 only in its own
   installation. Unpack the FS-UAE 3 download of the same version into the
   launcher's folder (Linux and Windows; it is then in the launcher's
