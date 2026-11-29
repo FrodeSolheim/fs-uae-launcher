@@ -20,7 +20,11 @@
 #error TRIPLET must be defined
 #endif
 
-#define REAL_EXE "Libs/" TRIPLET "/fs-uae-launcher"
+// The path is kept in the program as one string (used), so that it can be
+// found there (strings, a dist check): GCC copies a constant string from
+// instructions, in pieces.
+__attribute__((used)) static const char REAL_EXE[] =
+    "Libs/" TRIPLET "/fs-uae-launcher";
 
 int main(int argc, char **argv)
 {
