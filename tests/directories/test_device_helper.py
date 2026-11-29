@@ -8,15 +8,15 @@ otherwise. A helper that fails is reported with its exit code and error.
 
 Runs FS-UAE Launcher's startup and its device listings in an isolated
 per-user environment (HOME and the XDG directories in a temporary
-directory), with a stand-in helper in plugins_dir that prints the
-FS_UAE_BASE_DIR it was given. Linux only (the stand-in is a script). Run
+directory), with a stand-in helper in FS-UAE Launcher's own folder (where
+it looks for FS-UAE 3's programs) that prints the FS_UAE_BASE_DIR it was
+given. Linux only (the stand-in is a script). Run
 from the repository's root with:
 
   python3 -m unittest tests.directories.test_device_helper -v
 """
 
 import os
-import platform
 import subprocess
 import sys
 import tempfile
@@ -24,12 +24,6 @@ import unittest
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-ARCH_NAMES = {
-    "x86_64": "x86-64",
-    "amd64": "x86-64",
-    "aarch64": "ARM64",
-    "arm64": "ARM64",
-}
 
 # Runs as a script, so that its folder is FS-UAE Launcher's executable
 # directory (where the portable lookup starts).
@@ -60,21 +54,12 @@ print("# End")
 @unittest.skipUnless(sys.platform.startswith("linux"), "Linux only")
 class DeviceHelperTestCase(unittest.TestCase):
     def setUp(self) -> None:
-        arch = ARCH_NAMES.get(platform.machine().lower())
-        if arch is None:
-            self.skipTest(f"no plugin folder for {platform.machine()}")
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.home = self.root / "home"
         self.home.mkdir()
         self.data_dir = self.home / ".local/share/FS-UAE"
-        self.plugins_dir = self.root / "Plugins"
-        helper = self.plugins_dir / "FS-UAE/Linux" / arch
-        helper = helper / "fs-uae-device-helper"
-        helper.parent.mkdir(parents=True)
-        helper.write_text(STAND_IN, "UTF-8")
-        helper.chmod(0o755)
         self.env = {
             key: value
             for key, value in os.environ.items()
@@ -92,7 +77,7 @@ class DeviceHelperTestCase(unittest.TestCase):
     def write_paths_ini(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "Paths.ini").write_text(
-            f"[paths]\nbase_dir = .\nplugins_dir = {self.plugins_dir}\n",
+            "[paths]\nbase_dir = .\n",
             "UTF-8",
         )
 
@@ -104,6 +89,9 @@ class DeviceHelperTestCase(unittest.TestCase):
         program_dir.mkdir(parents=True, exist_ok=True)
         script = program_dir / "devices.py"
         script.write_text(SCRIPT, "UTF-8")
+        helper = program_dir / "fs-uae-device-helper"
+        helper.write_text(STAND_IN, "UTF-8")
+        helper.chmod(0o755)
         process = subprocess.run(
             [sys.executable, str(script), *args],
             cwd=self.root,

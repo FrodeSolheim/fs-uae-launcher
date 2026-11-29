@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 from functools import lru_cache
-from typing import Dict, Optional, Tuple
+from typing import Dict, MutableMapping, Optional, Tuple
 
 from fsboot import directories
 
@@ -31,8 +31,26 @@ def init() -> None:
     _cwd = os.getcwd()
     _argv = sys.argv.copy()
 
+    # The bootloader changes LD_LIBRARY_PATH on Linux and the BSDs.
+    if is_frozen() and sys.platform not in ("win32", "darwin"):
+        restore_library_path(os.environ)
     setup_python_path()
     print("sys.path =", sys.path)
+
+
+def restore_library_path(env: MutableMapping[str, str]) -> None:
+    """Undoes what PyInstaller's bootloader did to LD_LIBRARY_PATH (Linux),
+    so that the programs the launcher starts (FS-UAE, the other emulators,
+    xdg-open, ...) inherit the user's environment. The bootloader puts its
+    own library folder first, saving the old value, if any, in
+    LD_LIBRARY_PATH_ORIG; LD_LIBRARY_PATH is searched before a program's
+    rpath, so FS-UAE would otherwise use the launcher's copies of libraries
+    with the same names. The launcher itself is not affected: the dynamic
+    loader reads LD_LIBRARY_PATH only when the process starts."""
+    if "LD_LIBRARY_PATH_ORIG" in env:
+        env["LD_LIBRARY_PATH"] = env.pop("LD_LIBRARY_PATH_ORIG")
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
 
 
 def set(key: str, value: str) -> None:

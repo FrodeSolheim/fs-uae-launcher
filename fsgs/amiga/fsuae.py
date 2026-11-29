@@ -40,7 +40,10 @@ class FSUAE(object):
         if macosx:
             parts = exe.split("/")
             print("parts", parts)
-            if parts[-3:] == ["Contents", "MacOS", "fs-uae"]:
+            if parts[-3:-1] == ["Contents", "MacOS"] and parts[-1] in (
+                "fs-uae",
+                "fs-uae-3",
+            ):
                 app_bundle = "/".join(parts[:-3])
                 print("app", app_bundle)
 

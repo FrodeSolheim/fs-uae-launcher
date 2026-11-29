@@ -31,8 +31,11 @@ from build.lib import (
 BUILD_INFO_PATH = "launcher/build_info.py"
 
 # On Linux and Windows, fs-uae-launcher(.exe) and everything PyInstaller
-# bundles with it go in Libs/<triplet>, with a proxy (build/linux/proxy.c,
-# build/windows/proxy.c) as Launcher(.exe) at the top. The Linux triplets are
+# bundles with it (in _internal, PyInstaller's default) go in Libs/<triplet>.
+# The libraries stay in _internal so that FS-UAE 3, which may share the
+# folder on Linux and finds libraries in its own folder first, does not use
+# the ones bundled here. A proxy (build/linux/proxy.c,
+# build/windows/proxy.c) is Launcher(.exe) at the top. The Linux triplets are
 # FS-UAE's. The Windows triplet is the LLVM/Rust name for the MSVC ABI, since
 # the bundled Python (python-build-standalone) is built with MSVC; FS-UAE's
 # MinGW builds use Libs/x86_64-w64-mingw32. The Windows proxy names the path
@@ -192,10 +195,6 @@ def build():
         args.append("--windowed")
     if windows:
         args.extend(["--icon", "../../../icon/fs-uae-launcher.ico"])
-    if not macos:
-        # Everything next to fs-uae-launcher(.exe), not in _internal, since
-        # the whole directory becomes Libs/<triplet> (see bundle).
-        args.extend(["--contents-directory", "."])
     if macos:
         args.extend(
             ["--osx-bundle-identifier", "no.fengestad.fs-uae-launcher"]
@@ -207,9 +206,7 @@ def build():
         run(args)
     finally:
         os.remove(BUILD_INFO_PATH)
-    internal_dir = os.path.join(dist_dir, "fs-uae-launcher")
-    if macos:
-        internal_dir = os.path.join(internal_dir, "_internal")
+    internal_dir = os.path.join(dist_dir, "fs-uae-launcher", "_internal")
 
     _remove_unwanted_pyqt_files(os.path.join(internal_dir))
 
@@ -328,7 +325,8 @@ def bundle():
         if os.path.exists(bundle_dir):
             shutil.rmtree(bundle_dir)
         # Two levels down like <os>/<arch> before, so the launcher still
-        # finds Locale and Resources (../..) and FS-UAE (../../..).
+        # finds Locale and Resources (../..), and FS-UAE 3 next to it in
+        # Libs (see fsgs/plugins/pluginexecutablefinder.py).
         bin_dir = os.path.join(bundle_dir, "Libs", libs_triplet())
 
         src = f"build/_build/pyinstaller/{package.name}"
@@ -340,6 +338,18 @@ def bundle():
             build_windows_proxy(os.path.join(bundle_dir, "Launcher.exe"))
         else:
             build_linux_proxy(os.path.join(bundle_dir, "Launcher"))
+
+        # The readme, named after the program (FS-UAE 3's is FS-UAE.txt),
+        # with Windows line endings on Windows.
+        with open("build/Launcher.txt", encoding="UTF-8") as f:
+            readme = f.read()
+        with open(
+            os.path.join(bundle_dir, "Launcher.txt"),
+            "w",
+            encoding="UTF-8",
+            newline="\r\n" if windows else "\n",
+        ) as f:
+            f.write(readme)
 
         resources_dir = os.path.join(bundle_dir, "Resources")
         os.makedirs(resources_dir)

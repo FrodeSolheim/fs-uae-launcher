@@ -9,11 +9,11 @@ must not. FS-UAE 3's log says which lookup step won and which Paths.ini it
 read; the configuration FS-UAE Launcher wrote for it is checked separately,
 since its kickstarts_dir and other *_dir keys override what FS-UAE 3 finds.
 
-FS-UAE 3 is installed outside the tree FS-UAE Launcher runs from, in a
-plugins_dir that every Paths.ini here names, so that in portable mode only
-the base_dir FS-UAE Launcher passes can lead it to the portable directory.
-Its fs-uae-device-helper, which FS-UAE Launcher runs to list the input
-devices before the launch, is installed beside it: it takes no base_dir
+FS-UAE 3 is installed next to FS-UAE Launcher (as a symbolic link to the
+build), where FS-UAE Launcher looks for it, so in portable mode it is in
+the portable directory too, as when the two downloads are unpacked into one
+folder. Its fs-uae-device-helper, which FS-UAE Launcher runs to list the
+input devices before the launch, is installed beside it: it takes no base_dir
 option, so FS-UAE Launcher gives it the same lookup through
 FS_UAE_BASE_DIR, and a chosen or portable run leaves the per-user data
 directory alone (an invalid Paths.ini there must not stop the helper).
@@ -28,7 +28,6 @@ with:
 
 import ast
 import os
-import platform
 import signal
 import subprocess
 import sys
@@ -41,13 +40,6 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 TIMEOUT = 60
 # FS-UAE 3 logs this after its directories and the *_dir options are set.
 LAST_LINE = "[PLUGINS] Initializing"
-# FS-UAE Launcher's names for the plugin folders it looks in.
-ARCH_NAMES = {
-    "x86_64": "x86-64",
-    "amd64": "x86-64",
-    "aarch64": "ARM64",
-    "arm64": "ARM64",
-}
 # The directories FS-UAE Launcher passes, by their folder names on a new
 # system (floppies_dir is the launch's temporary folder).
 DIR_NAMES = {
@@ -127,7 +119,6 @@ def fs_uae_3_log(config: dict[str, str]) -> str:
 @unittest.skipUnless(sys.platform.startswith("linux"), "Linux only")
 class CrossProductTestCase(unittest.TestCase):
     fs_uae_3: Path
-    arch: str
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -136,13 +127,7 @@ class CrossProductTestCase(unittest.TestCase):
             raise unittest.SkipTest(
                 "FS_UAE_3 is not the path to a built FS-UAE 3"
             )
-        arch = ARCH_NAMES.get(platform.machine().lower())
-        if arch is None:
-            raise unittest.SkipTest(
-                f"no plugin folder for {platform.machine()}"
-            )
         cls.fs_uae_3 = Path(executable).resolve()
-        cls.arch = arch
 
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="fs-uae-cross-product-")
@@ -151,14 +136,11 @@ class CrossProductTestCase(unittest.TestCase):
         self.home = self.root / "home"
         self.home.mkdir()
         self.data_dir = self.home / ".local/share/FS-UAE"
+        # Named by every Paths.ini here, and passed on to FS-UAE 3.
         self.plugins_dir = self.root / "Plugins"
-        fs_uae_3 = self.plugins_dir / "FS-UAE/Linux" / self.arch / "fs-uae"
-        fs_uae_3.parent.mkdir(parents=True)
-        fs_uae_3.symlink_to(self.fs_uae_3)
-        helper = self.fs_uae_3.parent / "fs-uae-device-helper"
-        if not helper.is_file():
+        self.helper = self.fs_uae_3.parent / "fs-uae-device-helper"
+        if not self.helper.is_file():
             self.skipTest(f"no fs-uae-device-helper next to {self.fs_uae_3}")
-        (fs_uae_3.parent / helper.name).symlink_to(helper)
         (self.root / "tmp").mkdir()
         self.env = {
             key: value
@@ -179,10 +161,12 @@ class CrossProductTestCase(unittest.TestCase):
 
     def install_launcher(self, prefix: Path) -> Path:
         """FS-UAE Launcher installed in <prefix>/bin, with its resources in
-        <prefix>/share."""
+        <prefix>/share, and FS-UAE 3 and its device helper beside it."""
         launcher = prefix / "bin/fs-uae-launcher"
         launcher.parent.mkdir(parents=True)
         launcher.symlink_to(ROOT_DIR / "fs-uae-launcher")
+        (prefix / "bin/fs-uae").symlink_to(self.fs_uae_3)
+        (prefix / "bin/fs-uae-device-helper").symlink_to(self.helper)
         share = prefix / "share/fs-uae-launcher"
         share.parent.mkdir(parents=True)
         share.symlink_to(ROOT_DIR / "share/fs-uae-launcher")
@@ -328,10 +312,11 @@ class CrossProductTestCase(unittest.TestCase):
             sorted(p.name for p in self.data_dir.iterdir()), ["Paths.ini"]
         )
 
-        # FS-UAE 3, outside the portable directory, finds it only through
-        # the base_dir passed, which makes it a chosen base directory.
+        # FS-UAE 3, installed with FS-UAE Launcher in the portable
+        # directory, is given it as base_dir, which makes it a chosen base
+        # directory.
         exe_dir = Path(run.dirs["executable's directory"])
-        self.assertFalse(exe_dir.is_relative_to(portable), exe_dir)
+        self.assertEqual(exe_dir, portable / "bin")
         roms_dir = portable / "Portable ROMs"
         self.assertEqual(run.lookup, ("chosen", "read", str(paths_ini)))
         self.assertEqual(run.dirs["roms_dir"], str(roms_dir))

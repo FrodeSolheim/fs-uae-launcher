@@ -16,7 +16,19 @@ Version 3.2.36:
   Launcher (Linux) or Launcher.exe (Windows) at the top of the folder. The
   program and its libraries are in Libs/<triplet>: Libs/x86_64-linux-gnu,
   Libs/aarch64-linux-gnu or Libs/x86_64-pc-windows-msvc (was <os>/<arch>,
-  for example Windows/x86-64).
+  for example Windows/x86-64), with PyInstaller's libraries in _internal.
+* FS-UAE is no longer a plugin: the launcher finds FS-UAE 3 only in its own
+  installation. Unpack the FS-UAE 3 download of the same version into the
+  launcher's folder (Linux and Windows; it is then in the launcher's
+  Libs/<triplet> on Linux, Libs/x86_64-w64-mingw32 on Windows), or put
+  FS-UAE.app next to the launcher's app (macOS); a system install finds it
+  next to the launcher in /usr/bin. fs-uae-3 is found before fs-uae.
+  FS-UAE 3 in the Plugins or System folder, or in an FS-UAE folder next to
+  the launcher's, is not found any more.
+* Launcher.txt, a readme, in the Linux and Windows downloads.
+* Fixed FS-UAE and the other programs started by the Linux download using
+  the launcher's bundled libraries instead of their own or the system's
+  (PyInstaller's LD_LIBRARY_PATH is now undone at startup).
 
 Version 3.2.35:
 

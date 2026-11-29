@@ -11,19 +11,35 @@ X86_ANY_MACHINES = X86_MACHINES + X86_64_MACHINES
 # Linux reports aarch64, macOS arm64.
 ARM64_MACHINES = ["aarch64", "arm64"]
 
-# Mapping between executable name and plugin
+# Mapping between executable name and plugin, for the emulators that are
+# plugins. FS-UAE is not a plugin (see fs_uae_3_executables).
 known_executables = {
     "dosbox": "DOSBox",
     "dosbox-staging": "DOSBox-Staging",
     "fs-fuse": "FS-Fuse",
-    "fs-uae": "FS-UAE",
-    "fs-uae-device-helper": "FS-UAE",
     "fuse": "Fuse",
     "hatari": "Hatari",
     "mame": "MAME",
     "mednafen": "Mednafen",
     "x64sc": "Vice",
 }
+
+# FS-UAE 3's programs, found only in the launcher's own installation (and in
+# development mode in the sibling project folders), not as plugins. Each
+# with the names to look for, in order, in each place: the -3 suffix where
+# FS-UAE 3 can be installed next to FS-UAE 5 (a system package that installs
+# /usr/bin/fs-uae-3, for example), and the old names elsewhere.
+fs_uae_3_executables = {
+    "fs-uae": ["fs-uae-3", "fs-uae"],
+    "fs-uae-device-helper": ["fs-uae-device-helper-3", "fs-uae-device-helper"],
+}
+
+# FS-UAE 3's app bundle on macOS, its project folder in development mode.
+FS_UAE_3_NAME = "FS-UAE"
+
+# On Windows, FS-UAE 3 is in Libs/<this triplet>, next to the launcher's
+# Libs/x86_64-pc-windows-msvc (see build/__main__.py).
+FS_UAE_3_WINDOWS_TRIPLET = "x86_64-w64-mingw32"
 
 
 class PluginExecutableFinder:
@@ -43,14 +59,10 @@ def find_executable(name: str):
         exe_file = find_executable_in_development_project_dir(name)
         if exe_file:
             return exe_file
-    exe_file = find_executable_in_plugins_dir(name)
+    exe_file = find_executable_in_own_installation(name)
     if exe_file:
         return exe_file
-    if System.macos and fsboot.is_frozen():
-        exe_file = find_executable_in_side_by_side_app_bundle(name)
-        if exe_file:
-            return exe_file
-    exe_file = find_executable_side_by_side(name)
+    exe_file = find_executable_in_plugins_dir(name)
     if exe_file:
         return exe_file
     exe_file = find_executable_in_side_by_side_plugin(name)
@@ -61,7 +73,10 @@ def find_executable(name: str):
 
 def find_executable_in_development_project_dir(name: str):
     print("- Find executable in development project dir")
-    plugin_name = known_executables.get(name)
+    if name in fs_uae_3_executables:
+        plugin_name = FS_UAE_3_NAME
+    else:
+        plugin_name = known_executables.get(name)
     if plugin_name is None:
         return None
     project_dir_name = plugin_name.lower()
@@ -104,16 +119,35 @@ def find_executable_in_plugins_dir(name: str):
     return None
 
 
-def find_executable_in_side_by_side_app_bundle(name: str):
-    print("- Find executable in side-by-side app bundle")
-    plugin_name = known_executables.get(name)
-    if plugin_name is None:
-        return None
-    exe_file = path.join(
-        fsboot.app_dir(), f"{plugin_name}.app", "Contents", "MacOS", name
-    )
-    if check_executable(exe_file):
-        return exe_file
+def find_executable_in_own_installation(name: str):
+    """Finds the executable in the launcher's own installation: on macOS in
+    the app bundle next to the launcher's (FS-UAE.app), on Windows in
+    Libs/x86_64-w64-mingw32 next to the launcher's Libs folder, and
+    elsewhere in the launcher's own folder (Libs/<triplet>, or /usr/bin in
+    a system install)."""
+    print("- Find executable in own installation")
+    names = fs_uae_3_executables.get(name, [name])
+    if System.macos and fsboot.is_frozen():
+        if name in fs_uae_3_executables:
+            app_name = FS_UAE_3_NAME
+        else:
+            app_name = known_executables.get(name)
+        if app_name is None:
+            return None
+        bin_dir = path.join(
+            fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS"
+        )
+    elif System.windows:
+        bin_dir = path.join(
+            fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET
+        )
+    else:
+        bin_dir = fsboot.executable_dir()
+    for exe_name in names:
+        exe_file = path.join(bin_dir, get_exe_name(exe_name))
+        if check_executable(exe_file):
+            return exe_file
+    return None
 
 
 def find_executable_in_side_by_side_plugin(name: str):
@@ -151,14 +185,6 @@ def find_executable_in_dir_or_app(name: str, dir: str, plugin_name: str):
         if check_executable(exe_file):
             return exe_file
     return None
-
-
-def find_executable_side_by_side(name: str):
-    """Find executable side by side, for example in /usr/bin or similar."""
-    print("- Find executable side-by-side")
-    exe_file = path.join(fsboot.executable_dir(), get_exe_name(name))
-    if check_executable(exe_file):
-        return exe_file
 
 
 def get_exe_name(name: str) -> str:

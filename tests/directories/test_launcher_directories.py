@@ -325,41 +325,42 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             if line.startswith("result ")
         ]
 
-    def find_fs_uae(self) -> str:
-        """The FS-UAE 3 executable FS-UAE Launcher finds."""
+    def find_executable(self, name: str = "fs-uae") -> str:
+        """The executable FS-UAE Launcher finds for name, or "None"."""
         (found,) = self.run_python(
             "from fsgs.plugins.pluginexecutablefinder import find_executable\n"
-            "print_result(find_executable('fs-uae'))\n"
+            f"print_result(find_executable({name!r}))\n"
         )
         return found
 
-    def add_fs_uae(self, plugins_dir: Path) -> str:
-        """FS-UAE 3 as a plugin in plugins_dir."""
+    def add_plugin(
+        self, plugins_dir: Path, plugin: str = "Hatari", name: str = "hatari"
+    ) -> str:
+        """The emulator name as the plugin plugin in plugins_dir."""
         from fsgs.plugins.pluginexecutablefinder import arch_name, os_name
 
-        bin_dir = plugins_dir / "FS-UAE" / os_name() / arch_name()
+        bin_dir = plugins_dir / plugin / os_name() / arch_name()
         if sys.platform == "darwin":
-            exe = bin_dir / "FS-UAE.app/Contents/MacOS/fs-uae"
+            exe = bin_dir / f"{plugin}.app/Contents/MacOS/{name}"
         else:
-            exe = bin_dir / "fs-uae"
-        exe.parent.mkdir(parents=True)
+            exe = bin_dir / name
+        exe.parent.mkdir(parents=True, exist_ok=True)
         exe.write_bytes(b"")
         return str(exe)
 
-    def test_fs_uae_found_in_plugins_dir_first(self) -> None:
+    def test_plugin_found_in_plugins_dir_first(self) -> None:
         base = self.data_dir
         base.mkdir(parents=True)
         (base / "Paths.ini").write_text(
             "[paths]\nbase_dir = .\nplugins_dir = My plugins\n", "UTF-8"
         )
-        expected = self.add_fs_uae(base / "My plugins")
-        self.add_fs_uae(base / "System")
-        self.add_fs_uae(base / "Plugins")
-        (self.root / "fs-uae").write_bytes(b"")
+        expected = self.add_plugin(base / "My plugins")
+        self.add_plugin(base / "System")
+        self.add_plugin(base / "Plugins")
 
-        self.assertEqual(self.find_fs_uae(), expected)
+        self.assertEqual(self.find_executable("hatari"), expected)
 
-    def test_fs_uae_found_in_legacy_plugin_dirs_in_order(self) -> None:
+    def test_plugin_found_in_legacy_plugin_dirs_in_order(self) -> None:
         base = self.data_dir
         cases = [
             (["System", "Plugins", "Data/Plugins"], "System"),
@@ -373,16 +374,42 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
                 (base / "Paths.ini").write_text(
                     "[paths]\nbase_dir = .\nplugins_dir = New\n", "UTF-8"
                 )
-                found = {name: self.add_fs_uae(base / name) for name in dirs}
-                (self.root / "fs-uae").write_bytes(b"")
+                found = {name: self.add_plugin(base / name) for name in dirs}
 
-                self.assertEqual(self.find_fs_uae(), found[expected_dir])
+                self.assertEqual(
+                    self.find_executable("hatari"), found[expected_dir]
+                )
 
-    def test_fs_uae_found_side_by_side_last(self) -> None:
+    def test_fs_uae_is_not_a_plugin(self) -> None:
+        base = self.data_dir
+        base.mkdir(parents=True)
+        (base / "Paths.ini").write_text(
+            "[paths]\nbase_dir = .\nplugins_dir = My plugins\n", "UTF-8"
+        )
+        for plugins_dir in ["My plugins", "System", "Plugins", "Data/Plugins"]:
+            for name in ["fs-uae", "fs-uae-device-helper"]:
+                self.add_plugin(base / plugins_dir, "FS-UAE", name)
+
+        for name in ["fs-uae", "fs-uae-device-helper"]:
+            with self.subTest(name=name):
+                self.assertEqual(self.find_executable(name), "None")
+
+    def test_fs_uae_found_in_own_installation(self) -> None:
+        # The launcher's own folder: the test's root here, as for a system
+        # install or the Linux download.
         exe = self.root / "fs-uae"
         exe.write_bytes(b"")
 
-        self.assertEqual(self.find_fs_uae(), str(exe))
+        self.assertEqual(self.find_executable(), str(exe))
+
+    def test_fs_uae_3_found_before_fs_uae(self) -> None:
+        for name in ["fs-uae", "fs-uae-device-helper"]:
+            with self.subTest(name=name):
+                (self.root / name).write_bytes(b"")
+                exe = self.root / f"{name}-3"
+                exe.write_bytes(b"")
+
+                self.assertEqual(self.find_executable(name), str(exe))
 
 
 if __name__ == "__main__":

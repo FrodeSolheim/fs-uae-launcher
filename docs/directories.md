@@ -69,9 +69,11 @@ the system disk.
 FS-UAE Launcher's own folders (`Covers`, `Titles`, `Screenshots`,
 `Downloads`, `Workspace/Fonts`) are in the base directory. `WHDLoad.key`
 and `WHDLoad.prefs` are read from `whdload_dir`, which is the base directory
-itself if they were there when `Paths.ini` was written. Plugins and FS-UAE
-are looked for in `plugins_dir` first, then in `System`, `Plugins` and
-`Data/Plugins` in the base directory, and then next to FS-UAE Launcher.
+itself if they were there when `Paths.ini` was written. Plugins (the other
+emulators) are looked for in `plugins_dir` first, then in `System`, `Plugins`
+and `Data/Plugins` in the base directory, and then next to FS-UAE Launcher.
+FS-UAE 3 is not a plugin: it is looked for only in FS-UAE Launcher's own
+installation (see `builds-and-releases.md`).
 
 `Portable.ini [directories]` is no longer read: set the directories in
 `Paths.ini` instead. Settings files from very old versions

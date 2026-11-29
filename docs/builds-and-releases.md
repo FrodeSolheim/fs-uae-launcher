@@ -51,16 +51,41 @@ The Linux `.tar.xz` and the Windows `.zip` have one folder,
   text editor). The Windows proxy (`build/windows/proxy.c`, built with
   MinGW-w64) starts `fs-uae-launcher.exe` with the same command line and
   standard handles, waits for it and returns its exit code.
-- `Libs/<triplet>/`: `fs-uae-launcher(.exe)` and everything PyInstaller
-  bundles with it (`--contents-directory .`, so no `_internal`). The triplet
-  is `x86_64-linux-gnu` or `aarch64-linux-gnu`, as for FS-UAE, or
-  `x86_64-pc-windows-msvc`: FS-UAE's Windows builds use
-  `x86_64-w64-mingw32`, but the Python bundled here is built with MSVC.
+- `Libs/<triplet>/`: `fs-uae-launcher(.exe)`, with everything PyInstaller
+  bundles with it in `_internal/`. The triplet is `x86_64-linux-gnu` or
+  `aarch64-linux-gnu`, as for FS-UAE, or `x86_64-pc-windows-msvc`: FS-UAE's
+  Windows builds use `x86_64-w64-mingw32`, but the Python bundled here is
+  built with MSVC.
+- `Launcher.txt`: the readme (`build/Launcher.txt`), named after the
+  program, as FS-UAE 3's is `FS-UAE.txt`.
 - `Locale/` and `Resources/`.
 
 `fs-uae-launcher(.exe)` is two levels down, as in `<os>/<arch>/` before, so
-it still finds `Locale` and `Resources` in `../..` and FS-UAE three levels
-up, in `FS-UAE/<os>/<arch>` next to the `FS-UAE-Launcher` folder.
+it still finds `Locale` and `Resources` in `../..`.
+
+FS-UAE 3 is unpacked into the same folder. The launcher looks for `fs-uae`
+and `fs-uae-device-helper` (`fsgs/plugins/pluginexecutablefinder.py`) only
+in its own installation (and in development mode first in the sibling
+project folders): on Linux in its own folder, where FS-UAE 3's
+Linux download puts them (`Libs/<triplet>`, the same triplet), and so also
+next to it in `/usr/bin` in a system install; on Windows in
+`Libs/x86_64-w64-mingw32`; on macOS in `FS-UAE.app` next to the launcher's
+app. In each place it looks for `fs-uae-3` before `fs-uae` (and
+`fs-uae-device-helper-3` before `fs-uae-device-helper`), the names of an
+FS-UAE 3 that can be installed next to FS-UAE 5. FS-UAE 3 is not a plugin:
+the launcher does not look for it in the plugin folders (`plugins_dir`,
+`System`, `Plugins`, `Data/Plugins`) or in `FS-UAE/<os>/<arch>` next to the
+`FS-UAE-Launcher` folder, as earlier versions did. The other emulators
+(DOSBox, MAME, ...) are still plugins.
+
+The libraries stay in `_internal` so that FS-UAE 3 in the same Linux folder,
+which finds libraries in its own folder first (rpath `$ORIGIN`), does not use
+the launcher's: the launcher bundles some that FS-UAE 3 deliberately takes
+from the system (X11, xcb, xkbcommon, D-Bus). For the same reason the
+launcher undoes, at startup, what PyInstaller's bootloader does to
+`LD_LIBRARY_PATH` (it puts `_internal` first, and `LD_LIBRARY_PATH` is
+searched before rpath), so that the programs it starts inherit the user's
+environment (`fsboot.restore_library_path`).
 
 The Linux x86-64 and ARM64 downloads of the same version can be unpacked
 into one folder, except that each has its own `Launcher`; rename one (for

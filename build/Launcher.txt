@@ -1,0 +1,32 @@
+# FS-UAE Launcher
+
+FS-UAE Launcher is a graphical front-end for FS-UAE 3, the Amiga emulator:
+choose the Amiga model, Kickstart ROMs, floppies and hard drives, keep them
+as configurations, and start FS-UAE with them.
+
+## Starting FS-UAE Launcher
+
+Run Launcher (Linux) or Launcher.exe (Windows) in this folder. The program
+itself and its libraries are in Libs; start it through Launcher.
+
+## FS-UAE 3
+
+FS-UAE Launcher starts the FS-UAE 3 that is installed with it. Unpack the
+FS-UAE 3 download of the same version into this folder: FS-UAE 3 then sits
+next to FS-UAE Launcher, and FS-UAE Launcher finds it there. FS-UAE 3 is no
+longer found in the Plugins or System folder; FS-UAE 3 plugins such as
+CAPSImg still belong there.
+
+FS-UAE Suite, the Windows installer, installs both programs together like
+this.
+
+## Portable mode
+
+In portable mode, FS-UAE Launcher keeps its files in a portable folder of
+your choice instead of in your user folder. The portable folder is the
+folder with a file named Portable.ini (whatever it holds): FS-UAE Launcher
+looks for it in its own folder and in the folders above it. FS-UAE 3 and
+FS-UAE 5 use the same portable folder.
+
+To make this folder portable, create an empty Portable.ini in it, next to
+this file.
