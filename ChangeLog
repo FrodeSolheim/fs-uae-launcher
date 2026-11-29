@@ -12,9 +12,11 @@ Version 3.2.36:
   Python 3.12 and newer.
 * Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon):
   the launcher looked in an "Unknown" folder instead of "ARM64".
-* The Windows download is laid out like FS-UAE 5's: start Launcher.exe at the
-  top of the folder. The program and its libraries are in
-  Libs/x86_64-pc-windows-msvc (was Windows/x86-64).
+* The Linux and Windows downloads are laid out like FS-UAE 5's: start
+  Launcher (Linux) or Launcher.exe (Windows) at the top of the folder. The
+  program and its libraries are in Libs/<triplet>: Libs/x86_64-linux-gnu,
+  Libs/aarch64-linux-gnu or Libs/x86_64-pc-windows-msvc (was <os>/<arch>,
+  for example Windows/x86-64).
 
 Version 3.2.35:
 

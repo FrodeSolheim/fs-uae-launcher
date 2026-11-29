@@ -30,12 +30,33 @@ from build.lib import (
 # checkout that runs the launcher from source makes its version from git.
 BUILD_INFO_PATH = "launcher/build_info.py"
 
-# On Windows, fs-uae-launcher.exe and everything PyInstaller bundles with it
-# go in Libs/<triplet>, with the proxy (build/windows/proxy.c, which names the
-# same path) as Launcher.exe at the top. The triplet is the LLVM/Rust name for
-# the MSVC ABI, since the bundled Python (python-build-standalone) is built
-# with MSVC; FS-UAE's MinGW builds use Libs/x86_64-w64-mingw32.
+# On Linux and Windows, fs-uae-launcher(.exe) and everything PyInstaller
+# bundles with it go in Libs/<triplet>, with a proxy (build/linux/proxy.c,
+# build/windows/proxy.c) as Launcher(.exe) at the top. The Linux triplets are
+# FS-UAE's. The Windows triplet is the LLVM/Rust name for the MSVC ABI, since
+# the bundled Python (python-build-standalone) is built with MSVC; FS-UAE's
+# MinGW builds use Libs/x86_64-w64-mingw32. The Windows proxy names the path
+# itself, so it must match WINDOWS_TRIPLET.
 WINDOWS_TRIPLET = "x86_64-pc-windows-msvc"
+LINUX_TRIPLETS = {
+    "x86-64": "x86_64-linux-gnu",
+    "ARM64": "aarch64-linux-gnu",
+}
+
+
+def libs_triplet():
+    """The triplet of the Libs folder for this Linux or Windows build."""
+    if windows:
+        triplets = {"x86-64": WINDOWS_TRIPLET}
+    else:
+        triplets = LINUX_TRIPLETS
+    if arch_name not in triplets:
+        print(
+            f"Error: no Libs triplet for {os_name} {arch_name}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return triplets[arch_name]
 
 
 def version():
@@ -171,7 +192,8 @@ def build():
         args.append("--windowed")
     if windows:
         args.extend(["--icon", "../../../icon/fs-uae-launcher.ico"])
-        # Everything next to fs-uae-launcher.exe, not in _internal, since
+    if not macos:
+        # Everything next to fs-uae-launcher(.exe), not in _internal, since
         # the whole directory becomes Libs/<triplet> (see bundle).
         args.extend(["--contents-directory", "."])
     if macos:
@@ -186,22 +208,35 @@ def build():
     finally:
         os.remove(BUILD_INFO_PATH)
     internal_dir = os.path.join(dist_dir, "fs-uae-launcher")
-    if not windows:
+    if macos:
         internal_dir = os.path.join(internal_dir, "_internal")
 
     _remove_unwanted_pyqt_files(os.path.join(internal_dir))
 
 
+def build_linux_proxy(exe_path):
+    """Builds the proxy (build/linux/proxy.c) as exe_path, with gcc (or CC),
+    for this build's triplet."""
+    cc = os.environ.get("CC", "gcc")
+    run(
+        [
+            cc,
+            "-Os",
+            "-s",
+            "-static",
+            "-no-pie",
+            f'-DTRIPLET="{libs_triplet()}"',
+            "-o",
+            exe_path,
+            "build/linux/proxy.c",
+        ]
+    )
+
+
 def build_windows_proxy(exe_path):
     """Builds the proxy (build/windows/proxy.c) as exe_path, with MinGW-w64
     (gcc and windres, or CC and WINDRES)."""
-    if arch_name != "x86-64":
-        print(
-            f"Error: the Windows proxy starts Libs/{WINDOWS_TRIPLET}, "
-            f"not made for {arch_name}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    libs_triplet()  # Fails for other than x86-64
     cc = os.environ.get("CC", "gcc")
     windres = os.environ.get("WINDRES", "windres")
     res_path = "build/_build/proxy-res.o"
@@ -292,12 +327,9 @@ def bundle():
         bundle_dir = f"build/_build/{package.pretty_name}"
         if os.path.exists(bundle_dir):
             shutil.rmtree(bundle_dir)
-        if windows:
-            # Two levels down like <os>/<arch>, so the launcher still finds
-            # Locale and Resources (../..) and FS-UAE (../../..).
-            bin_dir = os.path.join(bundle_dir, "Libs", WINDOWS_TRIPLET)
-        else:
-            bin_dir = os.path.join(bundle_dir, os_name, arch_name)
+        # Two levels down like <os>/<arch> before, so the launcher still
+        # finds Locale and Resources (../..) and FS-UAE (../../..).
+        bin_dir = os.path.join(bundle_dir, "Libs", libs_triplet())
 
         src = f"build/_build/pyinstaller/{package.name}"
         # shutil.copytree(src, bin_dir, symlinks=True)
@@ -306,6 +338,8 @@ def bundle():
 
         if windows:
             build_windows_proxy(os.path.join(bundle_dir, "Launcher.exe"))
+        else:
+            build_linux_proxy(os.path.join(bundle_dir, "Launcher"))
 
         resources_dir = os.path.join(bundle_dir, "Resources")
         os.makedirs(resources_dir)

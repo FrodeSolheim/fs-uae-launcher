@@ -38,24 +38,33 @@ the commit, `--base` the `VERSION.FS` version).
 `macOS_x86-64` or `macOS_ARM64`; the extension is `.tar.xz` for Linux, `.zip`
 for Windows and `.dmg` for macOS.
 
-## The Windows download
+## The Linux and Windows downloads
 
-The Windows `.zip` has one folder, `FS-UAE-Launcher`, with:
+The Linux `.tar.xz` and the Windows `.zip` have one folder,
+`FS-UAE-Launcher`, with:
 
-- `Launcher.exe`: a small proxy (`build/windows/proxy.c`, built with
-  MinGW-w64) that starts `Libs/x86_64-pc-windows-msvc/fs-uae-launcher.exe`
-  with the same command line and standard handles, waits for it and returns
-  its exit code.
-- `Libs/x86_64-pc-windows-msvc/`: `fs-uae-launcher.exe` and everything
-  PyInstaller bundles with it (`--contents-directory .`, so no `_internal`).
-  The folder is named by the target triplet, as FS-UAE names its
-  `Libs/x86_64-w64-mingw32/`; this one is the MSVC triplet, since the bundled
-  Python is built with MSVC.
+- `Launcher` (Linux) or `Launcher.exe` (Windows): a small proxy that starts
+  the real executable in `Libs/<triplet>` and stands in for it, so it is what
+  to run. The Linux proxy (`build/linux/proxy.c`) replaces itself with the
+  real executable (`execv`); it is a static, non-PIE program, so it needs no
+  particular glibc and file managers run it (a shell script would open in a
+  text editor). The Windows proxy (`build/windows/proxy.c`, built with
+  MinGW-w64) starts `fs-uae-launcher.exe` with the same command line and
+  standard handles, waits for it and returns its exit code.
+- `Libs/<triplet>/`: `fs-uae-launcher(.exe)` and everything PyInstaller
+  bundles with it (`--contents-directory .`, so no `_internal`). The triplet
+  is `x86_64-linux-gnu` or `aarch64-linux-gnu`, as for FS-UAE, or
+  `x86_64-pc-windows-msvc`: FS-UAE's Windows builds use
+  `x86_64-w64-mingw32`, but the Python bundled here is built with MSVC.
 - `Locale/` and `Resources/`.
 
-`fs-uae-launcher.exe` is two levels down, as in `Windows/x86-64/` before, so
+`fs-uae-launcher(.exe)` is two levels down, as in `<os>/<arch>/` before, so
 it still finds `Locale` and `Resources` in `../..` and FS-UAE three levels
-up, in `FS-UAE/Windows/x86-64` next to the `FS-UAE-Launcher` folder.
+up, in `FS-UAE/<os>/<arch>` next to the `FS-UAE-Launcher` folder.
+
+The Linux x86-64 and ARM64 downloads of the same version can be unpacked
+into one folder, except that each has its own `Launcher`; rename one (for
+example to `Launcher (ARM64)`) to keep both.
 
 ## The build header
 
