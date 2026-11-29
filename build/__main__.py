@@ -30,6 +30,13 @@ from build.lib import (
 # checkout that runs the launcher from source makes its version from git.
 BUILD_INFO_PATH = "launcher/build_info.py"
 
+# On Windows, fs-uae-launcher.exe and everything PyInstaller bundles with it
+# go in Libs/<triplet>, with the proxy (build/windows/proxy.c, which names the
+# same path) as Launcher.exe at the top. The triplet is the LLVM/Rust name for
+# the MSVC ABI, since the bundled Python (python-build-standalone) is built
+# with MSVC; FS-UAE's MinGW builds use Libs/x86_64-w64-mingw32.
+WINDOWS_TRIPLET = "x86_64-pc-windows-msvc"
+
 
 def version():
     """Prints the version and the identity of a build of the checkout."""
@@ -164,6 +171,9 @@ def build():
         args.append("--windowed")
     if windows:
         args.extend(["--icon", "../../../icon/fs-uae-launcher.ico"])
+        # Everything next to fs-uae-launcher.exe, not in _internal, since
+        # the whole directory becomes Libs/<triplet> (see bundle).
+        args.extend(["--contents-directory", "."])
     if macos:
         args.extend(
             ["--osx-bundle-identifier", "no.fengestad.fs-uae-launcher"]
@@ -175,9 +185,53 @@ def build():
         run(args)
     finally:
         os.remove(BUILD_INFO_PATH)
-    internal_dir = os.path.join(dist_dir, "fs-uae-launcher", "_internal")
+    internal_dir = os.path.join(dist_dir, "fs-uae-launcher")
+    if not windows:
+        internal_dir = os.path.join(internal_dir, "_internal")
 
     _remove_unwanted_pyqt_files(os.path.join(internal_dir))
+
+
+def build_windows_proxy(exe_path):
+    """Builds the proxy (build/windows/proxy.c) as exe_path, with MinGW-w64
+    (gcc and windres, or CC and WINDRES)."""
+    if arch_name != "x86-64":
+        print(
+            f"Error: the Windows proxy starts Libs/{WINDOWS_TRIPLET}, "
+            f"not made for {arch_name}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    cc = os.environ.get("CC", "gcc")
+    windres = os.environ.get("WINDRES", "windres")
+    res_path = "build/_build/proxy-res.o"
+    run(
+        [
+            windres,
+            "-I",
+            "icon",
+            "-i",
+            "build/windows/proxy.rc",
+            "-o",
+            res_path,
+        ]
+    )
+    run(
+        [
+            cc,
+            "-Os",
+            "-DUNICODE",
+            "-D_UNICODE",
+            "-mwindows",
+            "-static",
+            "-o",
+            exe_path,
+            "build/windows/proxy.c",
+            res_path,
+            "-lshlwapi",
+        ]
+    )
+    os.remove(res_path)
 
 
 def bundle():
@@ -238,11 +292,20 @@ def bundle():
         bundle_dir = f"build/_build/{package.pretty_name}"
         if os.path.exists(bundle_dir):
             shutil.rmtree(bundle_dir)
-        bin_dir = os.path.join(bundle_dir, os_name, arch_name)
+        if windows:
+            # Two levels down like <os>/<arch>, so the launcher still finds
+            # Locale and Resources (../..) and FS-UAE (../../..).
+            bin_dir = os.path.join(bundle_dir, "Libs", WINDOWS_TRIPLET)
+        else:
+            bin_dir = os.path.join(bundle_dir, os_name, arch_name)
 
         src = f"build/_build/pyinstaller/{package.name}"
         # shutil.copytree(src, bin_dir, symlinks=True)
+        os.makedirs(os.path.dirname(bin_dir))
         shutil.move(src, bin_dir)
+
+        if windows:
+            build_windows_proxy(os.path.join(bundle_dir, "Launcher.exe"))
 
         resources_dir = os.path.join(bundle_dir, "Resources")
         os.makedirs(resources_dir)

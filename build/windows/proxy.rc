@@ -1,0 +1,2 @@
+// The proxy's icon, the same as fs-uae-launcher.exe's (windres -I icon).
+1 ICON "fs-uae-launcher.ico"

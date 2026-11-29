@@ -38,6 +38,25 @@ the commit, `--base` the `VERSION.FS` version).
 `macOS_x86-64` or `macOS_ARM64`; the extension is `.tar.xz` for Linux, `.zip`
 for Windows and `.dmg` for macOS.
 
+## The Windows download
+
+The Windows `.zip` has one folder, `FS-UAE-Launcher`, with:
+
+- `Launcher.exe`: a small proxy (`build/windows/proxy.c`, built with
+  MinGW-w64) that starts `Libs/x86_64-pc-windows-msvc/fs-uae-launcher.exe`
+  with the same command line and standard handles, waits for it and returns
+  its exit code.
+- `Libs/x86_64-pc-windows-msvc/`: `fs-uae-launcher.exe` and everything
+  PyInstaller bundles with it (`--contents-directory .`, so no `_internal`).
+  The folder is named by the target triplet, as FS-UAE names its
+  `Libs/x86_64-w64-mingw32/`; this one is the MSVC triplet, since the bundled
+  Python is built with MSVC.
+- `Locale/` and `Resources/`.
+
+`fs-uae-launcher.exe` is two levels down, as in `Windows/x86-64/` before, so
+it still finds `Locale` and `Resources` in `../..` and FS-UAE three levels
+up, in `FS-UAE/Windows/x86-64` next to the `FS-UAE-Launcher` folder.
+
 ## The build header
 
 The launcher logs the build header first, so that it is at the top of the
@@ -101,7 +120,8 @@ Every platform is bundled the same way: `uv python install` installs the
 Python that `.python-version` names (3.14), `uv sync` installs the locked
 dependencies (`uv.lock`), and PyInstaller bundles both. The Python is a
 python-build-standalone build that uv downloads, the same kind on Linux,
-macOS and Windows (where MSYS2 only provides make, dos2unix, tar and zip);
+macOS and Windows (where MSYS2 only provides make, dos2unix, tar, zip and
+the compiler for the proxy);
 nothing builds Python. Each uv version knows a fixed set of these builds, so
 the uv version pinned in the workflow (`setup-uv`) decides the exact Python
 release and the OpenSSL it comes with: raise it from time to time to get
