@@ -1,0 +1,51 @@
+{
+  "description": "FS-UAE 3's base-dir file names the legacy base directory, as an absolute path",
+  "tree": {
+    "external/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae/base-dir": "{root}/external/FS-UAE\n"
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "{root}/external/FS-UAE",
+      "roms_dir": "Kickstarts"
+    },
+    "base_dir": "external/FS-UAE",
+    "directories": {
+      "roms_dir": "external/FS-UAE/Kickstarts",
+      "configurations_dir": "external/FS-UAE/Configurations",
+      "floppies_dir": "external/FS-UAE/Floppies",
+      "hard_drives_dir": "external/FS-UAE/Hard drives",
+      "cdroms_dir": "external/FS-UAE/CD-ROMs",
+      "save_states_dir": "external/FS-UAE/Save states",
+      "controllers_dir": "external/FS-UAE/Controllers",
+      "keyboards_dir": "external/FS-UAE/Keyboards",
+      "themes_dir": "external/FS-UAE/Themes",
+      "shaders_dir": "external/FS-UAE/Shaders",
+      "plugins_dir": "external/FS-UAE/Plugins",
+      "floppy_sounds_dir": "external/FS-UAE/Floppy sounds",
+      "whdload_dir": "external/FS-UAE/WHDLoad",
+      "saves_dir": "external/FS-UAE/Saves",
+      "images_dir": "external/FS-UAE/Images",
+      "databases_dir": "external/FS-UAE/Databases",
+      "cache_dir": "external/FS-UAE/Cache",
+      "logs_dir": "external/FS-UAE/Logs"
+    },
+    "settings_file": "external/FS-UAE/Settings.ini"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "description": "Folder names are matched without regard to case and written as the file system lists them",
+  "tree": {
+    "home/FS-UAE/hard drives/": null,
+    "home/FS-UAE/FLOPPIES/": null,
+    "home/FS-UAE/kickstarts/": null,
+    "home/FS-UAE/data/devs/keyboards/": null,
+    "home/FS-UAE/Save states/": null,
+    "home/FS-UAE/cd-roms/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "{root}/home/FS-UAE",
+      "hard_drives_dir": "hard drives",
+      "floppies_dir": "FLOPPIES",
+      "roms_dir": "kickstarts",
+      "keyboards_dir": "data/devs/keyboards",
+      "cdroms_dir": "cd-roms"
+    },
+    "base_dir": "home/FS-UAE",
+    "directories": {
+      "roms_dir": "home/FS-UAE/kickstarts",
+      "configurations_dir": "home/FS-UAE/Configurations",
+      "floppies_dir": "home/FS-UAE/FLOPPIES",
+      "hard_drives_dir": "home/FS-UAE/hard drives",
+      "cdroms_dir": "home/FS-UAE/cd-roms",
+      "save_states_dir": "home/FS-UAE/Save states",
+      "controllers_dir": "home/FS-UAE/Controllers",
+      "keyboards_dir": "home/FS-UAE/data/devs/keyboards",
+      "themes_dir": "home/FS-UAE/Themes",
+      "shaders_dir": "home/FS-UAE/Shaders",
+      "plugins_dir": "home/FS-UAE/Plugins",
+      "floppy_sounds_dir": "home/FS-UAE/Floppy sounds",
+      "whdload_dir": "home/FS-UAE/WHDLoad",
+      "saves_dir": "home/FS-UAE/Saves",
+      "images_dir": "home/FS-UAE/Images",
+      "databases_dir": "home/FS-UAE/Databases",
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Logs"
+    },
+    "settings_file": "home/FS-UAE/Settings.ini"
+  }
+}

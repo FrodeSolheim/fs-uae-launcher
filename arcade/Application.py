@@ -1,8 +1,7 @@
 import fsui
-from fsgs.application import ApplicationMixin
 
 
-class Application(ApplicationMixin, fsui.Application):
+class Application(fsui.Application):
     instance = None
     name = None
 

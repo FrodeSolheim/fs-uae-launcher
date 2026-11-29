@@ -1,0 +1,59 @@
+{
+  "description": "A Portable.ini in the executable's directory itself makes it the portable directory",
+  "tree": {
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = {root}/elsewhere/ROMs\n",
+    "home/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae-launcher/base-dir": "{root}/elsewhere\n",
+    "elsewhere/ROMs/": null,
+    "outer/Portable.ini": "",
+    "outer/inner/Portable.ini": ""
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "exe_dir": "outer/inner"
+  },
+  "expected": {
+    "lookup": "portable",
+    "paths_ini_status": "written",
+    "paths_ini": "outer/inner/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "."
+    },
+    "base_dir": "outer/inner",
+    "directories": {
+      "roms_dir": "outer/inner/ROMs",
+      "configurations_dir": "outer/inner/Configurations",
+      "floppies_dir": "outer/inner/Floppies",
+      "hard_drives_dir": "outer/inner/Hard drives",
+      "cdroms_dir": "outer/inner/CD-ROMs",
+      "save_states_dir": "outer/inner/Save states",
+      "controllers_dir": "outer/inner/Controllers",
+      "keyboards_dir": "outer/inner/Keyboards",
+      "themes_dir": "outer/inner/Themes",
+      "shaders_dir": "outer/inner/Shaders",
+      "plugins_dir": "outer/inner/Plugins",
+      "floppy_sounds_dir": "outer/inner/Floppy sounds",
+      "whdload_dir": "outer/inner/WHDLoad",
+      "saves_dir": "outer/inner/Saves",
+      "images_dir": "outer/inner/Images",
+      "databases_dir": "outer/inner/Databases",
+      "cache_dir": "outer/inner/Cache",
+      "logs_dir": "outer/inner/Logs"
+    },
+    "settings_file": "outer/inner/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": false
+    }
+  }
+}

@@ -482,7 +482,7 @@ class GameDriver:
         uuid = self.fsgc.game.variant.uuid
         if uuid:
             path = os.path.join(
-                FSGSDirectories.saves_dir, "UUID", uuid[:3], uuid
+                FSGSDirectories.saves_dir(), "UUID", uuid[:3], uuid
             )
             if create and not os.path.exists(path):
                 os.makedirs(path)

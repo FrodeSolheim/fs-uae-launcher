@@ -1,0 +1,57 @@
+{
+  "description": "On a case-sensitive file system, a folder with exactly the name looked for wins over ones that differ in case; among those, the lowest in byte order",
+  "requires": [
+    "case_sensitive_file_system"
+  ],
+  "tree": {
+    "home/FS-UAE/FLOPPIES/": null,
+    "home/FS-UAE/Floppies/": null,
+    "home/FS-UAE/floppies/": null,
+    "home/FS-UAE/kickstarts/": null,
+    "home/FS-UAE/KICKSTARTS/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "{root}/home/FS-UAE",
+      "roms_dir": "KICKSTARTS"
+    },
+    "base_dir": "home/FS-UAE",
+    "directories": {
+      "roms_dir": "home/FS-UAE/KICKSTARTS",
+      "configurations_dir": "home/FS-UAE/Configurations",
+      "floppies_dir": "home/FS-UAE/Floppies",
+      "hard_drives_dir": "home/FS-UAE/Hard drives",
+      "cdroms_dir": "home/FS-UAE/CD-ROMs",
+      "save_states_dir": "home/FS-UAE/Save states",
+      "controllers_dir": "home/FS-UAE/Controllers",
+      "keyboards_dir": "home/FS-UAE/Keyboards",
+      "themes_dir": "home/FS-UAE/Themes",
+      "shaders_dir": "home/FS-UAE/Shaders",
+      "plugins_dir": "home/FS-UAE/Plugins",
+      "floppy_sounds_dir": "home/FS-UAE/Floppy sounds",
+      "whdload_dir": "home/FS-UAE/WHDLoad",
+      "saves_dir": "home/FS-UAE/Saves",
+      "images_dir": "home/FS-UAE/Images",
+      "databases_dir": "home/FS-UAE/Databases",
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Logs"
+    },
+    "settings_file": "home/FS-UAE/Settings.ini"
+  }
+}

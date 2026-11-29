@@ -1,0 +1,24 @@
+{
+  "description": "Per-user detection needs the home directory; without one it is an error",
+  "tree": {
+    "home/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": null,
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "no_home_dir"
+    }
+  }
+}

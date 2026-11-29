@@ -90,6 +90,13 @@ def open_url_in_browser(url):
     QDesktopServices.openUrl(QUrl(url))
 
 
+def open_folder(path):
+    """Opens the folder in the platform's file manager."""
+    print("[QT] open_folder", path)
+    # noinspection PyCallByClass,PyTypeChecker,PyArgumentList
+    QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+
+
 # class QtBaseApplication(QApplication):
 #     pass
 
@@ -162,12 +169,17 @@ def initialize_qt_style(qapplication):
 
         qt_color_scheme_dark = None
         try:
-            qt_color_scheme_dark = qapplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+            qt_color_scheme_dark = (
+                qapplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+            )
         except Exception:
             # It only works on Qt 6.5 or higher
             pass
 
-        if qt_color_scheme_dark or pa.color(QPalette.ColorRole.Window).red() < 128:
+        if (
+            qt_color_scheme_dark
+            or pa.color(QPalette.ColorRole.Window).red() < 128
+        ):
             fusion_variant = "dark"
         elif fstd.desktop.is_running_gnome_3():
             fusion_variant = "adwaita"

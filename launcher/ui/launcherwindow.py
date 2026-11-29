@@ -3,6 +3,7 @@ import sys
 import time
 import weakref
 
+import fsboot
 import fsgs as fsgs_module
 import fstd.desktop
 import fsui
@@ -642,6 +643,11 @@ class LauncherWindow(WindowWithTabs):
         )
 
         menu.add_separator()
+        menu.add_item(
+            gettext("Open Data Directory"), self.on_open_data_directory
+        )
+
+        menu.add_separator()
         self.add_user_menu_content(menu)
 
         menu.add_separator()
@@ -801,6 +807,10 @@ class LauncherWindow(WindowWithTabs):
 
     def on_quit(self):
         self.close()
+
+    def on_open_data_directory(self):
+        # The folder Paths.ini is in.
+        fsui.open_folder(fsboot.data_dir())
 
     def on_import_kickstarts(self):
         KickstartImportDialog(self.get_window()).show()

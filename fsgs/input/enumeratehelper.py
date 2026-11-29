@@ -40,12 +40,13 @@ class EnumerateHelper(object):
             p = FSUAEDeviceHelper.start_with_args(
                 ["--list"], stdout=subprocess.PIPE
             )
-            joysticks = p.stdout.read()
-            p.wait()
+            joysticks, errors = p.communicate()
         except Exception:
             print("[INPUT] Exception while listing joysticks and devices")
             traceback.print_exc()
             return
+        if p.returncode != 0:
+            FSUAEDeviceHelper.report_failure(["--list"], p.returncode, errors)
         print("[INPUT]", repr(joysticks))
         # If the character conversion fails, replace will ensure that
         # as much as possible succeeds. The joystick in question will

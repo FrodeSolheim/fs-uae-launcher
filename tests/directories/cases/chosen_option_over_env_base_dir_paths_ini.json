@@ -1,0 +1,57 @@
+{
+  "description": "FS_UAE_BASE_DIR is A and the product's option is B, both with a Paths.ini: B/Paths.ini is read",
+  "tree": {
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = {root}/elsewhere/ROMs\n",
+    "home/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae-launcher/base-dir": "{root}/elsewhere\n",
+    "elsewhere/ROMs/": null,
+    "a/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = A ROMs\n",
+    "b/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = B ROMs\n"
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "fs_uae_base_dir": "a",
+    "base_dir_option": "b"
+  },
+  "expected": {
+    "lookup": "chosen",
+    "paths_ini_status": "read",
+    "paths_ini": "b/Paths.ini",
+    "base_dir": "b",
+    "directories": {
+      "roms_dir": "b/B ROMs",
+      "configurations_dir": "b/Configurations",
+      "floppies_dir": "b/Floppies",
+      "hard_drives_dir": "b/Hard drives",
+      "cdroms_dir": "b/CD-ROMs",
+      "save_states_dir": "b/Save states",
+      "controllers_dir": "b/Controllers",
+      "keyboards_dir": "b/Keyboards",
+      "themes_dir": "b/Themes",
+      "shaders_dir": "b/Shaders",
+      "plugins_dir": "b/Plugins",
+      "floppy_sounds_dir": "b/Floppy sounds",
+      "whdload_dir": "b/WHDLoad",
+      "saves_dir": "b/Saves",
+      "images_dir": "b/Images",
+      "databases_dir": "b/Databases",
+      "cache_dir": "b/Cache",
+      "logs_dir": "b/Logs"
+    },
+    "settings_file": "b/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": false
+    }
+  }
+}

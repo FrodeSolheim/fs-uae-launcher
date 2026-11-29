@@ -1,0 +1,52 @@
+{
+  "description": "An existing Paths.ini is read: base_dir relative to its folder, the other keys relative to base_dir, and a known directory it does not list is its new folder under base_dir",
+  "tree": {
+    "home/FS-UAE/Kickstarts/": null,
+    "home/FS-UAE/Floppies/": null,
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = Amiga\nroms_dir = Kickstarts\nhard_drives_dir = HD/Hard Drives\nsettings_file = Data/Settings.ini\n"
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "read",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "base_dir": "home/.local/share/FS-UAE/Amiga",
+    "directories": {
+      "roms_dir": "home/.local/share/FS-UAE/Amiga/Kickstarts",
+      "configurations_dir": "home/.local/share/FS-UAE/Amiga/Configurations",
+      "floppies_dir": "home/.local/share/FS-UAE/Amiga/Floppies",
+      "hard_drives_dir": "home/.local/share/FS-UAE/Amiga/HD/Hard Drives",
+      "cdroms_dir": "home/.local/share/FS-UAE/Amiga/CD-ROMs",
+      "save_states_dir": "home/.local/share/FS-UAE/Amiga/Save states",
+      "controllers_dir": "home/.local/share/FS-UAE/Amiga/Controllers",
+      "keyboards_dir": "home/.local/share/FS-UAE/Amiga/Keyboards",
+      "themes_dir": "home/.local/share/FS-UAE/Amiga/Themes",
+      "shaders_dir": "home/.local/share/FS-UAE/Amiga/Shaders",
+      "plugins_dir": "home/.local/share/FS-UAE/Amiga/Plugins",
+      "floppy_sounds_dir": "home/.local/share/FS-UAE/Amiga/Floppy sounds",
+      "whdload_dir": "home/.local/share/FS-UAE/Amiga/WHDLoad",
+      "saves_dir": "home/.local/share/FS-UAE/Amiga/Saves",
+      "images_dir": "home/.local/share/FS-UAE/Amiga/Images",
+      "databases_dir": "home/.local/share/FS-UAE/Amiga/Databases",
+      "cache_dir": "home/.local/share/FS-UAE/Amiga/Cache",
+      "logs_dir": "home/.local/share/FS-UAE/Amiga/Logs"
+    },
+    "settings_file": "home/.local/share/FS-UAE/Amiga/Data/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": true
+    }
+  }
+}

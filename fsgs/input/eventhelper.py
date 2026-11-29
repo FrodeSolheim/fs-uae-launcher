@@ -71,6 +71,11 @@ class EventHelper(Thread):
             line = line.decode("UTF-8", "replace")
             if not line:
                 print("no line returned from device helper")
+                returncode = self.process.wait()
+                if returncode != 0:
+                    FSUAEDeviceHelper.report_failure(
+                        ["--events"], returncode, self.process.stderr.read()
+                    )
                 break
             if line.startswith("#"):
                 continue

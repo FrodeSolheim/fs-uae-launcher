@@ -1,0 +1,52 @@
+{
+  "description": "~/ in Paths.ini is the home directory, for base_dir and for the other keys",
+  "tree": {
+    "home/FS-UAE/Kickstarts/": null,
+    "home/FS-UAE/Floppies/": null,
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = ~/Amiga\nroms_dir = ~/Kickstarts\n"
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "read",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "base_dir": "home/Amiga",
+    "directories": {
+      "roms_dir": "home/Kickstarts",
+      "configurations_dir": "home/Amiga/Configurations",
+      "floppies_dir": "home/Amiga/Floppies",
+      "hard_drives_dir": "home/Amiga/Hard drives",
+      "cdroms_dir": "home/Amiga/CD-ROMs",
+      "save_states_dir": "home/Amiga/Save states",
+      "controllers_dir": "home/Amiga/Controllers",
+      "keyboards_dir": "home/Amiga/Keyboards",
+      "themes_dir": "home/Amiga/Themes",
+      "shaders_dir": "home/Amiga/Shaders",
+      "plugins_dir": "home/Amiga/Plugins",
+      "floppy_sounds_dir": "home/Amiga/Floppy sounds",
+      "whdload_dir": "home/Amiga/WHDLoad",
+      "saves_dir": "home/Amiga/Saves",
+      "images_dir": "home/Amiga/Images",
+      "databases_dir": "home/Amiga/Databases",
+      "cache_dir": "home/Amiga/Cache",
+      "logs_dir": "home/Amiga/Logs"
+    },
+    "settings_file": "home/Amiga/Settings.ini",
+    "called": {
+      "home_dir": true,
+      "user_locations": true
+    }
+  }
+}

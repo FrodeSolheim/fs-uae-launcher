@@ -41,8 +41,8 @@ for Windows and `.dmg` for macOS.
 ## The build header
 
 The launcher logs the build header first, so that it is at the top of the
-log file (`fs-uae-launcher.log.txt` in `Cache/Logs` in the FS-UAE base
-directory) and of stdout:
+log file (`FS-UAE-Launcher.log.txt` in the logs directory, `Logs` in the
+base directory on a new system) and of stdout:
 
 ```text
 FS-UAE Launcher version 3.2.36-dev.20261126T1656+gb96cb28950

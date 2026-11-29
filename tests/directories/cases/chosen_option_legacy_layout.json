@@ -1,0 +1,63 @@
+{
+  "description": "A chosen base directory (the product's option) without Paths.ini: detection runs on it in memory, nothing is written, the data directory's Paths.ini is not read, and the per-user callbacks are not called",
+  "tree": {
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = {root}/elsewhere/ROMs\n",
+    "home/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae-launcher/base-dir": "{root}/elsewhere\n",
+    "elsewhere/ROMs/": null,
+    "chosen/Kickstarts/": null,
+    "chosen/Hard Drives/": null,
+    "chosen/Save States/": null,
+    "chosen/Data/Devs/Keyboards/": null,
+    "chosen/Data/Plugins/": null,
+    "chosen/Cache/Logs/": null,
+    "chosen/Covers/": null,
+    "chosen/Data/Settings.ini": "[settings]\n",
+    "chosen/WHDLoad.key": ""
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "base_dir_option": "chosen"
+  },
+  "expected": {
+    "lookup": "chosen",
+    "paths_ini_status": "detected",
+    "paths_ini": "chosen/Paths.ini",
+    "base_dir": "chosen",
+    "directories": {
+      "roms_dir": "chosen/Kickstarts",
+      "configurations_dir": "chosen/Configurations",
+      "floppies_dir": "chosen/Floppies",
+      "hard_drives_dir": "chosen/Hard Drives",
+      "cdroms_dir": "chosen/CD-ROMs",
+      "save_states_dir": "chosen/Save States",
+      "controllers_dir": "chosen/Controllers",
+      "keyboards_dir": "chosen/Data/Devs/Keyboards",
+      "themes_dir": "chosen/Themes",
+      "shaders_dir": "chosen/Shaders",
+      "plugins_dir": "chosen/Data/Plugins",
+      "floppy_sounds_dir": "chosen/Floppy sounds",
+      "whdload_dir": "chosen",
+      "saves_dir": "chosen/Saves",
+      "images_dir": "chosen/Images",
+      "databases_dir": "chosen/Databases",
+      "cache_dir": "chosen/Cache",
+      "logs_dir": "chosen/Cache/Logs"
+    },
+    "settings_file": "chosen/Data/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": false
+    }
+  }
+}

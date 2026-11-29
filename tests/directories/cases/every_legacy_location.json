@@ -1,0 +1,79 @@
+{
+  "description": "Every known directory in its legacy location, WHDLoad's by WHDLoad.prefs, and Data/Settings.ini",
+  "tree": {
+    "home/FS-UAE/Kickstarts/": null,
+    "home/FS-UAE/Configurations/": null,
+    "home/FS-UAE/Floppies/": null,
+    "home/FS-UAE/Hard Drives/": null,
+    "home/FS-UAE/CD-ROMs/": null,
+    "home/FS-UAE/Save States/": null,
+    "home/FS-UAE/Controllers/": null,
+    "home/FS-UAE/Data/Devs/Keyboards/": null,
+    "home/FS-UAE/Themes/": null,
+    "home/FS-UAE/Data/Shaders/": null,
+    "home/FS-UAE/Plugins/": null,
+    "home/FS-UAE/Floppy Sounds/": null,
+    "home/FS-UAE/Data/Saves/": null,
+    "home/FS-UAE/Data/Images/": null,
+    "home/FS-UAE/Data/Databases/": null,
+    "home/FS-UAE/Cache/": null,
+    "home/FS-UAE/Cache/Logs/": null,
+    "home/FS-UAE/WHDLoad.prefs": "",
+    "home/FS-UAE/Data/Settings.ini": ""
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "{root}/home/FS-UAE",
+      "roms_dir": "Kickstarts",
+      "hard_drives_dir": "Hard Drives",
+      "save_states_dir": "Save States",
+      "keyboards_dir": "Data/Devs/Keyboards",
+      "shaders_dir": "Data/Shaders",
+      "floppy_sounds_dir": "Floppy Sounds",
+      "whdload_dir": ".",
+      "saves_dir": "Data/Saves",
+      "images_dir": "Data/Images",
+      "databases_dir": "Data/Databases",
+      "logs_dir": "Cache/Logs",
+      "settings_file": "Data/Settings.ini"
+    },
+    "base_dir": "home/FS-UAE",
+    "directories": {
+      "roms_dir": "home/FS-UAE/Kickstarts",
+      "configurations_dir": "home/FS-UAE/Configurations",
+      "floppies_dir": "home/FS-UAE/Floppies",
+      "hard_drives_dir": "home/FS-UAE/Hard Drives",
+      "cdroms_dir": "home/FS-UAE/CD-ROMs",
+      "save_states_dir": "home/FS-UAE/Save States",
+      "controllers_dir": "home/FS-UAE/Controllers",
+      "keyboards_dir": "home/FS-UAE/Data/Devs/Keyboards",
+      "themes_dir": "home/FS-UAE/Themes",
+      "shaders_dir": "home/FS-UAE/Data/Shaders",
+      "plugins_dir": "home/FS-UAE/Plugins",
+      "floppy_sounds_dir": "home/FS-UAE/Floppy Sounds",
+      "whdload_dir": "home/FS-UAE",
+      "saves_dir": "home/FS-UAE/Data/Saves",
+      "images_dir": "home/FS-UAE/Data/Images",
+      "databases_dir": "home/FS-UAE/Data/Databases",
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Cache/Logs"
+    },
+    "settings_file": "home/FS-UAE/Data/Settings.ini"
+  }
+}

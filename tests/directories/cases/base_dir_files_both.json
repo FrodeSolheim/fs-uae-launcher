@@ -1,0 +1,54 @@
+{
+  "description": "With both base-dir files, the first candidate (FS-UAE Launcher's) wins; $HOME/ is the home directory",
+  "tree": {
+    "home/Launcher/Kickstarts/": null,
+    "home/FS-UAE-3/Floppies/": null,
+    "appdata/fs-uae-launcher/base-dir": "  $HOME/Launcher  \r\n",
+    "localappdata/fs-uae/base-dir": "~/FS-UAE-3"
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "appdata/fs-uae-launcher/base-dir",
+        "appdata/fs-uae/base-dir",
+        "localappdata/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "{root}/home/Launcher",
+      "roms_dir": "Kickstarts"
+    },
+    "base_dir": "home/Launcher",
+    "directories": {
+      "roms_dir": "home/Launcher/Kickstarts",
+      "configurations_dir": "home/Launcher/Configurations",
+      "floppies_dir": "home/Launcher/Floppies",
+      "hard_drives_dir": "home/Launcher/Hard drives",
+      "cdroms_dir": "home/Launcher/CD-ROMs",
+      "save_states_dir": "home/Launcher/Save states",
+      "controllers_dir": "home/Launcher/Controllers",
+      "keyboards_dir": "home/Launcher/Keyboards",
+      "themes_dir": "home/Launcher/Themes",
+      "shaders_dir": "home/Launcher/Shaders",
+      "plugins_dir": "home/Launcher/Plugins",
+      "floppy_sounds_dir": "home/Launcher/Floppy sounds",
+      "whdload_dir": "home/Launcher/WHDLoad",
+      "saves_dir": "home/Launcher/Saves",
+      "images_dir": "home/Launcher/Images",
+      "databases_dir": "home/Launcher/Databases",
+      "cache_dir": "home/Launcher/Cache",
+      "logs_dir": "home/Launcher/Logs"
+    },
+    "settings_file": "home/Launcher/Settings.ini"
+  }
+}
