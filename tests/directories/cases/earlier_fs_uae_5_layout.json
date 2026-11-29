@@ -1,0 +1,53 @@
+{
+  "description": "An earlier FS-UAE 5's Data and Cache folders in the data directory are not detected",
+  "tree": {
+    "home/.local/share/FS-UAE/Data/ROMs/": null,
+    "home/.local/share/FS-UAE/Data/Plugins/": null,
+    "home/.local/share/FS-UAE/Data/Settings.ini": "[settings]\n",
+    "home/.local/share/FS-UAE/Cache/Log/": null,
+    "home/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "written",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "."
+    },
+    "base_dir": "home/.local/share/FS-UAE",
+    "directories": {
+      "roms_dir": "home/.local/share/FS-UAE/ROMs",
+      "configurations_dir": "home/.local/share/FS-UAE/Configurations",
+      "floppies_dir": "home/.local/share/FS-UAE/Floppies",
+      "hard_drives_dir": "home/.local/share/FS-UAE/Hard drives",
+      "cdroms_dir": "home/.local/share/FS-UAE/CD-ROMs",
+      "save_states_dir": "home/.local/share/FS-UAE/Save states",
+      "controllers_dir": "home/.local/share/FS-UAE/Controllers",
+      "keyboards_dir": "home/.local/share/FS-UAE/Keyboards",
+      "themes_dir": "home/.local/share/FS-UAE/Themes",
+      "shaders_dir": "home/.local/share/FS-UAE/Shaders",
+      "plugins_dir": "home/.local/share/FS-UAE/Plugins",
+      "floppy_sounds_dir": "home/.local/share/FS-UAE/Floppy sounds",
+      "whdload_dir": "home/.local/share/FS-UAE/WHDLoad",
+      "saves_dir": "home/.local/share/FS-UAE/Saves",
+      "images_dir": "home/.local/share/FS-UAE/Images",
+      "databases_dir": "home/.local/share/FS-UAE/Databases",
+      "cache_dir": "home/.local/share/FS-UAE/Cache",
+      "logs_dir": "home/.local/share/FS-UAE/Logs"
+    },
+    "settings_file": "home/.local/share/FS-UAE/Settings.ini"
+  }
+}

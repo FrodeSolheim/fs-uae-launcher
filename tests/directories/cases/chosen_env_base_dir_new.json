@@ -1,0 +1,55 @@
+{
+  "description": "FS_UAE_BASE_DIR names a new, empty folder: it is the base directory, every known directory is its new folder there, and nothing is written or created",
+  "tree": {
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = {root}/elsewhere/ROMs\n",
+    "home/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae-launcher/base-dir": "{root}/elsewhere\n",
+    "elsewhere/ROMs/": null,
+    "chosen/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "fs_uae_base_dir": "chosen"
+  },
+  "expected": {
+    "lookup": "chosen",
+    "paths_ini_status": "detected",
+    "paths_ini": "chosen/Paths.ini",
+    "base_dir": "chosen",
+    "directories": {
+      "roms_dir": "chosen/ROMs",
+      "configurations_dir": "chosen/Configurations",
+      "floppies_dir": "chosen/Floppies",
+      "hard_drives_dir": "chosen/Hard drives",
+      "cdroms_dir": "chosen/CD-ROMs",
+      "save_states_dir": "chosen/Save states",
+      "controllers_dir": "chosen/Controllers",
+      "keyboards_dir": "chosen/Keyboards",
+      "themes_dir": "chosen/Themes",
+      "shaders_dir": "chosen/Shaders",
+      "plugins_dir": "chosen/Plugins",
+      "floppy_sounds_dir": "chosen/Floppy sounds",
+      "whdload_dir": "chosen/WHDLoad",
+      "saves_dir": "chosen/Saves",
+      "images_dir": "chosen/Images",
+      "databases_dir": "chosen/Databases",
+      "cache_dir": "chosen/Cache",
+      "logs_dir": "chosen/Logs"
+    },
+    "settings_file": "chosen/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": false
+    }
+  }
+}

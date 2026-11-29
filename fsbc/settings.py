@@ -1,12 +1,12 @@
 import atexit
+import builtins
 import os
-import shutil
 import sys
 import traceback
-from configparser import ConfigParser, NoSectionError
+from configparser import ConfigParser, Error, NoSectionError
 
 # noinspection PyUnresolvedReferences
-from typing import Dict, Tuple
+from typing import Dict, Set, Tuple
 
 import fsboot
 from fsbc.signal import Signal
@@ -27,6 +27,9 @@ class Settings(object):
         self.app = app
         self.path = path
         self.values = {}  # type: Dict[str, str]
+        # Keys set in this process since the file was last read or saved.
+        # builtins.set, since this module's set() function hides it.
+        self.changed_keys: Set[str] = builtins.set()
         self._provider = SettingsProvider()
         self._loaded = False
         self._loading = False
@@ -57,6 +60,7 @@ class Settings(object):
             self._atexit_registered = True
         self.log_key_value(key, value)
         self.values[key] = value
+        self.changed_keys.add(key)
         Signal("setting").notify(key, value)
 
     def __getitem__(self, key: str):
@@ -104,14 +108,8 @@ class SettingsProvider:
         cp = ConfigParser(interpolation=None)
         cp.optionxform = str
         path = settings.path
-        if settings.app and not path:
-            path = settings.app.get_settings_path()
         if not path:
-            if verbose:
-                print("[SETTINGS] No settings path specified")
-            path = os.path.join(fsboot.base_dir(), "Data", "Settings.ini")
-            if verbose:
-                print("[SETTINGS] Using default", path)
+            path = fsboot.settings_file()
         if os.path.exists(path):
             if verbose:
                 print("[SETTINGS] Loading from", path)
@@ -140,22 +138,26 @@ class SettingsProvider:
             value = cp.get("settings", key)
             values[key] = value
 
+        file_keys = builtins.set(values)
         for arg in sys.argv:
             if arg.startswith("--settings:"):
                 arg = arg[11:]
                 key, value = arg.split("=", 1)
                 key = key.replace("-", "_")
                 values[key] = value
+                file_keys.discard(key)
 
         for key in sorted(values.keys()):
             value = values[key]
-            key = self.rewrite_key(key)
-            settings.set(key, value)
+            new_key = self.rewrite_key(key)
+            settings.set(new_key, value)
+            if new_key != key:
+                # Saved under the new name only.
+                settings.changed_keys.add(key)
+            elif key in file_keys:
+                settings.changed_keys.discard(key)
 
-        try:
-            version = cp.get("launcher", "version")
-        except NoSectionError:
-            version = "0.0.0"
+        version = cp.get("launcher", "version", fallback="0.0.0")
         try:
             fix_settings(settings, version)
         except Exception:
@@ -170,47 +172,71 @@ class SettingsProvider:
             return key
 
     def save(self, settings, extra=None):
-        partial_path = settings.path + ".partial"
-        print("[SETTINGS] Writing to", partial_path)
-
-        save_values = {}  # type: Dict[Tuple[str, str], str]
-        for key, value in settings.values.items():
-            if key.startswith("__"):
-                # Temporary setting, do not save
-                continue
-            save_values[("settings", str(key))] = str(value)
-        if extra is not None:
-            for key, value in extra.items():
-                try:
-                    section, key = key.split("/")
-                except ValueError:
-                    section = "settings"
-                save_values[(section, key)] = value
+        """Merges the keys changed in this process, and the sections in extra
+        (written whole), into the file as it is on disk, then replaces the
+        file atomically. Other keys and sections are kept in their order."""
+        changed = {
+            key for key in settings.changed_keys if not key.startswith("__")
+        }
+        if not changed and not extra:
+            return
+        updates: Dict[Tuple[str, str], str] = {
+            ("settings", key): settings.values.get(key, "") for key in changed
+        }
+        replaced: Set[str] = builtins.set()
+        for key, value in (extra or {}).items():
+            try:
+                section, key = key.split("/")
+            except ValueError:
+                section = "settings"
+            if section != "settings":
+                replaced.add(section)
+            updates[(section, key)] = value
 
         cp = ConfigParser(interpolation=None)
         cp.optionxform = str
-        # We want the settings section to be listed first.
-        cp.add_section("settings")
-
-        for section, key in sorted(save_values.keys()):
-            value = save_values[(section, key)]
-            if not value:
-                # We do not need to write empty values, as non-existing
-                # keys have an implicit empty value.
-                continue
-            if not cp.has_section(section):
-                cp.add_section(section)
-            cp.set(section, key, value)
-
-        cp.add_section("launcher")
+        try:
+            with open(settings.path, encoding="UTF-8") as f:
+                cp.read_file(f)
+        except FileNotFoundError:
+            pass
+        except (OSError, UnicodeDecodeError, Error) as e:
+            print("[SETTINGS] Not saving, could not read", settings.path, e)
+            return
+        if not cp.has_section("settings"):
+            cp.add_section("settings")
+        for section in replaced:
+            if cp.has_section(section):
+                for key in cp.options(section):
+                    cp.remove_option(section, key)
+        for (section, key), value in sorted(updates.items()):
+            # Empty values are not written; a missing key is empty.
+            if value:
+                if not cp.has_section(section):
+                    cp.add_section(section)
+                cp.set(section, key, value)
+            elif cp.has_section(section):
+                cp.remove_option(section, key)
+        if not cp.has_section("launcher"):
+            cp.add_section("launcher")
         cp.set("launcher", "version", VERSION)
 
-        if not os.path.exists(os.path.dirname(partial_path)):
-            os.makedirs(os.path.dirname(partial_path))
-        with open(partial_path, "w", encoding="UTF-8", newline="\n") as f:
-            cp.write(f)
-        print("[SETTINGS] Moving to", settings.path)
-        shutil.move(partial_path, settings.path)
+        if settings.verbose:
+            print("[SETTINGS] Saving", settings.path)
+        temp_path = "{}.{}.tmp".format(settings.path, os.getpid())
+        try:
+            os.makedirs(os.path.dirname(settings.path), exist_ok=True)
+            with open(temp_path, "w", encoding="UTF-8", newline="\n") as f:
+                cp.write(f)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp_path, settings.path)
+        except OSError as e:
+            print("[SETTINGS] Could not save", settings.path, e)
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+            return
+        settings.changed_keys.clear()
 
 
 def get(key: str) -> str:

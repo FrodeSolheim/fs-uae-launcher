@@ -31,6 +31,7 @@ class FSUAEDeviceHelper(object):
             else:
                 env["FSGS_FAKE_JOYSTICKS"] = str(fake_joysticks)
         FSUAE.add_environment_from_settings(env)
+        FSUAE.set_base_dir_variable(env)
         process = subprocess.Popen(
             args,
             env=env,
@@ -39,3 +40,13 @@ class FSUAEDeviceHelper(object):
             **kwargs,
         )
         return process
+
+    @classmethod
+    def report_failure(cls, args, returncode, errors):
+        """Logs that the helper exited with an error (its stderr, as
+        bytes, says which)."""
+        print(
+            f"[INPUT] WARNING: fs-uae-device-helper {' '.join(args)} failed "
+            f"(exit code {returncode}):",
+            errors.decode("UTF-8", "replace").strip(),
+        )

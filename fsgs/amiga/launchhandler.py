@@ -8,6 +8,7 @@ import zlib
 from typing import Dict, List
 from urllib.parse import unquote
 
+import fsboot
 from fsbc.paths import Paths
 from fsbc.resources import Resources
 from fsbc.task import TaskFailure, current_task
@@ -107,16 +108,7 @@ class LaunchHandler(object):
         self.config["floppy_overlays_dir"] = ""
         self.config["flash_memory_dir"] = ""
         self.change_handler = GameChangeHandler(self.temp_dir)
-
-        self.config["cdroms_dir"] = FSGSDirectories.get_cdroms_dir()
-        self.config["configurations_dir"] = (
-            FSGSDirectories.get_configurations_dir()
-        )
-        self.config["controllers_dir"] = FSGSDirectories.get_controllers_dir()
-        self.config["hard_drives_dir"] = FSGSDirectories.get_hard_drives_dir()
-        self.config["kickstarts_dir"] = FSGSDirectories.get_kickstarts_dir()
-        self.config["save_states_dir"] = FSGSDirectories.get_save_states_dir()
-        self.config["themes_dir"] = FSGSDirectories.get_themes_dir()
+        self.prepare_directories()
 
         self.prepare_roms()
         if self.stop_flag:
@@ -156,6 +148,27 @@ class LaunchHandler(object):
 
         print("calling LaunchHandler.on_complete")
         self.on_complete()
+
+    def prepare_directories(self):
+        """base_dir only when FS-UAE Launcher runs with a chosen base
+        directory or in portable mode (that directory, so that FS-UAE 3 makes
+        the same lookup), and always the directories FS-UAE 3 has, as
+        absolute paths, which an older FS-UAE 3 uses as they are."""
+        # An empty value is not written.
+        self.config["base_dir"] = fsboot.fs_uae_3_base_dir() or ""
+        for key, path in (
+            ("kickstarts_dir", FSGSDirectories.get_kickstarts_dir()),
+            ("configurations_dir", FSGSDirectories.get_configurations_dir()),
+            ("controllers_dir", FSGSDirectories.get_controllers_dir()),
+            ("hard_drives_dir", FSGSDirectories.get_hard_drives_dir()),
+            ("cdroms_dir", FSGSDirectories.get_cdroms_dir()),
+            ("save_states_dir", FSGSDirectories.get_save_states_dir()),
+            ("themes_dir", FSGSDirectories.get_themes_dir()),
+            ("cache_dir", FSGSDirectories.get_cache_dir()),
+            ("logs_dir", FSGSDirectories.get_logs_dir()),
+            ("plugins_dir", FSGSDirectories.get_plugins_dir()),
+        ):
+            self.config[key] = os.path.abspath(path)
 
     def prepare_roms(self):
         print("LaunchHandler.prepare_roms")
@@ -914,24 +927,24 @@ class LaunchHandler(object):
             print("[WHDLOAD] Key file is not copied in net play mode")
         else:
             key_file = os.path.join(
-                self.fsgs.amiga.get_base_dir(), "WHDLoad.key"
+                FSGSDirectories.get_whdload_dir(), "WHDLoad.key"
             )
             if os.path.exists(key_file):
                 print("found WHDLoad.key at ", key_file)
                 shutil.copy(key_file, os.path.join(s_dir, "WHDLoad.key"))
             else:
-                print("[WHDLOAD] Key file not found in base dir (FS-UAE dir)")
+                print("[WHDLOAD] Key file not found:", key_file)
 
             # temporary feature, at least until it's possible to set more
             # WHDLoad settings directly in the Launcher
             prefs_file = os.path.join(
-                self.fsgs.amiga.get_base_dir(), "WHDLoad.prefs"
+                FSGSDirectories.get_whdload_dir(), "WHDLoad.prefs"
             )
             if os.path.exists(prefs_file):
                 print("found WHDLoad.prefs at ", prefs_file)
                 shutil.copy(prefs_file, os.path.join(s_dir, "WHDLoad.prefs"))
             else:
-                print("[WHDLOAD] Key file not found in base dir (FS-UAE dir)")
+                print("[WHDLOAD] Prefs file not found:", prefs_file)
 
         if self.config.get("__netplay_game", ""):
             print("[WHDLOAD] WHDLoad base dir is not copied in net play mode")

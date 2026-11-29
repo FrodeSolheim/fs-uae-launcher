@@ -1,0 +1,59 @@
+{
+  "description": "A new portable directory, found from the executable's directory upwards: its Portable.ini need not start with # FS-UAE; detection writes base_dir = . there, and the per-user callbacks are not called",
+  "tree": {
+    "home/.local/share/FS-UAE/Paths.ini": "[paths]\nbase_dir = .\nroms_dir = {root}/elsewhere/ROMs\n",
+    "home/FS-UAE/Kickstarts/": null,
+    "home/.config/fs-uae-launcher/base-dir": "{root}/elsewhere\n",
+    "elsewhere/ROMs/": null,
+    "portable/Portable.ini": "[Portable]\n",
+    "portable/Program/Linux/x86-64/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "exe_dir": "portable/Program/Linux/x86-64"
+  },
+  "expected": {
+    "lookup": "portable",
+    "paths_ini_status": "written",
+    "paths_ini": "portable/Paths.ini",
+    "paths_ini_values": {
+      "base_dir": "."
+    },
+    "base_dir": "portable",
+    "directories": {
+      "roms_dir": "portable/ROMs",
+      "configurations_dir": "portable/Configurations",
+      "floppies_dir": "portable/Floppies",
+      "hard_drives_dir": "portable/Hard drives",
+      "cdroms_dir": "portable/CD-ROMs",
+      "save_states_dir": "portable/Save states",
+      "controllers_dir": "portable/Controllers",
+      "keyboards_dir": "portable/Keyboards",
+      "themes_dir": "portable/Themes",
+      "shaders_dir": "portable/Shaders",
+      "plugins_dir": "portable/Plugins",
+      "floppy_sounds_dir": "portable/Floppy sounds",
+      "whdload_dir": "portable/WHDLoad",
+      "saves_dir": "portable/Saves",
+      "images_dir": "portable/Images",
+      "databases_dir": "portable/Databases",
+      "cache_dir": "portable/Cache",
+      "logs_dir": "portable/Logs"
+    },
+    "settings_file": "portable/Settings.ini",
+    "called": {
+      "home_dir": false,
+      "user_locations": false
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "A NUL byte makes Paths.ini invalid",
+  "tree": {
+    "home/FS-UAE/Kickstarts/": null,
+    "home/FS-UAE/Floppies/": null,
+    "home/.local/share/FS-UAE/Paths.ini": {
+      "hex": "5b70617468735d0a626173655f646972203d202e000a"
+    }
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "invalid_paths_ini",
+      "path": "home/.local/share/FS-UAE/Paths.ini",
+      "line": 2
+    }
+  }
+}

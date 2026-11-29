@@ -12,6 +12,18 @@ unicode_patched = False
 logging_enabled = False
 exception_handler_enabled = False
 
+# Named as FS-UAE's log files are (FS-UAE-5.log.txt and FS-UAE-3.log.txt),
+# side by side in the logs directory.
+_LOG_FILE_NAMES = {
+    "fs-uae-launcher": "FS-UAE-Launcher.log.txt",
+    "fs-uae-arcade": "FS-UAE-Arcade.log.txt",
+}
+
+
+def log_file_name(name):
+    """The log file's name for the application name."""
+    return _LOG_FILE_NAMES.get(name, name + ".log.txt")
+
 
 def initialize_application(
     name=None,
@@ -28,7 +40,7 @@ def initialize_application(
     init_called = True
 
     if name and enable_logging:
-        fsbc.logging.setup_logging(name + ".log.txt")
+        fsbc.logging.setup_logging(log_file_name(name))
         logging_enabled = True
 
     # The build header (the version, and where the build comes from), first

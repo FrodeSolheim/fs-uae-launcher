@@ -1,0 +1,17 @@
+{
+  "description": "Without the per-user locations, per-user mode is an error",
+  "tree": {
+    "home/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": null
+  },
+  "expected": {
+    "error": {
+      "code": "no_user_locations"
+    }
+  }
+}

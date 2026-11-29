@@ -248,18 +248,7 @@ class PluginManager:
 
     @classmethod
     def plugin_path(cls):
-        result = []
-        plugins_dir = FSGSDirectories.get_plugins_dir()
-        result.append(plugins_dir)
-
-        # Plugins dir location has changed, add several old and new paths here
-        # to find plugins in both places (FS-UAE and OpenRetro style).
-        plugins_dir = os.path.join(FSGSDirectories.get_base_dir(), "Plugins")
-        if plugins_dir not in result:
-            result.append(plugins_dir)
-        plugins_dir = os.path.join(FSGSDirectories.get_data_dir(), "Plugins")
-        if plugins_dir not in result:
-            result.append(plugins_dir)
+        result = list(FSGSDirectories.get_plugins_dirs())
 
         # if plugins_dir and os.path.isdir(plugins_dir):
         #     result.append(plugins_dir)

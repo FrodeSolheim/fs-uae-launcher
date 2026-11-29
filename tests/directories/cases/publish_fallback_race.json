@@ -1,0 +1,55 @@
+{
+  "description": "On a file system without a no-replace rename, a Paths.ini another product published first is still read, not replaced",
+  "tree": {
+    "home/FS-UAE/Kickstarts/": null,
+    "home/FS-UAE/Floppies/": null
+  },
+  "inputs": {
+    "allow_write": true,
+    "timestamp": "2026-11-28 12:00:00",
+    "home_dir": "home",
+    "user_locations": {
+      "data_dir": "home/.local/share/FS-UAE",
+      "documents_dir": "home/Documents",
+      "base_dir_files": [
+        "home/.config/fs-uae-launcher/base-dir",
+        "home/.config/fs-uae/base-dir"
+      ]
+    },
+    "test_hook": {
+      "paths_ini_before_publish": "# Written by another product.\n[paths]\nbase_dir = Other\nroms_dir = Other ROMs\n",
+      "no_replace_rename_unsupported": true
+    }
+  },
+  "expected": {
+    "lookup": "data_dir",
+    "paths_ini_status": "read",
+    "paths_ini": "home/.local/share/FS-UAE/Paths.ini",
+    "base_dir": "home/.local/share/FS-UAE/Other",
+    "directories": {
+      "roms_dir": "home/.local/share/FS-UAE/Other/Other ROMs",
+      "configurations_dir": "home/.local/share/FS-UAE/Other/Configurations",
+      "floppies_dir": "home/.local/share/FS-UAE/Other/Floppies",
+      "hard_drives_dir": "home/.local/share/FS-UAE/Other/Hard drives",
+      "cdroms_dir": "home/.local/share/FS-UAE/Other/CD-ROMs",
+      "save_states_dir": "home/.local/share/FS-UAE/Other/Save states",
+      "controllers_dir": "home/.local/share/FS-UAE/Other/Controllers",
+      "keyboards_dir": "home/.local/share/FS-UAE/Other/Keyboards",
+      "themes_dir": "home/.local/share/FS-UAE/Other/Themes",
+      "shaders_dir": "home/.local/share/FS-UAE/Other/Shaders",
+      "plugins_dir": "home/.local/share/FS-UAE/Other/Plugins",
+      "floppy_sounds_dir": "home/.local/share/FS-UAE/Other/Floppy sounds",
+      "whdload_dir": "home/.local/share/FS-UAE/Other/WHDLoad",
+      "saves_dir": "home/.local/share/FS-UAE/Other/Saves",
+      "images_dir": "home/.local/share/FS-UAE/Other/Images",
+      "databases_dir": "home/.local/share/FS-UAE/Other/Databases",
+      "cache_dir": "home/.local/share/FS-UAE/Other/Cache",
+      "logs_dir": "home/.local/share/FS-UAE/Other/Logs"
+    },
+    "settings_file": "home/.local/share/FS-UAE/Other/Settings.ini",
+    "called": {
+      "home_dir": true,
+      "user_locations": true
+    }
+  }
+}
