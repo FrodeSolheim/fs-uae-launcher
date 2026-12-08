@@ -9,6 +9,8 @@ from the repository's root with:
   python3 -m unittest discover -s tests/directories -v
 """
 
+import ast
+import json
 import os
 import shutil
 import subprocess
@@ -61,7 +63,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         dirs = {}
         for line in process.stdout.splitlines():
             name, _, value = line.partition(" ")
-            if name.endswith(("_dir", "_file")):
+            if name.endswith(("_dir", "_dirs", "_file")):
                 dirs[name] = value
         return dirs
 
@@ -95,6 +97,10 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         dirs = self.list_dirs()
 
         self.assert_folders(dirs, base)
+        self.assertEqual(
+            ast.literal_eval(dirs["kickstarts_dirs"]),
+            [str(base / "Kickstarts")],
+        )
         self.assertFalse((base / "ROMs").exists())
         self.assertFalse((base / "Logs").exists())
         self.assertFalse((base / "Paths.ini").exists())
@@ -201,6 +207,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
 
     def test_openretro_mode(self) -> None:
         openretro = self.home / "OpenRetro"
+        (openretro / "ROMs").mkdir(parents=True)
 
         dirs = self.list_dirs("--openretro")
 
@@ -208,6 +215,10 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         self.assertEqual(dirs["kickstarts_dir"], str(openretro / "Media/ROMs"))
         self.assertEqual(
             dirs["configurations_dir"], str(openretro / "Data/Configs")
+        )
+        self.assertEqual(
+            ast.literal_eval(dirs["kickstarts_dirs"]),
+            [str(openretro / "Media/ROMs")],
         )
         self.assertFalse((self.home / "FS-UAE").exists())
 
@@ -219,6 +230,20 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
 
         self.assertEqual(dirs["base_dir"], str(self.root / "Retro"))
         self.assertFalse((self.root / "Environment").exists())
+
+    def test_roms_searched_after_kickstarts(self) -> None:
+        base = self.home / "FS-UAE"
+        for name in ("ROMs", "roms"):
+            with self.subTest(name=name):
+                shutil.rmtree(base, ignore_errors=True)
+                (base / name).mkdir(parents=True)
+
+                dirs = self.list_dirs()
+
+                self.assertEqual(
+                    ast.literal_eval(dirs["kickstarts_dirs"]),
+                    [str(base / "Kickstarts"), str(base / name)],
+                )
 
     def run_python(self, code: str) -> list[str]:
         """Runs code with FS-UAE Launcher's modules, from the test's root
@@ -241,6 +266,42 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             for line in process.stdout.splitlines()
             if line.startswith("result ")
         ]
+
+    def test_kickstarts_found_in_kickstarts_and_roms(self) -> None:
+        base = self.root / "Base"
+        self.env["FS_UAE_BASE_DIR"] = str(base)
+        (base / "Kickstarts").mkdir(parents=True)
+        (base / "ROMs").mkdir()
+        in_kickstarts = base / "Kickstarts/first.rom"
+        in_kickstarts.write_bytes(b"\x11" * 1024)
+        in_roms = base / "ROMs/second.rom"
+        in_roms.write_bytes(b"\x22" * 1024)
+
+        (scanned, looked_up) = self.run_python(
+            "import json\n"
+            "from fsgs.FSGSDirectories import FSGSDirectories\n"
+            "from fsgs.amiga.launchhandler import LaunchHandler\n"
+            "from fsgs.filedatabase import FileDatabase\n"
+            "from launcher.startup_scan import StartupScan\n"
+            "StartupScan.kickstart_startup_scan()\n"
+            "database = FileDatabase.get_instance()\n"
+            "print_result(json.dumps(sorted(\n"
+            "    path\n"
+            "    for folder in FSGSDirectories.get_kickstarts_dirs()\n"
+            "    for path in database.find_local_roms(folder)\n"
+            ")))\n"
+            "print_result(json.dumps([\n"
+            "    LaunchHandler.lookup_rom_from_src(name)\n"
+            "    for name in ('first.rom', 'second.rom', 'third.rom')\n"
+            "]))\n"
+        )
+
+        self.assertEqual(
+            json.loads(scanned), [str(in_kickstarts), str(in_roms)]
+        )
+        self.assertEqual(
+            json.loads(looked_up), [str(in_kickstarts), str(in_roms), None]
+        )
 
     def find_executable(self, name: str = "fs-uae") -> str:
         """The executable FS-UAE Launcher finds for name, or "None"."""

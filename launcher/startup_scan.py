@@ -84,29 +84,32 @@ class StartupScan:
         cls._kickstart_scanned = True
 
         print("kickstart_startup_scan")
-        kickstarts_dir = FSGSDirectories.get_kickstarts_dir()
-        if LauncherSettings.get(
-            "kickstarts_dir_mtime"
-        ) == cls.get_dir_mtime_str(kickstarts_dir):
+        scan_dirs = FSGSDirectories.get_kickstarts_dirs()
+        # As before with only Kickstarts, so that it is not scanned again.
+        mtime_str = "+".join(cls.get_dir_mtime_str(path) for path in scan_dirs)
+        if LauncherSettings.get("kickstarts_dir_mtime") == mtime_str:
             print("... mtime not changed")
         else:
             file_database = FileDatabase.get_instance()
             print("... database.find_local_roms")
-            local_roms = file_database.find_local_roms()
-            print("... walk kickstarts_dir")
-            for dir_path, dir_names, file_names in os.walk(kickstarts_dir):
-                for file_name in file_names:
-                    if not file_name.lower().endswith(
-                        ".rom"
-                    ) and not file_name.lower().endswith(".bin"):
-                        continue
-                    path = Paths.join(dir_path, file_name)
-                    if path in local_roms:
-                        local_roms[path] = None
-                        # already exists in database
-                        continue
-                    print("[startup] adding kickstart", path)
-                    ROMManager.add_rom_to_database(path, file_database)
+            local_roms = {}
+            for scan_dir in scan_dirs:
+                local_roms.update(file_database.find_local_roms(scan_dir))
+            for scan_dir in scan_dirs:
+                print("... walk", scan_dir)
+                for dir_path, dir_names, file_names in os.walk(scan_dir):
+                    for file_name in file_names:
+                        if not file_name.lower().endswith(
+                            ".rom"
+                        ) and not file_name.lower().endswith(".bin"):
+                            continue
+                        path = Paths.join(dir_path, file_name)
+                        if path in local_roms:
+                            local_roms[path] = None
+                            # already exists in database
+                            continue
+                        print("[startup] adding kickstart", path)
+                        ROMManager.add_rom_to_database(path, file_database)
             print(local_roms)
             for path, file_id in local_roms.items():
                 if file_id is not None:
@@ -114,9 +117,7 @@ class StartupScan:
                     file_database.delete_file(id=file_id)
             print("... commit")
             file_database.commit()
-            LauncherSettings.set(
-                "kickstarts_dir_mtime", cls.get_dir_mtime_str(kickstarts_dir)
-            )
+            LauncherSettings.set("kickstarts_dir_mtime", mtime_str)
 
         amiga = Amiga.get_model_config("A500")
         for sha1 in amiga["kickstarts"]:

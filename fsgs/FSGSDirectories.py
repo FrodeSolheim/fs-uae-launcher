@@ -102,6 +102,39 @@ class FSGSDirectories(object):
         return path
 
     @classmethod
+    def get_roms_dir(cls):
+        """ROMs in the base directory, where FS-UAE 5 imports ROMs, found
+        without regard to case. None when it does not exist (it is never
+        created) and in OpenRetro mode."""
+        if openretro:
+            return None
+        base_dir = cls.get_base_dir()
+        path = os.path.join(base_dir, "ROMs")
+        if not os.path.isdir(path):
+            try:
+                names = sorted(os.listdir(base_dir))
+            except OSError:
+                return None
+            for name in names:
+                if name.lower() == "roms":
+                    path = os.path.join(base_dir, name)
+                    if os.path.isdir(path):
+                        break
+            else:
+                return None
+        return Paths.get_real_case(path)
+
+    @classmethod
+    def get_kickstarts_dirs(cls):
+        """Where Kickstarts are looked for: the Kickstarts directory, then
+        ROMs when it exists."""
+        paths = [cls.get_kickstarts_dir()]
+        roms_dir = cls.get_roms_dir()
+        if roms_dir and roms_dir not in paths:
+            paths.append(roms_dir)
+        return paths
+
+    @classmethod
     @lru_cache()
     def downloads_dir(cls):
         path = cls.portable_dir("downloads_dir")

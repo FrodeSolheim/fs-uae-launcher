@@ -100,11 +100,14 @@ class FileDatabase(BaseDatabase):
             path = base_dir + path[2:]
         return path
 
-    def find_local_roms(self):
+    def find_local_roms(self, dir_path):
+        """The files in the database under dir_path (normalised with
+        get_real_case), by path."""
         if not self.connection:
             self.init()
-        a = "$/Kickstarts/"
-        b = "$/Kickstarts" + "\u0030"  # one more than forward slash
+        prefix = self.encode_path(dir_path).rstrip("/")
+        a = prefix + "/"
+        b = prefix + "\u0030"  # one more than forward slash
         query = "SELECT id, path FROM file WHERE path >= ? AND path < ?"
         cursor = self.internal_cursor()
         cursor.execute(query, (a, b))

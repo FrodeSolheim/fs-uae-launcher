@@ -37,6 +37,8 @@ Version 3.2.36:
 * Settings.ini is saved by merging the changed settings into the file on
   disk, keeping what other programs wrote there, and is not written over
   when it cannot be read.
+* Kickstarts and other ROMs are also found in ROMs in the base directory,
+  when it exists, where FS-UAE 5 imports ROMs.
 
 Version 3.2.35:
 

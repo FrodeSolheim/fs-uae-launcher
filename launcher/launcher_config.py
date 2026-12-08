@@ -673,7 +673,7 @@ class LauncherConfig(object):
         # FIXME: parent
         checksum_tool = ChecksumTool(None)
 
-        def fix_file_checksum(sha1_key, key, base_dir, is_rom=False):
+        def fix_file_checksum(sha1_key, key, base_dirs, is_rom=False):
             path = config.get(key, "")
             # hack to synchronize URLs
             # print(repr(path))
@@ -690,9 +690,13 @@ class LauncherConfig(object):
                 return
             if not os.path.exists(path):
                 print(repr(path), "does not exist")
-                path = os.path.join(base_dir, path)
-                if not os.path.exists(path):
-                    print(repr(path), "does not exist")
+                for base_dir in base_dirs:
+                    base_path = os.path.join(base_dir, path)
+                    if os.path.exists(base_path):
+                        path = base_path
+                        break
+                    print(repr(base_path), "does not exist")
+                else:
                     return
             if os.path.isdir(path):
                 # could set a fake checksum here or something, to indicate
@@ -715,44 +719,44 @@ class LauncherConfig(object):
             fix_file_checksum(
                 "x_floppy_drive_{0}_sha1".format(i),
                 "floppy_drive_{0}".format(i),
-                FSGSDirectories.get_floppies_dir(),
+                [FSGSDirectories.get_floppies_dir()],
             )
         for i in range(Amiga.MAX_FLOPPY_IMAGES):
             fix_file_checksum(
                 "x_floppy_image_{0}_sha1".format(i),
                 "floppy_image_{0}".format(i),
-                FSGSDirectories.get_floppies_dir(),
+                [FSGSDirectories.get_floppies_dir()],
             )
         for i in range(Amiga.MAX_CDROM_DRIVES):
             fix_file_checksum(
                 "x_cdrom_drive_{0}_sha1".format(i),
                 "cdrom_drive_{0}".format(i),
-                FSGSDirectories.get_cdroms_dir(),
+                [FSGSDirectories.get_cdroms_dir()],
             )
         for i in range(Amiga.MAX_CDROM_IMAGES):
             fix_file_checksum(
                 "x_cdrom_image_{0}_sha1".format(i),
                 "cdrom_image_{0}".format(i),
-                FSGSDirectories.get_cdroms_dir(),
+                [FSGSDirectories.get_cdroms_dir()],
             )
         for i in range(Amiga.MAX_HARD_DRIVES):
             fix_file_checksum(
                 "x_hard_drive_{0}_sha1".format(i),
                 "hard_drive_{0}".format(i),
-                FSGSDirectories.get_hard_drives_dir(),
+                [FSGSDirectories.get_hard_drives_dir()],
             )
 
         # FIXME: need to handle checksums for Cloanto here
         fix_file_checksum(
             "x_kickstart_file_sha1",
             "x_kickstart_file",
-            FSGSDirectories.get_kickstarts_dir(),
+            FSGSDirectories.get_kickstarts_dirs(),
             is_rom=True,
         )
         fix_file_checksum(
             "x_kickstart_ext_file_sha1",
             "x_kickstart_ext_file",
-            FSGSDirectories.get_kickstarts_dir(),
+            FSGSDirectories.get_kickstarts_dirs(),
             is_rom=True,
         )
 

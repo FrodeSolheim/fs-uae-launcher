@@ -23,6 +23,7 @@ def app_main():
     print("hard_drives_dir", FSGSDirectories.get_hard_drives_dir())
     # print("images_dir", FSGSDirectories.get_images_dir())
     print("kickstarts_dir", FSGSDirectories.get_kickstarts_dir())
+    print("kickstarts_dirs", FSGSDirectories.get_kickstarts_dirs())
     print("launcher_dir", FSGSDirectories.get_launcher_dir())
     print("logs_dir", FSGSDirectories.get_logs_dir())
     print("plugins_dir", FSGSDirectories.get_plugins_dir())

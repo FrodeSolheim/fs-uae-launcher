@@ -48,6 +48,13 @@ move folders, relative to the base directory, for example
 The log files are `FS-UAE-Launcher.log.txt` and, for FS-UAE Arcade,
 `FS-UAE-Arcade.log.txt`, in `Cache/Logs`.
 
+## ROMs
+
+Kickstarts and other ROMs are looked for in `Kickstarts`, then in `ROMs` in
+the base directory when it exists (where FS-UAE 5 imports ROMs, when it uses
+the same base directory). FS-UAE Launcher never creates `ROMs`; ROMs it
+imports go to `Kickstarts`.
+
 ## FS-UAE 3
 
 When FS-UAE Launcher starts FS-UAE 3, the configuration it writes has
@@ -67,4 +74,4 @@ folder itself, they go to `Pictures/FS-UAE` in your home folder.
 
 With `--openretro`, the base directory is `OPENRETRO_BASE_DIR`, or
 `~/OpenRetro`, with its own folders (`Media/ROMs`, `Media/Floppies`,
-`Data/Configs`, ...).
+`Data/Configs`, ...). `ROMs` in it is not searched.

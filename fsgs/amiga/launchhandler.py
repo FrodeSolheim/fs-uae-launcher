@@ -239,28 +239,10 @@ class LaunchHandler(object):
 
             dest = os.path.join(self.temp_dir, os.path.basename(src))
 
-            def lookup_rom_from_src(src):
-                parts = src.split(":", 1)
-                if len(parts) == 2 and len(parts[0]) > 1:
-                    # src has a scheme (not a Windows drive letter). Assume
-                    # we can find this file.
-                    return src
-                archive = Archive(src)
-                if archive.exists(src):
-                    return src
-                dirs = [self.fsgs.amiga.get_kickstarts_dir()]
-                for dir_ in dirs:
-                    path = os.path.join(dir_, src)
-                    print("[ROM] Checking", repr(path))
-                    archive = Archive(path)
-                    if archive.exists(path):
-                        return path
-                return None
-
             org_src = src
-            src = lookup_rom_from_src(src)
+            src = self.lookup_rom_from_src(src)
             if not src and org_src == "cyberstormppc.rom":
-                src = lookup_rom_from_src(
+                src = self.lookup_rom_from_src(
                     "ralphschmidt-cyberstorm-ppc-4471.rom"
                 )
                 if not src:
@@ -314,6 +296,24 @@ class LaunchHandler(object):
                     self.config[config_key] = dest
         if use_temp_kickstarts_dir:
             self.config["kickstarts_dir"] = self.temp_dir
+
+    @staticmethod
+    def lookup_rom_from_src(src):
+        parts = src.split(":", 1)
+        if len(parts) == 2 and len(parts[0]) > 1:
+            # src has a scheme (not a Windows drive letter). Assume
+            # we can find this file.
+            return src
+        archive = Archive(src)
+        if archive.exists(src):
+            return src
+        for dir_ in FSGSDirectories.get_kickstarts_dirs():
+            path = os.path.join(dir_, src)
+            print("[ROM] Checking", repr(path))
+            archive = Archive(path)
+            if archive.exists(path):
+                return path
+        return None
 
     @staticmethod
     def expand_default_path(src, default_dir):
