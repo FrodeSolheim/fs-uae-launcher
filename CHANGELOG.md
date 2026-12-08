@@ -20,6 +20,9 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.2.36 on, th
 - The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
 - Taken screenshots go to FS-UAE in the Pictures folder by default (was Screenshots in the Documents folder), as FS-UAE's.
 - Settings.ini is saved by merging the changed settings into the file on disk, keeping what other programs wrote there, and is not written over when it cannot be read.
+- Updated the bundled Python packages (PyInstaller 6.22, Pillow 13, PyObjC 13.1 and others). PyQt6 stays at 6.9, so that macOS 12 and glibc 2.28 are still supported.
+- The macOS app icon is in the current macOS style.
+- Updated Italian translation.
 
 ### Fixed
 
@@ -27,6 +30,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.2.36 on, th
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
 - Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".
 - Fixed FS-UAE and the other programs started by the Linux download using the launcher's bundled libraries instead of their own or the system's (PyInstaller's `LD_LIBRARY_PATH` is now undone at startup).
+- Fixed the window's icon on Wayland: the application's ID now matches its desktop file.
 
 ## 3.2.35 - 2025-09-18
 
