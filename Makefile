@@ -157,7 +157,7 @@ distdir:
 	find $(dist_dir) -name __pycache__ -delete
 
 	cp COPYING $(dist_dir)/
-	cp ChangeLog $(dist_dir)/
+	cp CHANGELOG.md $(dist_dir)/
 	cp INSTALL $(dist_dir)/
 	cp Makefile $(dist_dir)/
 	cp README $(dist_dir)/

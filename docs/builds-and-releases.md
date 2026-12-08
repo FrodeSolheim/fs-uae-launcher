@@ -169,7 +169,7 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
 ## Making a release
 
 1. Check that `VERSION.FS` has the version to release, that the
-   `Version <version>:` section of `ChangeLog` is complete, and that the dist
+   `## <version>` section of `CHANGELOG.md` is complete, and that the dist
    workflow passed for the commit.
 2. Tag the commit and push the tag:
 
@@ -190,7 +190,7 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
    `Origin: Official build ...`).
 5. Edit the title and notes, and publish the release.
 6. Bump the version for the next cycle, in one commit: `VERSION.FS` to the
-   next version, a new `Version <next>:` section at the top of `ChangeLog`,
+   next version, a new `## <next>` section at the top of `CHANGELOG.md`,
    and the version in `pyproject.toml`, `uv.lock` (the
    `fs-uae-launcher-3` package), the first line of `debian/changelog` and
    `fsbuild_version` in `fs-uae-launcher.spec`. (`setup.py` reads

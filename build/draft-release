@@ -13,7 +13,7 @@
 # - No release for the tag yet: makes a draft release of the tag (which must
 #   exist on GitHub),
 #   titled "FS-UAE Launcher <version>", with short notes that point at
-#   ChangeLog.
+#   CHANGELOG.md.
 # - A draft release for the tag (an earlier run of the workflow): replaces
 #   its files with these. Its title and notes, which the maintainer may have
 #   edited, are left as they are.
@@ -34,10 +34,10 @@ version="${tag#v}"
 
 repo="${GH_REPO:-${GITHUB_REPOSITORY:-}}"
 if [ -n "$repo" ]; then
-    url="${GITHUB_SERVER_URL:-https://github.com}/$repo/blob/$tag/ChangeLog"
-    changelog="[ChangeLog]($url)"
+    url="${GITHUB_SERVER_URL:-https://github.com}/$repo/blob/$tag/CHANGELOG.md"
+    changelog="[CHANGELOG.md]($url)"
 else
-    changelog="ChangeLog"
+    changelog="CHANGELOG.md"
 fi
 notes="FS-UAE Launcher $version. The changes are listed in $changelog.
 
