@@ -14,6 +14,7 @@ from fsbc.task import Task
 from fsbc.util import is_uuid, unused
 from fsgs.amiga import whdload
 from fsgs.amiga.amiga import Amiga
+from fsgs.application import ApplicationMixin
 from fsgs.archive import Archive
 from fsgs.context import fsgs
 from fsgs.download import Downloader
@@ -52,7 +53,7 @@ class StringDict(defaultdict):
         return super().get(item, default)
 
 
-class LauncherApp(fsui.Application):
+class LauncherApp(ApplicationMixin, fsui.Application):
     auto_detect_game = True
 
     def __init__(self):
@@ -517,6 +518,8 @@ class LauncherApp(fsui.Application):
             #     print("... ignoring config key from settings:", key)
             #     continue
             config[key] = value
+
+        config["base_dir"] = FSGSDirectories.get_base_dir()
 
         for key, value in original_config.items():
             if value:

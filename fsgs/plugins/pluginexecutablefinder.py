@@ -3,7 +3,6 @@ from os import path
 
 import fsboot
 from fsbc.system import System
-from fsgs.FSGSDirectories import FSGSDirectories
 
 X86_MACHINES = ["x86", "i386", "i486", "i586", "i686"]
 X86_64_MACHINES = ["x86_64", "x86-64", "amd64"]
@@ -106,16 +105,30 @@ def find_executable_in_development_project_dir(name: str):
 
 
 def find_executable_in_plugins_dir(name: str):
-    print("- Find executable in plugins dirs")
+    print("- Find executable in plugins dir")
     plugin_name = known_executables.get(name)
     if plugin_name is None:
         return None
-    for plugins_dir in FSGSDirectories.get_plugins_dirs():
-        exe_file = find_executable_in_dir_containing_plugin(
-            name, plugins_dir, plugin_name
-        )
-        if exe_file:
-            return exe_file
+    base_dir = fsboot.base_dir()
+    plugins_dir = path.join(base_dir, "System")
+    exe_file = find_executable_in_dir_containing_plugin(
+        name, plugins_dir, plugin_name
+    )
+    if exe_file:
+        return exe_file
+    print("  Looking in legacy plugin directories")
+    plugins_dir = path.join(base_dir, "Plugins")
+    exe_file = find_executable_in_dir_containing_plugin(
+        name, plugins_dir, plugin_name
+    )
+    if exe_file:
+        return exe_file
+    plugins_dir = path.join(base_dir, "Data", "Plugins")
+    exe_file = find_executable_in_dir_containing_plugin(
+        name, plugins_dir, plugin_name
+    )
+    if exe_file:
+        return exe_file
     return None
 
 

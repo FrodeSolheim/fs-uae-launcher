@@ -30,6 +30,13 @@ Version 3.2.36:
 * Fixed FS-UAE and the other programs started by the Linux download using
   the launcher's bundled libraries instead of their own or the system's
   (PyInstaller's LD_LIBRARY_PATH is now undone at startup).
+* The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was
+  fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
+* Taken screenshots go to FS-UAE in the Pictures folder by default (was
+  Screenshots in the Documents folder), as FS-UAE's.
+* Settings.ini is saved by merging the changed settings into the file on
+  disk, keeping what other programs wrote there, and is not written over
+  when it cannot be read.
 
 Version 3.2.35:
 

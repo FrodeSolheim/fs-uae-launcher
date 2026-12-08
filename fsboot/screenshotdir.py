@@ -1,12 +1,10 @@
 """The default screenshots directory.
 
-Where taken screenshots go when screenshots_output_dir is not set, as
-"Data directory and Paths.ini.md" in FS-UAE 5's od-fs/Docs/Development
-specifies (Taken screenshots): FS-UAE in the user's Pictures folder, or
-Pictures/FS-UAE in the home directory when the platform gives no Pictures
-folder or gives the home directory itself. The same rule as FS-UAE's
-fsemu-screenshotdir and FS-UAE 3's. Standard library only; nothing is
-created.
+Where taken screenshots go when screenshots_output_dir is not set: FS-UAE
+in the user's Pictures folder, or Pictures/FS-UAE in the home directory
+when the platform gives no Pictures folder or gives the home directory
+itself. The same rule as FS-UAE's fsemu-screenshotdir and FS-UAE 3's.
+Standard library only; nothing is created.
 """
 
 import os
@@ -14,15 +12,74 @@ import subprocess
 import sys
 from collections.abc import Mapping
 
-from fsboot import directories
-from fsboot.directories import ASCII_LOWER, is_separator
-
 _WINDOWS = sys.platform == "win32"
 _NAME = "FS-UAE"
 _FOLDERID_PICTURES = "33e28130-4e1e-4676-835a-98395c3bc3bb"
+_FOLDERID_PROFILE = "5e6c858f-0e22-4760-9afe-ea3317b67173"
+
+# For str.translate(): ASCII letters to lower case and nothing else, unlike
+# str.lower().
+_ASCII_LOWER = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
+)
 
 
-# Not directories' rule: on Windows, only a drive or a UNC path (two
+def is_separator(c: str, windows: bool = _WINDOWS) -> bool:
+    """Whether c separates folders: / everywhere, and \\ on Windows (or with
+    windows, to apply Windows' rule on another platform)."""
+    return c == "/" or (windows and c == "\\")
+
+
+if sys.platform == "win32":
+    import ctypes
+    import uuid
+
+    class _GUID(ctypes.Structure):
+        _fields_ = [
+            ("Data1", ctypes.c_uint32),
+            ("Data2", ctypes.c_uint16),
+            ("Data3", ctypes.c_uint16),
+            ("Data4", ctypes.c_ubyte * 8),
+        ]
+
+    def get_known_folder(folder_id: str) -> str | None:
+        """A known folder's path (Windows only), without KF_FLAG_CREATE:
+        nothing is created."""
+        id = uuid.UUID(folder_id)
+        guid = _GUID(
+            id.time_low,
+            id.time_mid,
+            id.time_hi_version,
+            (ctypes.c_ubyte * 8)(*id.bytes[8:]),
+        )
+        get_path = ctypes.windll.shell32.SHGetKnownFolderPath
+        get_path.argtypes = [
+            ctypes.POINTER(_GUID),
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_wchar_p),
+        ]
+        get_path.restype = ctypes.c_long
+        path = ctypes.c_wchar_p()
+        result = get_path(ctypes.byref(guid), 0, None, ctypes.byref(path))
+        try:
+            return path.value if result == 0 and path.value else None
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(path)
+
+
+def get_home_dir(environ: Mapping[str, str] | None = None) -> str | None:
+    """The home directory, creating nothing: HOME on POSIX systems, the
+    profile folder on Windows. environ (POSIX systems only) replaces
+    os.environ for tests."""
+    if sys.platform == "win32":
+        return get_known_folder(_FOLDERID_PROFILE)
+    if environ is None:
+        environ = os.environ
+    return environ.get("HOME") or None
+
+
+# On Windows, only a drive or a UNC path (two
 # separators) counts as absolute here, as in FS-UAE's and FS-UAE 3's.
 def _is_absolute(path: str, windows: bool) -> bool:
     if windows:
@@ -41,14 +98,13 @@ def _is_absolute(path: str, windows: bool) -> bool:
 def _elements(path: str, windows: bool) -> list[str]:
     """The path's elements, without empty and . elements. .. is kept."""
     if windows:
-        path = path.replace("\\", "/").translate(ASCII_LOWER)
+        path = path.replace("\\", "/").translate(_ASCII_LOWER)
     return [e for e in path.split("/") if e not in ("", ".")]
 
 
 def _join(folder: str, *names: str, windows: bool) -> str:
     """One separator where the parts meet, reusing one the folder ends
-    with, as FS-UAE's and FS-UAE 3's do here (directories' _join keeps
-    repeated trailing separators)."""
+    with, as FS-UAE's and FS-UAE 3's do here."""
     separator = "\\" if windows else "/"
     root = 2 if windows and folder[:2] in ("//", "\\\\") else 1
     while len(folder) > root and is_separator(folder[-1], windows):
@@ -90,11 +146,11 @@ def get_pictures_dir(environ: Mapping[str, str] | None = None) -> str | None:
     Pictures known folder on Windows, ~/Pictures on macOS. environ (POSIX
     systems only) replaces os.environ for tests."""
     if sys.platform == "win32":
-        return directories.get_known_folder(_FOLDERID_PICTURES)
+        return get_known_folder(_FOLDERID_PICTURES)
     if environ is None:
         environ = os.environ
     if sys.platform == "darwin":
-        home_dir = directories.get_home_dir(environ)
+        home_dir = get_home_dir(environ)
         return os.path.join(home_dir, "Pictures") if home_dir else None
     try:
         process = subprocess.run(
@@ -116,5 +172,5 @@ def get_default_screenshots_dir(
     """The default screenshots directory from the real environment (see
     get_pictures_dir() for environ), not created."""
     return get_default_screenshots_dir_for(
-        get_pictures_dir(environ), directories.get_home_dir(environ)
+        get_pictures_dir(environ), get_home_dir(environ)
     )

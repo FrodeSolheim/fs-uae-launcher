@@ -11,7 +11,6 @@ from fsui.qt.qt import (
     QTimer,
     QMessageBox,
     QCursor,
-    open_folder as open_folder,
 )
 from fsui.qt.qt import *
 from fsui.qt.helpers import QParent

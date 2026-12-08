@@ -31,7 +31,6 @@ class FSUAEDeviceHelper(object):
             else:
                 env["FSGS_FAKE_JOYSTICKS"] = str(fake_joysticks)
         FSUAE.add_environment_from_settings(env)
-        FSUAE.set_base_dir_variable(env)
         process = subprocess.Popen(
             args,
             env=env,

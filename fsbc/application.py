@@ -5,6 +5,7 @@ import threading
 import time
 
 import fsboot
+from fsbc.paths import Paths
 from fsbc.settings import Settings
 from fsbc.system import macosx, windows
 from fsbc.util import memoize
@@ -117,7 +118,8 @@ class Application(object):
         return fsboot.executable_dir()
 
     def cache_dir(self):
-        return fsboot.known_dir("cache_dir")
+        # FIXME:
+        return os.path.join(Paths.get_base_dir(), "Cache")
 
     @memoize
     def data_dirs(self):

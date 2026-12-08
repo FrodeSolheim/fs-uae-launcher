@@ -90,13 +90,6 @@ def open_url_in_browser(url):
     QDesktopServices.openUrl(QUrl(url))
 
 
-def open_folder(path):
-    """Opens the folder in the platform's file manager."""
-    print("[QT] open_folder", path)
-    # noinspection PyCallByClass,PyTypeChecker,PyArgumentList
-    QDesktopServices.openUrl(QUrl.fromLocalFile(path))
-
-
 # class QtBaseApplication(QApplication):
 #     pass
 

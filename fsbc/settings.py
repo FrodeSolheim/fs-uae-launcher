@@ -108,8 +108,14 @@ class SettingsProvider:
         cp = ConfigParser(interpolation=None)
         cp.optionxform = str
         path = settings.path
+        if settings.app and not path:
+            path = settings.app.get_settings_path()
         if not path:
-            path = fsboot.settings_file()
+            if verbose:
+                print("[SETTINGS] No settings path specified")
+            path = os.path.join(fsboot.base_dir(), "Data", "Settings.ini")
+            if verbose:
+                print("[SETTINGS] Using default", path)
         if os.path.exists(path):
             if verbose:
                 print("[SETTINGS] Loading from", path)

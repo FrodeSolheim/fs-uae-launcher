@@ -223,7 +223,7 @@ class LauncherTestCase(unittest.TestCase):
         self.assertFalse((self.home / "Screenshots").exists())
 
     def test_setting(self) -> None:
-        settings = self.home / ".local/share/FS-UAE/Settings.ini"
+        settings = self.home / "FS-UAE/Data/Settings.ini"
         settings.parent.mkdir(parents=True)
         path = self.root / "Shots"
         settings.write_text(

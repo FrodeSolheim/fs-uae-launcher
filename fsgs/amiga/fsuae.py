@@ -3,8 +3,6 @@ import subprocess
 import tempfile
 import traceback
 
-import fsboot
-
 from fsbc.application import Application, app
 from fsbc.system import macosx, windows
 from fsgs.plugins.pluginexecutablefinder import PluginExecutableFinder
@@ -75,7 +73,6 @@ class FSUAE(object):
         except Exception:
             traceback.print_exc()
         cls.add_environment_from_settings(env)
-        cls.set_base_dir_variable(env)
         # env[str("SDL_VIDEO_WINDOW_POS")] = "0,0"
         # args += ["--fullscreen-mode", "desktop"]
         if windows:
@@ -85,17 +82,6 @@ class FSUAE(object):
         else:
             p = subprocess.Popen(args, cwd=cwd, env=env, **kwargs)
         return p
-
-    @classmethod
-    def set_base_dir_variable(cls, env):
-        """FS_UAE_BASE_DIR in the environment of an FS-UAE 3 program (also
-        the device helper, which has no base_dir option): the base
-        directory that makes FS-UAE Launcher's lookup, or none."""
-        base_dir = fsboot.fs_uae_3_base_dir()
-        if base_dir is None:
-            env.pop("FS_UAE_BASE_DIR", None)
-        else:
-            env["FS_UAE_BASE_DIR"] = base_dir
 
     @classmethod
     def add_environment_from_settings(cls, env):
