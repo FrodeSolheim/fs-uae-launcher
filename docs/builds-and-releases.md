@@ -168,9 +168,13 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
 
 ## Making a release
 
-1. Check that `VERSION.FS` has the version to release, that the
-   `## <version>` section of `CHANGELOG.md` is complete, and that the dist
-   workflow passed for the commit.
+1. Check that `VERSION.FS` has the version to release, that its section of
+   `CHANGELOG.md` is complete, with the release date in its heading instead
+   of "(unreleased)" (`## 3.2.36 - 2026-12-10`), and that the dist workflow
+   passed for the commit. From 3.2.36 on, the section's items are under the
+   headings of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) that
+   the version needs: `### Added`, `### Changed`, `### Deprecated`,
+   `### Removed`, `### Fixed` and `### Security`, in that order.
 2. Tag the commit and push the tag:
 
    ```sh
@@ -182,16 +186,18 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
    `VERSION.FS` fails the builds. When every build and the source tarball
    are done, the `release` job makes a **draft** GitHub Release of the tag
    with the archives, the source tarball and `SHA256SUMS`
-   (`build/release_files.py`, `build/draft-release`). Nothing is published
-   automatically; running the workflow again for the tag replaces the
-   draft's files.
+   (`build/release_files.py`, `build/draft-release`). Its title is
+   `FS-UAE Launcher 3.2.36`, and its notes link to the version's section of
+   `CHANGELOG.md` (to the whole file if it has no `## 3.2.36` heading).
+   Nothing is published automatically; running the workflow again for the
+   tag replaces the draft's files.
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start
    them and check the build header (`FS-UAE Launcher version 3.2.36`,
    `Origin: Official build ...`).
 5. Edit the title and notes, and publish the release.
 6. Bump the version for the next cycle, in one commit: `VERSION.FS` to the
-   next version, a new `## <next>` section at the top of `CHANGELOG.md`,
-   and the version in `pyproject.toml`, `uv.lock` (the
+   next version, a new `## <next> (unreleased)` section at the top of
+   `CHANGELOG.md`, and the version in `pyproject.toml`, `uv.lock` (the
    `fs-uae-launcher-3` package), the first line of `debian/changelog` and
    `fsbuild_version` in `fs-uae-launcher.spec`. (`setup.py` reads
    `VERSION.FS`, and `make dist` sets the Debian and RPM versions of the

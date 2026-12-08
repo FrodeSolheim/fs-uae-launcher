@@ -2,25 +2,33 @@
 
 The changes in each version of FS-UAE Launcher, newest first. From 3.2.36 on, the format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 3.2.36
+## 3.2.36 (unreleased)
+
+### Added
 
 - Development builds get versions such as 3.2.36-dev.20261126T1656+gb96cb28950 (the commit's date, time and hash), and releases are built from `v*` tags.
 - The build header at the top of the log file names the version, the origin of the build (official or unofficial), the commit and the build date.
 - The latest development build is available from the "dev" pre-release on GitHub.
+- Launcher.txt, a readme, in the Linux and Windows downloads.
+- Kickstarts and other ROMs are also found in ROMs in the base directory, when it exists, where FS-UAE 5 imports ROMs.
+
+### Changed
+
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
-- Fixed .7z archives, which could not be read.
-- Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
-- Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".
 - The Linux and Windows downloads are laid out like FS-UAE 5's: start Launcher (Linux) or Launcher.exe (Windows) at the top of the folder. The program and its libraries are in `Libs/<triplet>`: `Libs/x86_64-linux-gnu`, `Libs/aarch64-linux-gnu` or `Libs/x86_64-pc-windows-msvc` (was `<os>/<arch>`, for example Windows/x86-64), with PyInstaller's libraries in `_internal`. As FS-UAE 5's, the archives have no top folder.
 - FS-UAE is no longer a plugin: the launcher finds FS-UAE 3 only in its own installation. Unpack the FS-UAE 3 download of the same version into the launcher's folder (Linux and Windows; it is then in the launcher's `Libs/<triplet>` on Linux, `Libs/x86_64-w64-mingw32` on Windows), or put FS-UAE.app next to the launcher's app (macOS); a system install finds it next to the launcher in /usr/bin. fs-uae-3 is found before fs-uae. FS-UAE 3 in the Plugins or System folder, or in an FS-UAE folder next to the launcher's, is not found any more.
-- Launcher.txt, a readme, in the Linux and Windows downloads.
-- Fixed FS-UAE and the other programs started by the Linux download using the launcher's bundled libraries instead of their own or the system's (PyInstaller's `LD_LIBRARY_PATH` is now undone at startup).
 - The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
 - Taken screenshots go to FS-UAE in the Pictures folder by default (was Screenshots in the Documents folder), as FS-UAE's.
 - Settings.ini is saved by merging the changed settings into the file on disk, keeping what other programs wrote there, and is not written over when it cannot be read.
-- Kickstarts and other ROMs are also found in ROMs in the base directory, when it exists, where FS-UAE 5 imports ROMs.
 
-## 3.2.35
+### Fixed
+
+- Fixed .7z archives, which could not be read.
+- Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
+- Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".
+- Fixed FS-UAE and the other programs started by the Linux download using the launcher's bundled libraries instead of their own or the system's (PyInstaller's `LD_LIBRARY_PATH` is now undone at startup).
+
+## 3.2.35 - 2025-09-18
 
 - Dark mode fix for Windows (more reliable detection of dark mode).
 - Bumping version to 3.2.35 to synchronize version with FS-UAE.
