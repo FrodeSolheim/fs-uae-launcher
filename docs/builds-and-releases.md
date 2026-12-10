@@ -80,12 +80,26 @@ the launcher does not look for it in the plugin folders (`plugins_dir`,
 
 The libraries stay in `_internal` so that FS-UAE 3 in the same Linux folder,
 which finds libraries in its own folder first (rpath `$ORIGIN`), does not use
-the launcher's: the launcher bundles some that FS-UAE 3 deliberately takes
-from the system (X11, xcb, xkbcommon, D-Bus). For the same reason the
+the launcher's, which can be other versions than the ones FS-UAE 3 bundles
+or expects from the system. For the same reason the
 launcher undoes, at startup, what PyInstaller's bootloader does to
 `LD_LIBRARY_PATH` (it puts `_internal` first, and `LD_LIBRARY_PATH` is
 searched before rpath), so that the programs it starts inherit the user's
 environment (`fsboot.restore_library_path`).
+
+PyInstaller bundles every library the launcher and its Qt plugins need, from
+the build machine, except glibc and GL. The build then removes the ones that
+must come from the user's system (`build/linux_libs.py`, the same list as
+FS-UAE's dists in `od-fs/build/dist/linux_libs.py`): glibc, the C++ and GCC
+runtimes, GL and EGL, X11, xcb, xkbcommon, Wayland, the sound servers',
+D-Bus, udev and DRM. The system loads its own copies of some of them anyway,
+through the libraries PyInstaller leaves out (GL drivers, and libraries the
+build machine did not have, such as `libxkbcommon-x11`), and two copies of a
+library, or a pair such as `libxkbcommon` and `libxkbcommon-x11` in different
+versions, must not meet in one process: with a bundled `libxkbcommon` from
+Ubuntu 22.04, the launcher crashed on the first key press on systems with a
+newer `libxkbcommon-x11`. Private copies in Python wheels, renamed with a
+hash by auditwheel (`pillow.libs/libxcb-cbbede0a.so.1.1.0`), stay.
 
 The Linux x86-64 and ARM64 downloads of the same version can be unpacked
 into one folder, except that each has its own `Launcher`; rename one (for

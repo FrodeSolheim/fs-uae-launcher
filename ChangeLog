@@ -30,6 +30,10 @@ Version 3.2.36:
 * Fixed FS-UAE and the other programs started by the Linux download using
   the launcher's bundled libraries instead of their own or the system's
   (PyInstaller's LD_LIBRARY_PATH is now undone at startup).
+* Fixed the Linux download crashing on the first key press, for example when
+  typing a configuration name, on systems with a newer libxkbcommon than the
+  build machine's. The download no longer bundles the X11, xcb, xkbcommon,
+  Wayland and D-Bus libraries, which now come from the system, as FS-UAE's.
 
 Version 3.2.35:
 
