@@ -214,6 +214,8 @@ def build():
     if linux:
         for path in linux_libs.remove_excluded(internal_dir):
             print(f"Removed {path} (must come from the system)")
+        for path in linux_libs.remove_unneeded(internal_dir):
+            print(f"Removed {path} (not needed any more)")
 
 
 def build_linux_proxy(exe_path):

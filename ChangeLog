@@ -34,6 +34,9 @@ Version 3.2.36:
   typing a configuration name, on systems with a newer libxkbcommon than the
   build machine's. The download no longer bundles the X11, xcb, xkbcommon,
   Wayland and D-Bus libraries, which now come from the system, as FS-UAE's.
+* The Linux download uses the system's GTK 3 (for GTK's file dialogs, font
+  and colours on GNOME and other GTK desktops) instead of bundling one, and
+  the system's glib, fontconfig and freetype with it.
 
 Version 3.2.35:
 

@@ -89,10 +89,15 @@ environment (`fsboot.restore_library_path`).
 
 PyInstaller bundles every library the launcher and its Qt plugins need, from
 the build machine, except glibc and GL. The build then removes the ones that
-must come from the user's system (`build/linux_libs.py`, the same list as
-FS-UAE's dists in `od-fs/build/dist/linux_libs.py`): glibc, the C++ and GCC
-runtimes, GL and EGL, X11, xcb, xkbcommon, Wayland, the sound servers',
-D-Bus, udev and DRM. The system loads its own copies of some of them anyway,
+must come from the user's system (`build/linux_libs.py`): `EXCLUDED`, the
+same list as FS-UAE's dists' in `od-fs/build/dist/linux_libs.py` (glibc, the
+C++ and GCC runtimes, GL and EGL, X11, xcb, xkbcommon, Wayland, the sound
+servers', D-Bus, udev and DRM), and `EXCLUDED_FOR_GTK` (GTK 3, and glib,
+fontconfig, freetype and the other libraries Qt shares with it). Last, it
+removes the libraries that nothing left in the build needs (by `DT_NEEDED`,
+except Python's library and extension modules, which are loaded by name):
+the ones only the removed libraries needed, which depend on the build
+machine. The system loads its own copies of some of them anyway,
 through the libraries PyInstaller leaves out (GL drivers, and libraries the
 build machine did not have, such as `libxkbcommon-x11`), and two copies of a
 library, or a pair such as `libxkbcommon` and `libxkbcommon-x11` in different
@@ -100,6 +105,14 @@ versions, must not meet in one process: with a bundled `libxkbcommon` from
 Ubuntu 22.04, the launcher crashed on the first key press on systems with a
 newer `libxkbcommon-x11`. Private copies in Python wheels, renamed with a
 hash by auditwheel (`pillow.libs/libxcb-cbbede0a.so.1.1.0`), stay.
+
+Qt's gtk3 platform theme (`libqgtk3.so`), which Qt uses on GNOME and the
+other GTK desktops for GTK's file dialogs, font and colours, is bundled, but
+GTK 3 is not: the plugin uses the system's. A system GTK needs the system's
+glib and fontconfig (it does not load with older ones), so those come from
+the system too, as they do for PyQt6 installed with pip. Without GTK 3 on
+the system, the plugin does not load, and Qt uses its gnome theme instead
+(Qt's own file dialog).
 
 The Linux x86-64 and ARM64 downloads of the same version can be unpacked
 into one folder, except that each has its own `Launcher`; rename one (for
