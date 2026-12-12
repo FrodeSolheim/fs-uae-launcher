@@ -64,8 +64,8 @@ class PackageInformation:
 
     @property
     def version(self) -> str:
-        """The version of the build (build/version.py), such as 3.2.36, or
-        3.2.36-dev.20261126T1656+gb96cb28950 for a development build."""
+        """The version of the build (build/version.py), such as 3.3.0, or
+        3.3.0-dev.20261126T1656+gb96cb28950 for a development build."""
         if self._version is None:
             from build import version as build_version
 

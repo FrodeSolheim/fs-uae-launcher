@@ -10,12 +10,12 @@ the last one. Every other version is made from it (`build/version.py`):
 
 | Version | What it is |
 | --- | --- |
-| `3.2.36` | A release: the commit tagged `v3.2.36`. |
-| `3.2.36-dev.20261126T1656+gb96cb28950` | A development build on the way to 3.2.36, made from the commit alone: its committer date and time in UTC (to the minute), and its hash. Every build of a commit that is not a release gets it, whoever makes it and wherever, also from a shallow clone. |
+| `3.3.0` | A release: the commit tagged `v3.3.0`. |
+| `3.3.0-dev.20261126T1656+gb96cb28950` | A development build on the way to 3.3.0, made from the commit alone: its committer date and time in UTC (to the minute), and its hash. Every build of a commit that is not a release gets it, whoever makes it and wherever, also from a shallow clone. |
 
 The versions follow [Semantic Versioning](https://semver.org/):
-`3.2.35` < `3.2.36-dev.20261126T1656` < `3.2.36-dev.20261127T0905` <
-`3.2.36`, and everything after `+` is ignored when comparing. Debian and RPM
+`3.2.35` < `3.3.0-dev.20261126T1656` < `3.3.0-dev.20261127T0905` <
+`3.3.0`, and everything after `+` is ignored when comparing. Debian and RPM
 packages made from the source tarball use `~` for `-`.
 
 `python3 build/version.py` prints the version of the checkout (`--commit`
@@ -25,8 +25,8 @@ the commit, `--base` the `VERSION.FS` version).
 
 | Build | Version | File name | Origin | Where to get it |
 | --- | --- | --- | --- | --- |
-| Releases | `3.2.36` | `FS-UAE-Launcher_3.2.36_<os>_<arch>.<ext>` | `Official build (FrodeSolheim/fs-uae-launcher, GitHub Actions run <run ID>)` | GitHub Releases, with `SHA256SUMS` |
-| The `dev` pre-release (the latest push to `main`) | `3.2.36-dev.<date>T<time>+g<hash>` | `FS-UAE-Launcher_dev_<os>_<arch>.<ext>`; the version is in the title, the notes and the first line of `SHA256SUMS` | as above | [The `dev` pre-release](https://github.com/FrodeSolheim/fs-uae-launcher/releases/tag/dev) |
+| Releases | `3.3.0` | `FS-UAE-Launcher_3.3.0_<os>_<arch>.<ext>` | `Official build (FrodeSolheim/fs-uae-launcher, GitHub Actions run <run ID>)` | GitHub Releases, with `SHA256SUMS` |
+| The `dev` pre-release (the latest push to `main`) | `3.3.0-dev.<date>T<time>+g<hash>` | `FS-UAE-Launcher_dev_<os>_<arch>.<ext>`; the version is in the title, the notes and the first line of `SHA256SUMS` | as above | [The `dev` pre-release](https://github.com/FrodeSolheim/fs-uae-launcher/releases/tag/dev) |
 | Workflow artifacts (pushes, tags, manual runs) | the development version, or the release version for a tag | `FS-UAE-Launcher_<version>_<os>_<arch>.<ext>` | as above | The run's page under Actions |
 | Workflow artifacts of pull requests | the development version of the pull request's commit | as above | `Unofficial build (FrodeSolheim/fs-uae-launcher, GitHub Actions run <run ID>, pull request <n>)` | The pull request's checks |
 | Workflow artifacts in forks | as above | as above | `Unofficial build (<owner>/<repository>, GitHub Actions run <run ID>)` | The fork's runs |
@@ -98,7 +98,7 @@ log file (`FS-UAE-Launcher.log.txt` in `Cache/Logs` in the FS-UAE base
 directory) and of stdout:
 
 ```text
-FS-UAE Launcher version 3.2.36-dev.20261126T1656+gb96cb28950
+FS-UAE Launcher version 3.3.0-dev.20261126T1656+gb96cb28950
   Origin: Official build (FrodeSolheim/fs-uae-launcher, GitHub Actions run 1234567890)
   Commit: b96cb28950cdba8504238a36a19d6a53af824f18
   Build date: 2026-11-26 17:10:07 UTC
@@ -170,16 +170,16 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
 
 1. Check that `VERSION.FS` has the version to release, that its section of
    `CHANGELOG.md` is complete, with the release date in its heading instead
-   of "(unreleased)" (`## 3.2.36 - 2026-12-10`), and that the dist workflow
-   passed for the commit. From 3.2.36 on, the section's items are under the
+   of "(unreleased)" (`## 3.3.0 - 2026-12-10`), and that the dist workflow
+   passed for the commit. From 3.3.0 on, the section's items are under the
    headings of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) that
    the version needs: `### Added`, `### Changed`, `### Deprecated`,
    `### Removed`, `### Fixed` and `### Security`, in that order.
 2. Tag the commit and push the tag:
 
    ```sh
-   git tag -a v3.2.36 -m "FS-UAE Launcher 3.2.36"
-   git push origin v3.2.36
+   git tag -a v3.3.0 -m "FS-UAE Launcher 3.3.0"
+   git push origin v3.3.0
    ```
 
 3. The dist workflow builds the tag. A tag that is not `v<version>` for
@@ -187,12 +187,12 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
    are done, the `release` job makes a **draft** GitHub Release of the tag
    with the archives, the source tarball and `SHA256SUMS`
    (`build/release_files.py`, `build/draft-release`). Its title is
-   `FS-UAE Launcher 3.2.36`, and its notes link to the version's section of
-   `CHANGELOG.md` (to the whole file if it has no `## 3.2.36` heading).
+   `FS-UAE Launcher 3.3.0`, and its notes link to the version's section of
+   `CHANGELOG.md` (to the whole file if it has no `## 3.3.0` heading).
    Nothing is published automatically; running the workflow again for the
    tag replaces the draft's files.
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start
-   them and check the build header (`FS-UAE Launcher version 3.2.36`,
+   them and check the build header (`FS-UAE Launcher version 3.3.0`,
    `Origin: Official build ...`).
 5. Edit the title and notes, and publish the release.
 6. Bump the version for the next cycle, in one commit: `VERSION.FS` to the

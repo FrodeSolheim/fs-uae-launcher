@@ -36,8 +36,8 @@ version="${tag#v}"
 
 changelog_file="${CHANGELOG_FILE:-$(dirname "$0")/../CHANGELOG.md}"
 
-# The anchor GitHub gives the version's heading ("## 3.2.36 - 2026-12-10" is
-# #3236---2026-12-10): lowercase, without punctuation but hyphens and
+# The anchor GitHub gives the version's heading ("## 3.3.0 - 2026-12-10" is
+# #330---2026-12-10): lowercase, without punctuation but hyphens and
 # underscores, spaces as hyphens.
 anchor=""
 version_pattern="$(printf '%s' "$version" | sed 's/\./\\./g')"

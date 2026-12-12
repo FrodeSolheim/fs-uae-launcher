@@ -13,15 +13,15 @@ the commit:
   <version>. A commit with another v* tag (and none for the version) fails,
   so that a release cannot be made with the wrong version.
 - Other builds: <version>-dev.<YYYYMMDD>T<HHMM>+g<hash>, for example
-  3.2.36-dev.20261126T1656+gb96cb28950, where the date and time (to the
+  3.3.0-dev.20261126T1656+gb96cb28950, where the date and time (to the
   minute) are the commit's committer date in UTC, and the hash is the
   commit's abbreviated hash (10 or more digits). It is made from the commit
   alone, so the same commit gets the same version wherever and by whoever it
   is built, also from a shallow clone. Who made a build is its origin
   (below), not its version.
 
-The versions follow Semantic Versioning: 3.2.35 < 3.2.36-dev.20261126T1656
-< 3.2.36, and the build metadata (+g<hash>) does not count when comparing.
+The versions follow Semantic Versioning: 3.2.35 < 3.3.0-dev.20261126T1656
+< 3.3.0, and the build metadata (+g<hash>) does not count when comparing.
 The date and time are one identifier, with a "T" between them as in ISO
 8601, so that the time keeps its leading zero and the identifier sorts as
 text in date order.
