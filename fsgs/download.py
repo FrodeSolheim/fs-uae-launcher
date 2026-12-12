@@ -1,11 +1,13 @@
 import hashlib
 import os
 import shutil
+from typing import BinaryIO, Callable, Optional
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import requests
 
 from fsbc.application import app
+from fsgameutil.whdloadsupport import FetchNotFound
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.network import fs_uae_url_from_sha1_and_name
 from fsgs.option import Option
@@ -23,6 +25,50 @@ def offline_mode():
 def raise_exception_in_offline_mode():
     if offline_mode():
         raise OfflineModeException("Offline mode is enabled")
+
+
+# Seconds to connect, and to wait for each piece.
+FETCH_TIMEOUT = (10.0, 30.0)
+FETCH_CHUNK_SIZE = 64 * 1024
+
+
+def fetch(
+    url: str, file: BinaryIO, progress: Callable[[int, Optional[int]], None]
+) -> None:
+    """Downloads url into file, as fsgameutil's Fetch does: follows
+    redirects (also to another host), calls progress(done, total) before the
+    first piece and after each (total None without Content-Length), raises
+    FetchNotFound for a 404, requests' errors for other failures, and
+    ValueError when fewer bytes come than Content-Length says. An exception
+    from progress (a cancel) ends the download and is passed on."""
+    from launcher.version import VERSION
+
+    headers = {
+        "Accept-Encoding": "identity",
+        "User-Agent": f"FS-UAE-Launcher/{VERSION}",
+    }
+    with requests.get(
+        url, stream=True, timeout=FETCH_TIMEOUT, headers=headers
+    ) as response:
+        if response.status_code == 404:
+            raise FetchNotFound(f"404 Not Found: {response.url}")
+        response.raise_for_status()
+        length = response.headers.get("Content-Length")
+        total = int(length) if length and length.isdigit() else None
+        done = 0
+        progress(done, total)
+        for chunk in response.iter_content(FETCH_CHUNK_SIZE):
+            file.write(chunk)
+            done += len(chunk)
+            progress(done, total)
+        if total is not None and done != total:
+            raise ValueError(f"got {done} bytes of {total} from {url}")
+
+
+def whdload_support_fetch() -> Optional[Callable[..., None]]:
+    """The fetch for WHDLoad's support archives: None in offline mode, so
+    that nothing is downloaded."""
+    return None if offline_mode() else fetch
 
 
 class Downloader(object):
