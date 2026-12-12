@@ -5,7 +5,7 @@ description = "FS-UAE Launcher"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "lhafile>=0.3.1",
+    "lhafile>=0.4.1",
     "macholib>=1.16.3",
     "pillow>=11.2.1",
     "pyobjc-core>=11.0; sys_platform == 'darwin'",
@@ -35,5 +35,6 @@ line-length = 79
 
 [tool.ruff]
 target-version = "py312"
-exclude = [".venv", "attic", "amitools", "oyoyo"]
+# fsgameutil is a copy of FS-UAE's (fsgameutil/SOURCE), formatted there.
+exclude = [".venv", "attic", "amitools", "fsgameutil", "oyoyo"]
 line-length = 79

@@ -1,0 +1,4 @@
+A copy of fsgameutil from FS-UAE (od-fs/Python/fsgameutil), commit
+47eba1fb66d745828fc68bc4bc881909395720d8.
+Do not edit it here: change it in FS-UAE, and copy it again with
+od-fs/tools/sync_fsgameutil.py.

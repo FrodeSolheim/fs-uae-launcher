@@ -32,6 +32,7 @@ package_map = {
     "arcade": ".",
     "fsbc": ".",
     "fsboot": ".",
+    "fsgameutil": ".",
     "fsgs": ".",
     "fspy": ".",
     "fstd": ".",
