@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from fsbc.paths import Paths
 from fsbc.resources import Resources
 from fsbc.task import TaskFailure, current_task
+from fsgameutil import whdloadsupport
 from fsgs.amiga import whdload
 from fsgs.amiga.adffileextractor import ADFFileExtractor
 from fsgs.amiga.amiga import Amiga
@@ -20,7 +21,7 @@ from fsgs.amiga.rommanager import ROMManager
 from fsgs.amiga.roms import CD32_FMV_ROM, PICASSO_IV_74_ROM
 from fsgs.amiga.workbench import WorkbenchExtractor
 from fsgs.archive import Archive
-from fsgs.download import Downloader
+from fsgs.download import Downloader, whdload_support_fetch
 from fsgs.drivers.gamedriver import GameDriver
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.GameChangeHandler import GameChangeHandler
@@ -34,6 +35,10 @@ from fsgs.knownfiles import (
 from fsgs.network import is_http_url
 from fsgs.option import Option
 from fsgs.res import gettext
+
+
+class _Cancelled(Exception):
+    """The launch was cancelled while support archives were downloaded."""
 
 
 class LaunchHandler(object):
@@ -801,7 +806,8 @@ class LaunchHandler(object):
         elif hd_startup:
             self.write_startup_sequence(s_dir, hd_startup)
 
-        if "xpkmaster.library" in self.hd_requirements:
+        if "xpkmaster.library" in self.hd_requirements and not whdload_args:
+            # A WHDLoad launch has them from xpk_User.lha.
             self.copy_xpkmaster_files(dest_dir)
 
         system_configuration_file = os.path.join(
@@ -901,12 +907,12 @@ class LaunchHandler(object):
             self.config, os.path.join(s_dir, "WHDLoad.prefs")
         )
 
-        whdload_version = self.config[Option.WHDLOAD_VERSION]
-        if not whdload_version:
-            whdload_version = whdload.default_whdload_version
-
-        for key, value in whdload.binaries[whdload_version].items():
-            self.install_whdload_file(key, dest_dir, value)
+        whdload_version = (
+            self.config.get(Option.WHDLOAD_VERSION, "").strip()
+            or whdload.default_whdload_version
+        )
+        if not self.install_whdload_support_files(whdload_version, dest_dir):
+            return
         for key, value in whdload.support_files.items():
             self.install_whdload_file(key, dest_dir, value)
 
@@ -997,6 +1003,47 @@ class LaunchHandler(object):
         user_startup = os.path.join(s_dir, "User-Startup")
         with open(user_startup, "ab") as f:
             f.write(command.replace("\r\n", "\n").encode("ISO-8859-1"))
+
+    def install_whdload_support_files(self, version, dest_dir):
+        """Writes C/WHDLoad of this version, the Kickstart relocation tables,
+        the XPK libraries and C/OSEmu.400 into dest_dir, from the support
+        archives (fsgameutil's whdloadsupport), downloading the missing ones
+        into the user resources folder. Returns False when the launch was
+        cancelled meanwhile."""
+        print("[WHDLOAD] Version", version)
+        roots = whdload.resource_roots()
+        shown = ""
+
+        def progress(download):
+            nonlocal shown
+            if self.stop_flag:
+                raise _Cancelled()
+            text = gettext("Downloading {0}...").format(download.archive)
+            if download.total:
+                text += " {0}%".format(download.done * 100 // download.total)
+            if text != shown:
+                shown = text
+                current_task.set_progress(text)
+
+        try:
+            whdloadsupport.ensure_support_archives(
+                version,
+                roots=roots,
+                download_root=whdload.user_resources_dir(),
+                fetch=whdload_support_fetch(),
+                progress=progress,
+            )
+            files = whdloadsupport.read_support_files(version, roots=roots)
+        except _Cancelled:
+            return False
+        except (whdloadsupport.WHDLoadSupportError, ValueError) as e:
+            raise TaskFailure(str(e))
+        for rel_path, data in files.items():
+            path = os.path.join(dest_dir, *rel_path.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(data)
+        return True
 
     def install_whdload_file(self, sha1, dest_dir, rel_path):
         abs_path = os.path.join(dest_dir, rel_path)

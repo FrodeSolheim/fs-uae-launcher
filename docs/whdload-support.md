@@ -74,6 +74,30 @@ game. But it also needs some files which you must provide:
 - SetPatch
 - Kickstarts
 
+## WHDLoad and its support files
+
+A WHDLoad game runs with WHDLoad 19.2 unless its configuration chooses
+another version (`whdload_version`, which the game database sets for some
+variants), or the WHDLoad settings page chooses another default. Any version
+released on whdload.de can be used, also one newer than the Launcher.
+
+`C/WHDLoad` and the other files the hard drive needs are taken from support
+archives, kept as their original sites publish them:
+
+- `WHDLoad_<version>_usr.lzx` (or `_dev`, for versions before 16.8): WHDLoad
+- `skick346.lha`: the Kickstart relocation tables (`.RTB`)
+- `xpk_User.lha`: the XPK libraries
+- `jst.lha`: `OSEmu.400`
+
+They are looked for in `Resources/WHDLoad` in the base directory (next to
+`Kickstarts`, `Plugins` and the others), then in `Resources/WHDLoad` in each
+plugin. A missing archive is downloaded into `Resources/WHDLoad` in the base
+directory when a game is started: from files.fs-uae.net, or else from
+whdload.de or Aminet. Every archive is checked before it is used. In offline
+mode nothing is downloaded, and the error names the archive, the folder to put
+it in and where to get it; you can put the archives there yourself.
+`C/uae-configuration` is still downloaded from fs-uae.net.
+
 ## SetPatch
 
 In order to make all WHDLoad games work reliably, the `SetPatch` program must

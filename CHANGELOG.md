@@ -11,10 +11,14 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The latest development build is available from the "dev" pre-release on GitHub.
 - Launcher.txt, a readme, in the Linux and Windows downloads.
 - Kickstarts and other ROMs are also found in ROMs in the base directory, when it exists, where FS-UAE 5 imports ROMs.
+- WHDLoad games can run with any WHDLoad version released on whdload.de, also one newer than the launcher. WHDLoad, the Kickstart relocation tables, the XPK libraries and OSEmu.400 come from their original archives (the WHDLoad release archive, skick346.lha, xpk_User.lha and jst.lha), looked for in Resources/WHDLoad in the base directory and in plugins, and downloaded there when missing, from files.fs-uae.net or else from whdload.de or Aminet. In offline mode, put them there yourself.
+- Every WHDLoad game gets the XPK libraries and OSEmu.400.
 
 ### Changed
 
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
+- WHDLoad games run with WHDLoad 19.2 (was 18.5) unless their configuration chooses another version.
+- lhafile 0.4.1 (was 0.3.1): names in .lha archives have / between directories on Windows too.
 - The Linux and Windows downloads are laid out like FS-UAE 5's: start Launcher (Linux) or Launcher.exe (Windows) at the top of the folder. The program and its libraries are in `Libs/<triplet>`: `Libs/x86_64-linux-gnu`, `Libs/aarch64-linux-gnu` or `Libs/x86_64-pc-windows-msvc` (was `<os>/<arch>`, for example Windows/x86-64), with PyInstaller's libraries in `_internal`. As FS-UAE 5's, the archives have no top folder.
 - FS-UAE is no longer a plugin: the launcher finds FS-UAE 3 only in its own installation. Unpack the FS-UAE 3 download of the same version into the launcher's folder (Linux and Windows; it is then in the launcher's `Libs/<triplet>` on Linux, `Libs/x86_64-w64-mingw32` on Windows), or put FS-UAE.app next to the launcher's app (macOS); a system install finds it next to the launcher in /usr/bin. fs-uae-3 is found before fs-uae. FS-UAE 3 in the Plugins or System folder, or in an FS-UAE folder next to the launcher's, is not found any more.
 - The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
