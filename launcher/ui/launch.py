@@ -254,6 +254,11 @@ class LaunchDialog(fsui.Window):
     def __closed(self):
         LauncherConfig.set("__running", "")
         self.cancel()
+        if not self.has_parent:
+            # Started directly (no launcher window). Qt does not quit by itself
+            # when the last window is closed after it was hidden, as this dialog
+            # is while the emulator runs.
+            app.qapplication.quit()
         return False
 
     def on_progress(self, progress):

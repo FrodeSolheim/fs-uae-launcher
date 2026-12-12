@@ -31,6 +31,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.2.36 on, th
 - Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".
 - Fixed FS-UAE and the other programs started by the Linux download using the launcher's bundled libraries instead of their own or the system's (PyInstaller's `LD_LIBRARY_PATH` is now undone at startup).
 - Fixed the window's icon on Wayland: the application's ID now matches its desktop file.
+- Fixed the launcher not exiting after the emulator quits, when a game is started directly from the command line (for example `fs-uae-launcher game.lha`, as frontends such as EmulationStation do).
 
 ## 3.2.35 - 2025-09-18
 
