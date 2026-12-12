@@ -23,6 +23,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Updated the bundled Python packages (PyInstaller 6.22, Pillow 13, PyObjC 13.1 and others). PyQt6 stays at 6.9, so that macOS 12 and glibc 2.28 are still supported.
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.
+- The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
 
 ### Fixed
 

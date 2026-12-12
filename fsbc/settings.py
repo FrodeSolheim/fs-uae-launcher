@@ -156,11 +156,14 @@ class SettingsProvider:
         for key in sorted(values.keys()):
             value = values[key]
             new_key = self.rewrite_key(key)
-            settings.set(new_key, value)
             if new_key != key:
-                # Saved under the new name only.
+                # Saved under the new name only, which wins when both are set.
                 settings.changed_keys.add(key)
-            elif key in file_keys:
+                if not values.get(new_key):
+                    settings.set(new_key, value)
+                continue
+            settings.set(key, value)
+            if key in file_keys:
                 settings.changed_keys.discard(key)
 
         version = cp.get("launcher", "version", fallback="0.0.0")
@@ -295,4 +298,7 @@ key_replacement_table = {
     "database_nes": "nes_database",
     "database_psx": "psx_database",
     "database_snes": "snes_database",
+    # Renamed in 3.3.0, as the configuration keys (launcher/launcher_config.py).
+    "x_whdload_args": "whdload_args",
+    "x_whdload_version": "whdload_version",
 }

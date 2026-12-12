@@ -122,7 +122,7 @@ class ValueConfigLoader(object):
         for key, value in self.options.items():
             self.config[key] = value
 
-        if self.config.get(Option.X_WHDLOAD_ARGS):
+        if self.config.get(Option.WHDLOAD_ARGS):
             whdload.override_config(self.config)
 
         if (
@@ -216,7 +216,7 @@ class ValueConfigLoader(object):
             if whdload.should_disable_drive_click():
                 self.options[Option.FLOPPY_DRIVE_VOLUME_EMPTY] = "0"
         elif key == "whdload_args":
-            self.options[Option.X_WHDLOAD_ARGS] = value
+            self.options[Option.WHDLOAD_ARGS] = value
         elif key == "whdload_quit_key":
             self.options[Option.WHDLOAD_QUIT_KEY] = value
         elif key == "hdinst_args":
@@ -228,7 +228,7 @@ class ValueConfigLoader(object):
         elif key == "save_disk":
             self.options["save_disk"] = value
         elif key == "whdload_version":
-            self.options["x_whdload_version"] = value
+            self.options[Option.WHDLOAD_VERSION] = value
         # elif key == "whdload_icon":
         #     self.options["__whdload_icon"] = value
         elif key == "kickstart":

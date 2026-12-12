@@ -196,7 +196,7 @@ def generate_config_for_archive(
             whdload_args = calculate_whdload_args(path)
         except Exception:
             logging.exception("[WHDLOAD] Error while calculating WHDLoad args")
-    config[Option.X_WHDLOAD_ARGS] = whdload_args
+    config[Option.WHDLOAD_ARGS] = whdload_args
     if whdload_args and model_config:
         config[Option.AMIGA_MODEL] = "A1200"
         config[Option.FAST_MEMORY] = "8192"

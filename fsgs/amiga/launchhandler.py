@@ -720,7 +720,7 @@ class LaunchHandler(object):
     #         os.makedirs(fonts_dir)
 
     def copy_hd_files(self):
-        whdload_args = self.config.get("x_whdload_args", "").strip()
+        whdload_args = self.config.get(Option.WHDLOAD_ARGS, "").strip()
         hdinst_args = self.config.get("x_hdinst_args", "").strip()
         hd_startup = self.config.get("hd_startup", "").strip()
 
@@ -837,7 +837,7 @@ class LaunchHandler(object):
             self.install_whdload_file(sha1, dest_dir, rel_path)
 
     def copy_whdload_files(self, dest_dir, s_dir):
-        whdload_args = self.config.get("x_whdload_args", "").strip()
+        whdload_args = self.config.get(Option.WHDLOAD_ARGS, "").strip()
         if not whdload_args:
             return
         print("[WHDLOAD] LaunchHandler.copy_whdload_files")
@@ -901,7 +901,7 @@ class LaunchHandler(object):
             self.config, os.path.join(s_dir, "WHDLoad.prefs")
         )
 
-        whdload_version = self.config["x_whdload_version"]
+        whdload_version = self.config[Option.WHDLOAD_VERSION]
         if not whdload_version:
             whdload_version = whdload.default_whdload_version
 

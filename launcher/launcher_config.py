@@ -47,8 +47,8 @@ cfg = [
     ("kickstart_ext_file", ""),
     ("x_kickstart_ext_file", "", "no_save"),
     ("x_kickstart_ext_file_sha1", "", "checksum", "sync", "no_save"),
-    (Option.X_WHDLOAD_ARGS, "", "checksum", "sync"),
-    (Option.X_WHDLOAD_VERSION, "", "checksum", "sync"),
+    (Option.WHDLOAD_ARGS, "", "checksum", "sync"),
+    (Option.WHDLOAD_VERSION, "", "checksum", "sync"),
     # (Option.WHDLOAD_SPLASH_DELAY, "", "checksum", "sync"),
     # (Option.WHDLOAD_QUIT_KEY, "", "checksum", "sync"),
     ("floppy_drive_count", "", "checksum", "sync"),
@@ -209,6 +209,21 @@ for _i in range(Amiga.MAX_HARD_DRIVES):
     cfg.append(
         ("x_hard_drive_{0}_sha1".format(_i), "", "checksum", "sync", "no_save")
     )
+
+# Configuration keys renamed in 3.3.0, old name to new, as FS-UAE 5 has them.
+renamed_keys = {
+    "x_whdload_args": Option.WHDLOAD_ARGS,
+    "x_whdload_version": Option.WHDLOAD_VERSION,
+}
+
+
+def rename_old_keys(config):
+    """Gives a loaded configuration's old keys their new names. When both
+    are set, the new one wins and the old one is dropped."""
+    for old, new in renamed_keys.items():
+        value = config.pop(old, "")
+        if value and not config.get(new):
+            config[new] = value
 
 
 class LauncherConfig(object):
@@ -401,6 +416,8 @@ class LauncherConfig(object):
 
     @classmethod
     def load(cls, config):
+        config = dict(config)
+        rename_old_keys(config)
         update_config = {}
         for key, value in cls.default_config.items():
             update_config[key] = value

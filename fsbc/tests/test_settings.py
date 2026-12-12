@@ -140,6 +140,30 @@ class SettingsMergeTest(unittest.TestCase):
             f"[launcher]\nversion = {VERSION}\n\n",
         )
 
+    def test_x_whdload_version_becomes_whdload_version(self) -> None:
+        self.write("[settings]\nx_whdload_version = 18.5\n")
+        settings = self.settings()
+        self.assertEqual(settings.get("whdload_version"), "18.5")
+        settings.save()
+        self.assertEqual(
+            self.read(),
+            "[settings]\nwhdload_version = 18.5\n\n"
+            f"[launcher]\nversion = {VERSION}\n\n",
+        )
+
+    def test_the_new_name_wins_over_the_old_one(self) -> None:
+        self.write(
+            "[settings]\nx_whdload_version = 18.5\nwhdload_version = 19.2\n"
+        )
+        settings = self.settings()
+        self.assertEqual(settings.get("whdload_version"), "19.2")
+        settings.save()
+        self.assertEqual(
+            self.read(),
+            "[settings]\nwhdload_version = 19.2\n\n"
+            f"[launcher]\nversion = {VERSION}\n\n",
+        )
+
     def test_settings_from_before_2_9_10_lose_fullscreen_mode(self) -> None:
         self.write(
             "[settings]\nfullscreen_mode = window\nmonitor = left\n\n"

@@ -159,8 +159,8 @@ https://www.amigaforever.com/kb/15-120 for more information about relevant kicks
 
 ## Related options
 
-- [whdload_quit_key](options/whdload-quit-key.md)
-- [whdload_preload](options/whdload-preload.md)
-- [whdload_splash_delay](options/whdload-splash-delay.md)
-- [x_whdload_args](options/x_whdload-args.md)
-- [x_whdload_version](options/x_whdload-version.md)
+- [whdload_args](options/whdload_args.md)
+- [whdload_preload](options/whdload_preload.md)
+- [whdload_quit_key](options/whdload_quit_key.md)
+- [whdload_splash_delay](options/whdload_splash_delay.md)
+- [whdload_version](options/whdload_version.md)
