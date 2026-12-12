@@ -1,12 +1,11 @@
 import threading
 import traceback
 
-import requests
-
 import launcher.version
 from fsbc.application import Application
 from fsbc.system import linux, macosx, windows
 from fsbc.util import compare_versions, unused
+from fsgs.network import http_get
 from fstd.desktop import open_url_in_browser
 
 from .launcher_settings import LauncherSettings
@@ -50,7 +49,7 @@ class UpdateManager:
         url = "https://fs-uae.net/{0}/latest-{1}".format(
             cls.series(), platform
         )
-        r = requests.get(url)
+        r = http_get(url)
         r.raise_for_status()
         version_str = r.text.strip()
         print("latest version available: ", version_str)

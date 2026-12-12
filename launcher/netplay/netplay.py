@@ -3,10 +3,9 @@ import traceback
 import uuid
 from urllib.parse import parse_qs
 
-import requests
-
 from fsgs.amiga.amiga import Amiga
 from fsgs.context import fsgs
+from fsgs.network import http_get
 
 from ..launcher_config import LauncherConfig
 from ..server.Server import Server
@@ -456,7 +455,7 @@ class Netplay:
             host, port, players, password
         )
         try:
-            r = requests.get(url)
+            r = http_get(url)
             r.raise_for_status()
         except Exception:
             channel.warning(

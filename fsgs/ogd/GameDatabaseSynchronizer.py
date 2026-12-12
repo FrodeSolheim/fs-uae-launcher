@@ -7,9 +7,7 @@ from io import StringIO
 from urllib.parse import quote_plus
 from urllib.request import Request
 
-import requests
-
-from fsgs.network import is_http_url, openretro_url_prefix
+from fsgs.network import http_get, is_http_url, openretro_url_prefix
 from fsgs.res import gettext
 
 
@@ -331,12 +329,12 @@ class GameDatabaseSynchronizer(object):
         return json_data
 
     def fetch_json_attempt(self, url):
-        r = requests.get(url, auth=self.auth())
+        r = http_get(url, auth=self.auth())
         r.raise_for_status()
         return r.json()
 
     def fetch_data_attempt(self, url):
-        r = requests.get(url, auth=self.auth())
+        r = http_get(url, auth=self.auth())
         r.raise_for_status()
         return r.content
 

@@ -4,9 +4,7 @@ from gzip import GzipFile
 from io import StringIO
 from urllib.request import Request
 
-import requests
-
-from fsgs.network import is_http_url, openretro_url_prefix
+from fsgs.network import http_get, is_http_url, openretro_url_prefix
 from fsgs.res import gettext
 
 # FIXME: Overlap in code/functionality with GameDatabaseSynchronizer
@@ -43,13 +41,13 @@ class SynchronizerBase(object):
 
     def fetch_json_attempt(self, url):
         print("[HTTP] {}".format(self.url(url)))
-        r = requests.get(self.url(url), auth=self.auth())
+        r = http_get(self.url(url), auth=self.auth())
         r.raise_for_status()
         return r.json()
 
     def fetch_data_attempt(self, url, accept_gzip_encoding=False):
         print("[HTTP] {}".format(self.url(url)))
-        r = requests.get(self.url(url), auth=self.auth())
+        r = http_get(self.url(url), auth=self.auth())
         r.raise_for_status()
         return r.content
 

@@ -4,12 +4,10 @@ import shutil
 from typing import BinaryIO, Callable, Optional
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
-import requests
-
 from fsbc.application import app
 from fsgameutil.whdloadsupport import FetchNotFound
 from fsgs.FSGSDirectories import FSGSDirectories
-from fsgs.network import fs_uae_url_from_sha1_and_name
+from fsgs.network import fs_uae_url_from_sha1_and_name, http_get
 from fsgs.option import Option
 from fsgs.plugins.pluginmanager import PluginManager
 
@@ -41,13 +39,8 @@ def fetch(
     FetchNotFound for a 404, requests' errors for other failures, and
     ValueError when fewer bytes come than Content-Length says. An exception
     from progress (a cancel) ends the download and is passed on."""
-    from launcher.version import VERSION
-
-    headers = {
-        "Accept-Encoding": "identity",
-        "User-Agent": f"FS-UAE-Launcher/{VERSION}",
-    }
-    with requests.get(
+    headers = {"Accept-Encoding": "identity"}
+    with http_get(
         url, stream=True, timeout=FETCH_TIMEOUT, headers=headers
     ) as response:
         if response.status_code == 404:
@@ -124,7 +117,7 @@ class Downloader(object):
         if not download:
             return None
         raise_exception_in_offline_mode()
-        r = requests.get(url, auth=auth, stream=True)
+        r = http_get(url, auth=auth, stream=True)
         try:
             r.raise_for_status()
             cache_path_temp = cache_path + ".partial." + str(uuid4())
@@ -185,7 +178,7 @@ class Downloader(object):
         url = cls.sha1_to_url(sha1, name)
         print("[DOWNLOADER]", url)
         raise_exception_in_offline_mode()
-        r = requests.get(url, stream=True)
+        r = http_get(url, stream=True)
         try:
             r.raise_for_status()
             temp_path = path + ".partial." + str(uuid4())

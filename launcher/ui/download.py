@@ -1,7 +1,5 @@
 import time
 
-import requests
-
 import fsui
 from fsbc.application import app
 from fsbc.signal import Signal
@@ -9,6 +7,7 @@ from fsbc.task import Task
 from fsgs.Database import Database
 from fsgs.download import Downloader
 from fsgs.FSGSDirectories import FSGSDirectories
+from fsgs.network import http_get
 from fsgs.ogd.context import SynchronizerContext
 from fsui.extra.iconheader import IconHeader
 from launcher.filescanner import FileScanner
@@ -259,13 +258,13 @@ class DownloadTermsTask(Task):
     def run(self):
         for i in range(3):
             try:
-                r = requests.get(self.url)
+                r = http_get(self.url)
                 r.raise_for_status()
                 self.data = r.text
             except Exception:
                 time.sleep(0.5)
             else:
                 return
-        r = requests.get(self.url)
+        r = http_get(self.url)
         r.raise_for_status()
         self.data = r.text

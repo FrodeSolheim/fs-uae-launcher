@@ -10,12 +10,10 @@ from urllib.parse import urlencode
 from urllib.request import Request
 from uuid import uuid4
 
-import requests
-
 from fsbc.application import app
 from fsbc.settings import Settings
 from fsbc.task import Task
-from fsgs.network import openretro_url_prefix
+from fsgs.network import http_get, http_post, openretro_url_prefix
 
 
 class NonRetryableHTTPError(HTTPError):
@@ -117,7 +115,7 @@ class OGDClient(object):
             data = urlencode(params)
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         print(url, headers)
-        r = requests.post(
+        r = http_post(
             url, data, headers=headers, auth=(self.auth() if auth else None)
         )
         r.raise_for_status()
@@ -136,7 +134,7 @@ class OGDClient(object):
         if work is not None:
             params["work"] = work
         url = self.build_url("/api/1/rate_game", **params)
-        r = requests.get(url, auth=self.auth())
+        r = http_get(url, auth=self.auth())
         r.raise_for_status()
         return r.json()
 

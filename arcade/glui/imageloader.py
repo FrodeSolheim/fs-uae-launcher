@@ -5,12 +5,10 @@ from functools import lru_cache
 from uuid import uuid4
 from zipfile import ZipFile
 
-import requests
-
 from arcade.glui.texturemanager import TextureManager
 from arcade.resources import logger
 from fsgs.FSGSDirectories import FSGSDirectories
-from fsgs.network import openretro_url_prefix
+from fsgs.network import http_get, openretro_url_prefix
 from fsui.qt import QImage
 
 error_set = set()
@@ -43,7 +41,7 @@ def get_file_for_sha1_cached(sha1, size_arg, cache_ext):
     url = "{}/image/{}{}".format(openretro_url_prefix(), sha1, size_arg)
     print("[IMAGES]", url)
 
-    r = requests.get(url, stream=True)
+    r = http_get(url, stream=True)
     try:
         r.raise_for_status()
         cache_file_partial = "{}.{}.partial".format(
