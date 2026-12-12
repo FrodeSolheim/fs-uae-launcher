@@ -13,6 +13,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Kickstarts and other ROMs are also found in ROMs in the base directory, when it exists, where FS-UAE 5 imports ROMs.
 - WHDLoad games can run with any WHDLoad version released on whdload.de, also one newer than the launcher. WHDLoad, the Kickstart relocation tables, the XPK libraries and OSEmu.400 come from their original archives (the WHDLoad release archive, skick346.lha, xpk_User.lha and jst.lha), looked for in Resources/WHDLoad in the base directory and in plugins, and downloaded there when missing, from files.fs-uae.net or else from whdload.de or Aminet. In offline mode, put them there yourself.
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
+- The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 
 ### Changed
 

@@ -108,6 +108,7 @@ class LauncherSettings(object):
         Option.WHDLOAD_PRELOAD: "",
         Option.WHDLOAD_SPLASH_DELAY: "",
         Option.WHDLOAD_QUIT_KEY: "",
+        Option.WHDLOAD_VERSION: "",
         # "window_width": "",
         # "window_height": "",
         "zoom": "",

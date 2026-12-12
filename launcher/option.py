@@ -1667,6 +1667,13 @@ options = {
         "min": -1,
         "max": 500,
     },
+    Option.WHDLOAD_VERSION: {
+        # The default and the values are set by the WHDLoad settings page.
+        "default": "",
+        "description": N_("WHDLoad version"),
+        "type": "Choice",
+        "values": [],
+    },
     Option.WINDOW_BORDER: {
         "default": "",
         "description": ("Show window border and decorations"),
