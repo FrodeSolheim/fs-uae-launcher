@@ -40,7 +40,11 @@ Vendor: Frode Solheim <frode@solheim.dev>
 # FS-UAE 3 of the same series (fs-uae will later be FS-UAE 5); ~ so that development versions count.
 Requires: fs-uae-3 >= 3.3.0~
 Requires: fs-uae-3 < 3.4~
-Requires: python3-qt5
+# PyQt6 and PyOpenGL by the names Fedora and openSUSE both generate for Python packages
+# (python3-pyqt6 and python3-pyopengl in Fedora, python3-PyQt6 and python3-opengl in openSUSE), as
+# python3-pyqt6 and python3-opengl in debian/control.
+Requires: python3dist(pyqt6)
+Requires: python3dist(pyopengl)
 Requires: python3-lhafile >= 0.4.1
 Requires: python3-requests
 Requires: python3-setuptools
