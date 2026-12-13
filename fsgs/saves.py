@@ -169,7 +169,7 @@ class SaveHandler(object):
 
     @property
     def fsgs(self):
-        warnings.warn("Use .fsgc instead", DeprecationWarning)
+        warnings.warn("Use .fsgc instead", DeprecationWarning, stacklevel=2)
         return self.fsgc
 
     def get_name(self):

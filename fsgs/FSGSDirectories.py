@@ -16,7 +16,7 @@ from fsgs import openretro
 class FSGSDirectories(object):
     @classmethod
     def initialize(cls):
-        warnings.warn(DeprecationWarning)
+        warnings.warn(DeprecationWarning, stacklevel=2)
         logging.debug("[DEPRECATED] FSGSDirectories.initialize")
         cls._initialize()
 

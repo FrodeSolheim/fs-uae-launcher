@@ -165,7 +165,7 @@ class Widget(QObject):
         return self._window()
 
     def get_window(self):
-        warnings.warn("use window property instead", DeprecationWarning)
+        warnings.warn("use window property instead", DeprecationWarning, stacklevel=2)
         # noinspection PyCallingNonCallable
         return self._window()
 

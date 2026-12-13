@@ -33,5 +33,5 @@ class ImageButton(Widget):
 
     @property
     def clicked(self):
-        warnings.warn("use activated instead", DeprecationWarning)
+        warnings.warn("use activated instead", DeprecationWarning, stacklevel=2)
         return self.activated

@@ -595,7 +595,7 @@ class RunnerTask(Task):
 
     @property
     def runner(self):
-        warnings.warn("Deprecated", DeprecationWarning)
+        warnings.warn("Deprecated", DeprecationWarning, stacklevel=2)
         return self.driver
 
     def __del__(self):

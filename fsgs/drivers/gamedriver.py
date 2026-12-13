@@ -946,38 +946,38 @@ class GameDriver:
 
     @property
     def args(self):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         return self.emulator.args
 
     @property
     def config(self):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         return self.options
 
     @property
     def env(self):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         return self.emulator.env
 
     @property
     def fsgs(self):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         return self.fsgc
 
     def set_env(self, name, value):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         self.emulator.env[name] = value
 
     def add_arg(self, *args):
-        warnings.warn("deprecated", DeprecationWarning)
+        warnings.warn("deprecated", DeprecationWarning, stacklevel=2)
         self.emulator.args.extend(args)
 
     def create_temp_dir(self, suffix):
-        warnings.warn("create_temp_dir is deprecated", DeprecationWarning)
+        warnings.warn("create_temp_dir is deprecated", DeprecationWarning, stacklevel=2)
         return self.temp_dir(suffix)
 
     def create_temp_file(self, suffix):
-        warnings.warn("create_temp_file is deprecated", DeprecationWarning)
+        warnings.warn("create_temp_file is deprecated", DeprecationWarning, stacklevel=2)
         return self.temp_file(suffix)
 
 
