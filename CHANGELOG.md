@@ -10,13 +10,14 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The build header at the top of the log file names the version, the origin of the build (official or unofficial), the commit and the build date.
 - The latest development build is available from the "dev" pre-release on GitHub.
 - Launcher.txt, a readme, in the Linux and Windows downloads.
-- Kickstarts and other ROMs are also found in ROMs in the base directory, when it exists, where FS-UAE 5 imports ROMs.
-- The Folders page in the settings chooses the data folder (the base directory) from the next start, as FS-UAE 5 does: Change… and Use default. The choice is saved in the base-dir file that FS-UAE 3 reads too (~/.config/fs-uae/base-dir on Linux, ~/Library/Preferences/fs-uae/base-dir on macOS, %APPDATA%\FS-UAE\base-dir on Windows), so FS-UAE 3 started on its own uses the same folder. It cannot be changed there when --base-dir, FS_UAE_BASE_DIR or Portable.ini chose the folder.
-- WHDLoad games can run with any WHDLoad version released on whdload.de, also one newer than the launcher. WHDLoad, the Kickstart relocation tables, the XPK libraries and OSEmu.400 come from their original archives (the WHDLoad release archive, skick346.lha, xpk_User.lha and jst.lha), looked for in Resources/WHDLoad in the base directory and in plugins, and downloaded there when missing, from files.fs-uae.net or else from whdload.de or Aminet. In offline mode, put them there yourself.
+- Kickstarts and other ROMs are also found in ROMs in the data folder, when it exists, where FS-UAE 5 imports ROMs.
+- The Folders page in the settings chooses the data folder (the base directory before 3.3.0) from the next start, as FS-UAE 5 does: Change… and Use default. The choice is saved in the base-dir file that FS-UAE 3 reads too (~/.config/fs-uae/base-dir on Linux, ~/Library/Preferences/fs-uae/base-dir on macOS, %APPDATA%\FS-UAE\base-dir on Windows), so FS-UAE 3 started on its own uses the same folder. It cannot be changed there when --base-dir, FS_UAE_BASE_DIR or Portable.ini chose the folder.
+- WHDLoad games can run with any WHDLoad version released on whdload.de, also one newer than the launcher. WHDLoad, the Kickstart relocation tables, the XPK libraries and OSEmu.400 come from their original archives (the WHDLoad release archive, skick346.lha, xpk_User.lha and jst.lha), looked for in Resources/WHDLoad in the data folder and in plugins, and downloaded there when missing, from files.fs-uae.net or else from whdload.de or Aminet. In offline mode, put them there yourself.
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 
 ### Changed
+- The base directory is called the data folder, as in FS-UAE 5, in the user interface and the documentation. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
 - WHDLoad games run with WHDLoad 19.2 (was 18.5) unless their configuration chooses another version.
@@ -28,7 +29,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
 - Taken screenshots go to FS-UAE in the Pictures folder by default (was Screenshots in the Documents folder), as FS-UAE's.
 - Settings.ini is saved by merging the changed settings into the file on disk, keeping what other programs wrote there, and is not written over when it cannot be read.
-- Settings.ini is found as FS-UAE 5 finds it: Settings.ini at the top of the base directory if it exists, otherwise Data/Settings.ini if that exists, otherwise a new Settings.ini at the top (was always Data/Settings.ini). An existing file is not moved, so FS-UAE Launcher and FS-UAE 5 share their settings in a folder they both use.
+- Settings.ini is found as FS-UAE 5 finds it: Settings.ini at the top of the data folder if it exists, otherwise Data/Settings.ini if that exists, otherwise a new Settings.ini at the top (was always Data/Settings.ini). An existing file is not moved, so FS-UAE Launcher and FS-UAE 5 share their settings in a folder they both use.
 - Updated the bundled Python packages (PyInstaller 6.22, Pillow 13, PyObjC 13.1 and others). PyQt6 stays at 6.9, so that macOS 12 and glibc 2.28 are still supported.
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.

@@ -1,9 +1,13 @@
 # Directories
 
-FS-UAE Launcher keeps your files in its **base directory**, as FS-UAE 3
-does. It does not share FS-UAE 5's data directory or read its `Paths.ini`.
+FS-UAE Launcher keeps your files in its **data folder** (called the base
+directory before 3.3.0), as FS-UAE 3 does. It does not share FS-UAE 5's
+default data folder or read its `Paths.ini`, but you can choose the same
+folder in both. The `Data` folder inside it is not the data folder: it holds
+the databases and the game images. The names in options and files keep the
+old word: `--base-dir`, `FS_UAE_BASE_DIR` and the `base-dir` file.
 
-## The base directory
+## The data folder
 
 FS-UAE Launcher uses the first of these:
 
@@ -49,10 +53,10 @@ start, and nothing is moved. The page cannot change the folder when 1, 2 or
 | `System` | Plugins (also looked for in `Plugins` and `Data/Plugins`) |
 
 FS-UAE Launcher's own folders (`Covers`, `Titles`, `Screenshots`,
-`Downloads`) are in the base directory too, and so are `WHDLoad.key` and
+`Downloads`) are in the data folder too, and so are `WHDLoad.key` and
 `WHDLoad.prefs`.
 
-The settings file is `Settings.ini` in the base directory, found as FS-UAE 5
+The settings file is `Settings.ini` in the data folder, found as FS-UAE 5
 finds it: `Settings.ini` at the top if it exists, otherwise
 `Data/Settings.ini` (where it was before 3.3.0) if that exists, otherwise a
 new `Settings.ini` at the top. An existing file is not moved, so FS-UAE
@@ -60,8 +64,8 @@ Launcher and FS-UAE 5 share one file in a folder they both use
 (`find_settings_path` in `fsbc/settings.py`). FS-UAE 3 is not a plugin: it is looked for only in FS-UAE
 Launcher's own installation (see `builds-and-releases.md`).
 
-A `[directories]` section in a `Portable.ini` in the base directory can
-move folders, relative to the base directory, for example
+A `[directories]` section in a `Portable.ini` in the data folder can
+move folders, relative to the data folder, for example
 `kickstarts_dir = Amiga/Kickstarts`.
 
 The log files are `FS-UAE-Launcher.log.txt` and, for FS-UAE Arcade,
@@ -70,8 +74,8 @@ The log files are `FS-UAE-Launcher.log.txt` and, for FS-UAE Arcade,
 ## ROMs
 
 Kickstarts and other ROMs are looked for in `Kickstarts`, then in `ROMs` in
-the base directory when it exists (where FS-UAE 5 imports ROMs, when it uses
-the same base directory). FS-UAE Launcher never creates `ROMs`; ROMs it
+the data folder when it exists (where FS-UAE 5 imports ROMs, when it uses
+the same data folder). FS-UAE Launcher never creates `ROMs`; ROMs it
 imports go to `Kickstarts`.
 
 ## FS-UAE 3
@@ -91,6 +95,6 @@ folder itself, they go to `Pictures/FS-UAE` in your home folder.
 
 ## OpenRetro mode
 
-With `--openretro`, the base directory is `OPENRETRO_BASE_DIR`, or
+With `--openretro`, the data folder is `OPENRETRO_BASE_DIR`, or
 `~/OpenRetro`, with its own folders (`Media/ROMs`, `Media/Floppies`,
 `Data/Configs`, ...). `ROMs` in it is not searched.

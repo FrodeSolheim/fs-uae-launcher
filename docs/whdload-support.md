@@ -90,10 +90,10 @@ archives, kept as their original sites publish them:
 - `xpk_User.lha`: the XPK libraries
 - `jst.lha`: `OSEmu.400`
 
-They are looked for in `Resources/WHDLoad` in the base directory (next to
+They are looked for in `Resources/WHDLoad` in the data folder (next to
 `Kickstarts`, `Plugins` and the others), then in `Resources/WHDLoad` in each
-plugin. A missing archive is downloaded into `Resources/WHDLoad` in the base
-directory when a game is started: from files.fs-uae.net, or else from
+plugin. A missing archive is downloaded into `Resources/WHDLoad` in the data
+folder when a game is started: from files.fs-uae.net, or else from
 whdload.de or Aminet. Every archive is checked before it is used. In offline
 mode nothing is downloaded, and the error names the archive, the folder to put
 it in and where to get it; you can put the archives there yourself.
