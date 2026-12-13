@@ -6,6 +6,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+from build import linux_libs
 from build import version as build_version
 from build.lib import (
     arch_name,
@@ -18,6 +19,7 @@ from build.lib import (
     getCodesignKeychainArgs,
     # rmtree_if_exists,
     getPackageInformation,
+    linux,
     macos,
     notarizeApp,
     notarizeDmg,
@@ -97,11 +99,9 @@ def configure():
 
 def _remove_unwanted_pyqt_files(dir):
     for name in [
-        # Linux
-        "libgcc_s.so.1",
+        # Linux (the system libraries are removed by build/linux_libs.py)
         # "libQt6Pdf.so.6",
         # "libQt6Svg.so.6",
-        "libstdc++.so.6",
         # "PyQt6/Qt6/lib/libQt6Pdf.so.6",
         # "PyQt6/Qt6/lib/libQt6Svg.so.6",
         # Windows
@@ -209,6 +209,11 @@ def build():
     internal_dir = os.path.join(dist_dir, "fs-uae-launcher", "_internal")
 
     _remove_unwanted_pyqt_files(os.path.join(internal_dir))
+    if linux:
+        for path in linux_libs.remove_excluded(internal_dir):
+            print(f"Removed {path} (must come from the system)")
+        for path in linux_libs.remove_unneeded(internal_dir):
+            print(f"Removed {path} (not needed any more)")
 
 
 def build_linux_proxy(exe_path):

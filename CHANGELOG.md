@@ -21,6 +21,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The base directory is called the data folder, as in FS-UAE 5, in the user interface and the documentation. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
+- The Linux download uses the system's GTK 3 (for GTK's file dialogs, font and colours on GNOME and other GTK desktops) instead of bundling one, and the system's glib, fontconfig and freetype with it.
 - WHDLoad games run with WHDLoad 19.2 (was 18.5) unless their configuration chooses another version.
 - lhafile 0.4.1 (was 0.3.1): names in .lha archives have / between directories on Windows too. The Linux packages need python3-lhafile 0.4.1 or newer, and Python 3.10 or newer.
 - Every HTTP request (openretro.org, downloads, update check, net play, FS-UAE Arcade's images) sends the user agent FS-UAE-Launcher/<version> (<operating system>; <architecture>), such as FS-UAE-Launcher/3.3.0 (Linux; x86-64), the same form as FS-UAE 5's (was python-requests/<version>).
@@ -42,6 +43,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
 - Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".
 - Fixed FS-UAE and the other programs started by the Linux download using the launcher's bundled libraries instead of their own or the system's (PyInstaller's `LD_LIBRARY_PATH` is now undone at startup).
+- Fixed the Linux download crashing on the first key press, for example when typing a configuration name, on systems with a newer libxkbcommon than the build machine's. The download no longer bundles the X11, xcb, xkbcommon, Wayland and D-Bus libraries, which now come from the system, as FS-UAE's.
 - Fixed the window's icon on Wayland: the application's ID now matches its desktop file.
 - Fixed the launcher not exiting after the emulator quits, when a game is started directly from the command line (for example `fs-uae-launcher game.lha`, as frontends such as EmulationStation do).
 
