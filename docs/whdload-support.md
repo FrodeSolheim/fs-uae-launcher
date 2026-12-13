@@ -78,7 +78,8 @@ game. But it also needs some files which you must provide:
 
 A WHDLoad game runs with WHDLoad 19.2 unless its configuration chooses
 another version (`whdload_version`, which the game database sets for some
-variants), or the WHDLoad settings page chooses another default. Any version
+variants), or the WHDLoad settings page chooses another default. FS-UAE 5 has
+the same default (`DEFAULT_VERSION` in `fsgameutil/whdloadsupport.py`). Any version
 released on whdload.de can be used, also one newer than the Launcher.
 
 `C/WHDLoad` and the other files the hard drive needs are taken from support

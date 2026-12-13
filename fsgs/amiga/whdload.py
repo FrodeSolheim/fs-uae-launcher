@@ -5,6 +5,7 @@ from typing import BinaryIO, DefaultDict, Dict, List
 
 import fsgameutil.resources
 from fsbc import settings
+from fsgameutil.whdloadsupport import DEFAULT_VERSION
 from fsgs.archive import Archive
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.option import Option
@@ -209,8 +210,8 @@ def generate_config_for_archive(
 
 
 # The WHDLoad version when neither the configuration nor the settings choose
-# one: the newest that may be redistributed (later ones are downloaded too).
-default_whdload_version = "19.2"
+# one: fsgameutil's, the same as FS-UAE 5's.
+default_whdload_version = DEFAULT_VERSION
 
 # The files a WHDLoad launch needs besides the support archives' (fsgameutil's
 # whdloadsupport), by SHA-1.
