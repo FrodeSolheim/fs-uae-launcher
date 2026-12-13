@@ -1,1 +1,1 @@
-from .util.gamenameutil import GameNameUtil
+from .util.gamenameutil import GameNameUtil as GameNameUtil

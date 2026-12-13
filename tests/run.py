@@ -33,7 +33,6 @@ NOT_IMPORTED = {
     "fsgs.platforms": "a circular import; fsgs.platform imports them all",
     "fsgs.web": "needs bottle, which is not a dependency",
     "fstd.webapp": "needs bottle, which is not a dependency",
-    "fstd.typing": "an old backport of typing, broken on Python 3.7+",
     "fsui.qt.web_view": "needs Qt WebKit, which Qt 6 does not have",
     "fsui.web": "needs Qt WebKit, which Qt 6 does not have",
     "workspace.ui.web": "needs Qt WebKit, which Qt 6 does not have",

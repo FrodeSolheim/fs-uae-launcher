@@ -2,7 +2,6 @@ import os
 import threading
 
 from arcade.glui.state import State
-from fsbc.settings import Settings
 from fsui.qt import QCursor
 
 

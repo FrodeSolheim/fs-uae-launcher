@@ -7,8 +7,6 @@ import fsbc.application
 from fsgs.application import ApplicationMixin
 from fsgs.context import fsgs
 from fsgs.Database import Database
-from fsgs.input.enumeratehelper import EnumerateHelper
-from fsgs.platform import PlatformHandler
 from fsgs.util.gamenameutil import GameNameUtil
 
 

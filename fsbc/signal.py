@@ -59,9 +59,9 @@ class Listener(object):
 class Signal:
     # FIXME: should have type Dict[str, Callable]
     # or # type_xxx: Dict[str, Function]
-    signal_listeners = {}  # type: Dict[str, Any]
+    signal_listeners: Dict[str, Any] = {}
     # listeners = {}
-    notifications = []  # type: List[Tuple[str, Any]]
+    notifications: List[Tuple[str, Any]] = []
     lock = threading.Lock()
 
     quit = None  # type: Signal

@@ -107,8 +107,8 @@ class ADFFile(object):
         self.dos = False
         self.ofs = False
         self.ffs = False
-        self.warnings = []  # type: List[str]
-        self.file_map = {}  # type: Dict[str, FileInfo]
+        self.warnings: List[str] = []
+        self.file_map: Dict[str, FileInfo] = {}
         self.root_block_number = 880
         self.bitmap_pages = []
         self._parse()

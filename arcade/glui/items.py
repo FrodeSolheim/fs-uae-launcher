@@ -5,8 +5,6 @@ import random
 from OpenGL import GL as gl
 
 from arcade.glui.constants import (
-    ROW_NAME,
-    ROW_PLATFORM,
     TOP_ITEM_ARROW,
     TOP_ITEM_LEFT,
 )

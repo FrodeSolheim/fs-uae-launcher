@@ -3,10 +3,9 @@ import subprocess
 import tempfile
 import traceback
 
-from fsbc.application import Application, app
+from fsbc.application import app
 from fsbc.system import macosx, windows
 from fsgs.plugins.pluginexecutablefinder import PluginExecutableFinder
-from fsgs.plugins.pluginmanager import Plugin
 
 
 class FSUAE(object):

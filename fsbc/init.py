@@ -1,6 +1,3 @@
-import platform
-import sys
-
 import fsbc.debug
 import fsbc.logging
 

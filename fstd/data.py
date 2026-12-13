@@ -7,7 +7,7 @@ from typing import BinaryIO, Dict
 
 _archive = None  # type: zipfile.ZipFile
 _archive_initialized = False
-_temp = {}  # type: Dict[str, str]
+_temp: Dict[str, str] = {}
 
 
 def app_name() -> str:

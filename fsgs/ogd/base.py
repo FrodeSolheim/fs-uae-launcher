@@ -1,8 +1,4 @@
-import json
 import time
-from gzip import GzipFile
-from io import StringIO
-from urllib.request import Request
 
 from fsgs.network import http_get, is_http_url, openretro_url_prefix
 from fsgs.res import gettext

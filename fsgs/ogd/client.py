@@ -1,16 +1,10 @@
-import base64
-import json
 import platform
 import time
 from functools import wraps
-from gzip import GzipFile
-from io import StringIO
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request
 from uuid import uuid4
 
-from fsbc.application import app
 from fsbc.settings import Settings
 from fsbc.task import Task
 from fsgs.network import http_get, http_post, openretro_url_prefix

@@ -2,10 +2,7 @@ import json
 import os
 import time
 import xml.etree.cElementTree as ElementTree
-from gzip import GzipFile
-from io import StringIO
 from urllib.parse import quote_plus
-from urllib.request import Request
 
 from fsgs.network import http_get, is_http_url, openretro_url_prefix
 from fsgs.res import gettext

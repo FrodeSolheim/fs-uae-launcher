@@ -14,11 +14,7 @@ import os
 import sys
 import zipfile
 import zlib
-
-try:
-    from typing import List
-except ImportError:
-    from fstd.typing import List
+from typing import List
 
 
 class ZipFile(zipfile.ZipFile):

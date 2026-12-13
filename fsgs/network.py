@@ -7,7 +7,6 @@ from typing import Optional
 
 import requests
 
-from fsbc.application import app
 from fsbc.settings import Settings
 from fsgs.FSGSDirectories import FSGSDirectories
 

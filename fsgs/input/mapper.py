@@ -6,8 +6,8 @@ from fsgs.input.keyboard import Keyboard
 
 class InputMapper(object):
     def __init__(self, port, mapping, multiple=True):
-        self.port = port  # type: Port
-        self.device = port.device  # type: Device
+        self.port: Port = port
+        self.device: Device = port.device
         self.mapping = mapping
         self.multiple = multiple
         print(

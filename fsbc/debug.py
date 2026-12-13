@@ -148,7 +148,6 @@ def _thread_bootstrap_2_7(self):
         _limbo,
         _profile_hook,
         _sys,
-        _trace_hook,
     )
 
     try:
