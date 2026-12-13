@@ -32,7 +32,9 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 Prefix: %{_prefix}
 BuildArch: noarch
 Vendor: Frode Solheim <frode@solheim.dev>
-Requires: fs-uae
+# FS-UAE 3 of the same series (fs-uae will later be FS-UAE 5); ~ so that development versions count.
+Requires: fs-uae-3 >= 3.3.0~
+Requires: fs-uae-3 < 3.4~
 Requires: python3-qt5
 Requires: python3-lhafile >= 0.4.1
 Requires: python3-requests

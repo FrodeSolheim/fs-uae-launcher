@@ -18,7 +18,8 @@ Depends:
  python3-pyqt6,
  python3-requests,
  python3-setuptools,
- fs-uae
+ fs-uae-3 (>= 3.3.0~),
+ fs-uae-3 (<< 3.4~)
 Description: Launcher and configuration program for FS-UAE.
  FS-UAE Launcher is a graphical user interface for setting up FS-UAE.
 

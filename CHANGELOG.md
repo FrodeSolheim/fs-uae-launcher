@@ -17,6 +17,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 
 ### Changed
+- The Linux packages depend on fs-uae-3 3.3 (FS-UAE 3.3, the OBS package that installs FS-UAE 3 as fs-uae-3) instead of fs-uae, which will later be FS-UAE 5.
 - The base directory is called the data folder, as in FS-UAE 5, in the user interface and the documentation. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
