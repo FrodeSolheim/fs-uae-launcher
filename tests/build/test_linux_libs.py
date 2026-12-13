@@ -33,16 +33,10 @@ def make_elf(needed: list[str]) -> bytes:
     dynamic_offset = strtab_offset + len(strtab)
     shoff = dynamic_offset + len(dynamic)
     header = b"\x7fELF" + bytes([2, 1, 1]) + bytes(9)
-    header += struct.pack(
-        "<HHIQQQIHHHHHH", 3, 183, 1, 0, 0, shoff, 0, 64, 0, 0, 64, 3, 0
-    )
+    header += struct.pack("<HHIQQQIHHHHHH", 3, 183, 1, 0, 0, shoff, 0, 64, 0, 0, 64, 3, 0)
     sections = struct.pack("<IIQQQQIIQQ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    sections += struct.pack(
-        "<IIQQQQIIQQ", 0, 3, 0, 0, strtab_offset, len(strtab), 0, 0, 1, 0
-    )
-    sections += struct.pack(
-        "<IIQQQQIIQQ", 0, 6, 0, 0, dynamic_offset, len(dynamic), 1, 0, 8, 16
-    )
+    sections += struct.pack("<IIQQQQIIQQ", 0, 3, 0, 0, strtab_offset, len(strtab), 0, 0, 1, 0)
+    sections += struct.pack("<IIQQQQIIQQ", 0, 6, 0, 0, dynamic_offset, len(dynamic), 1, 0, 8, 16)
     return header + strtab + dynamic + sections
 
 
@@ -118,8 +112,7 @@ class RemoveExcludedTestCase(unittest.TestCase):
                 "pillow.libs/libxcb-cbbede0a.so.1.1.0",
                 "PyQt6/Qt6/lib/libQt6XcbQpa.so.6",
                 "PyQt6/Qt6/lib/libxkbcommon.so.0",
-                "PyQt6/Qt6/plugins/wayland-graphics-integration-client/"
-                "libdrm-egl-server.so",
+                "PyQt6/Qt6/plugins/wayland-graphics-integration-client/libdrm-egl-server.so",
             ]
             for name in files:
                 path = os.path.join(internal, name)
@@ -150,8 +143,7 @@ class RemoveExcludedTestCase(unittest.TestCase):
                 left,
                 [
                     "PyQt6/Qt6/lib/libQt6XcbQpa.so.6",
-                    "PyQt6/Qt6/plugins/wayland-graphics-integration-client/"
-                    "libdrm-egl-server.so",
+                    "PyQt6/Qt6/plugins/wayland-graphics-integration-client/libdrm-egl-server.so",
                     "libxcb-cbbede0a.so.1.1.0",
                     "libz.so.1",
                     "pillow.libs/libxcb-cbbede0a.so.1.1.0",
@@ -236,9 +228,7 @@ class RemoveUnneededTestCase(unittest.TestCase):
                 "PyQt6/Qt6/lib/libQt6Gui.so.6",
             ]:
                 with self.subTest(name=name):
-                    self.assertTrue(
-                        os.path.lexists(os.path.join(internal, name))
-                    )
+                    self.assertTrue(os.path.lexists(os.path.join(internal, name)))
 
 
 if __name__ == "__main__":

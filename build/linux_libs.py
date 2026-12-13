@@ -121,10 +121,7 @@ def is_excluded(name: str) -> bool:
     if ".so" not in name or _WHEEL_COPY.search(name):
         return False
     stem = name.split(".so", 1)[0]
-    return any(
-        fnmatch.fnmatchcase(stem, pattern)
-        for pattern in EXCLUDED + EXCLUDED_FOR_GTK
-    )
+    return any(fnmatch.fnmatchcase(stem, pattern) for pattern in EXCLUDED + EXCLUDED_FOR_GTK)
 
 
 def remove_excluded(internal_dir: str) -> list[str]:
@@ -228,9 +225,7 @@ def read_needed(path: str) -> list[str]:
         # (type, offset, size, link) of each section.
         sections = []
         for i in range(shnum):
-            fields = struct.unpack_from(
-                section_format, data, shoff + i * shentsize
-            )
+            fields = struct.unpack_from(section_format, data, shoff + i * shentsize)
             sections.append((fields[1], fields[4], fields[5], fields[6]))
         for kind, offset, size, link in sections:
             if kind != _SHT_DYNAMIC:
@@ -239,12 +234,8 @@ def read_needed(path: str) -> list[str]:
             strtab = data[strtab_offset : strtab_offset + strtab_size]
             entry_size = struct.calcsize(dynamic_format)
             needed = []
-            for entry_offset in range(
-                offset, offset + size - entry_size + 1, entry_size
-            ):
-                tag, value = struct.unpack_from(
-                    dynamic_format, data, entry_offset
-                )
+            for entry_offset in range(offset, offset + size - entry_size + 1, entry_size):
+                tag, value = struct.unpack_from(dynamic_format, data, entry_offset)
                 if tag == _DT_NULL:
                     break
                 if tag == _DT_NEEDED:
