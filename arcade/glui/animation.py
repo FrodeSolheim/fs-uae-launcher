@@ -27,9 +27,7 @@ class AnimationSystem(object):
 
 
 class AnimateValueLinear(object):
-    def __init__(
-        self, what, from_value, from_time, to_value, to_time, run=True
-    ):
+    def __init__(self, what, from_value, from_time, to_value, to_time, run=True):
         self.what = what
         self.from_value = from_value
         self.to_value = to_value
@@ -55,14 +53,10 @@ class AnimateValueLinear(object):
 
 
 class AnimateValueBezier(object):
-    def __init__(
-        self, what, x0, t0, x1, t1, x2, t2, x3, t3, points=50, run=True
-    ):
+    def __init__(self, what, x0, t0, x1, t1, x2, t2, x3, t3, points=50, run=True):
         self.what = what
         self.params = (x0, t0, x1, t1, x2, t2, x3, t3)
-        self.curve = Bezier.bezier(
-            (t0, x0), (t1, x1), (t2, x2), (t3, x3), steps=points
-        )
+        self.curve = Bezier.bezier((t0, x0), (t1, x1), (t2, x2), (t3, x3), steps=points)
         if run:
             AnimationSystem.animation_list.append(weakref.ref(self))
 

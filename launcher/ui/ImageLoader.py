@@ -17,9 +17,7 @@ class ImageLoader(object):
         self.requests = []
         self.requests_lock = threading.Lock()
         self.requests_condition = threading.Condition(self.requests_lock)
-        threading.Thread(
-            target=self.image_loader_thread, name="ImageLoaderThread"
-        ).start()
+        threading.Thread(target=self.image_loader_thread, name="ImageLoaderThread").start()
         LauncherSignal.add_listener("quit", self)
 
     def stop(self):
@@ -127,9 +125,7 @@ class ImageLoader(object):
             double_size = True
 
         if double_size and image.size[0] < 400:
-            image.resize(
-                (image.size[0] * 2, image.size[1] * 2), fsui.Image.NEAREST
-            )
+            image.resize((image.size[0] * 2, image.size[1] * 2), fsui.Image.NEAREST)
         image.resize(dest_size)
         request.image = image
 

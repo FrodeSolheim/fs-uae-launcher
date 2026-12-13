@@ -33,9 +33,7 @@ class RuleTestCase(unittest.TestCase):
     ) -> None:
         with self.subTest(pictures_dir=pictures_dir, home_dir=home_dir):
             self.assertEqual(
-                get_default_screenshots_dir_for(
-                    pictures_dir, home_dir, windows=windows
-                ),
+                get_default_screenshots_dir_for(pictures_dir, home_dir, windows=windows),
                 expected,
             )
 
@@ -72,9 +70,7 @@ class RuleTestCase(unittest.TestCase):
 
     def test_windows(self) -> None:
         home = "C:\\Users\\u"
-        self.check(
-            "C:\\Users\\u\\Bilder", home, "C:\\Users\\u\\Bilder\\FS-UAE", True
-        )
+        self.check("C:\\Users\\u\\Bilder", home, "C:\\Users\\u\\Bilder\\FS-UAE", True)
         self.check(
             "\\\\server\\u\\Bilder",
             home,
@@ -90,9 +86,7 @@ class RuleTestCase(unittest.TestCase):
             "Users\\u\\Bilder",
             "C:Bilder",
         ):
-            self.check(
-                pictures_dir, home, "C:\\Users\\u\\Pictures\\FS-UAE", True
-            )
+            self.check(pictures_dir, home, "C:\\Users\\u\\Pictures\\FS-UAE", True)
 
     def test_windows_ignores_case_of_ascii_letters_only(self) -> None:
         self.check(
@@ -125,9 +119,7 @@ class XdgUserDirTestCase(unittest.TestCase):
 
     def default_dir(self) -> str | None:
         path = get_default_screenshots_dir(self.environ)
-        self.assertEqual(
-            sorted(os.listdir(self.home)), [".config"], "created nothing"
-        )
+        self.assertEqual(sorted(os.listdir(self.home)), [".config"], "created nothing")
         return path
 
     @unittest.skipIf(shutil.which("xdg-user-dir") is None, "no xdg-user-dir")
@@ -216,9 +208,7 @@ class LauncherTestCase(unittest.TestCase):
 
     @unittest.skipIf(shutil.which("xdg-user-dir") is None, "no xdg-user-dir")
     def test_default(self) -> None:
-        self.assertEqual(
-            self.screenshots_output_dir(), f"{self.home}/Bilder/FS-UAE"
-        )
+        self.assertEqual(self.screenshots_output_dir(), f"{self.home}/Bilder/FS-UAE")
         self.assertFalse((self.home / "Bilder").exists())
         self.assertFalse((self.home / "Screenshots").exists())
 
@@ -226,9 +216,7 @@ class LauncherTestCase(unittest.TestCase):
         settings = self.home / "FS-UAE/Data/Settings.ini"
         settings.parent.mkdir(parents=True)
         path = self.root / "Shots"
-        settings.write_text(
-            f"[settings]\nscreenshots_output_dir = {path}\n", "UTF-8"
-        )
+        settings.write_text(f"[settings]\nscreenshots_output_dir = {path}\n", "UTF-8")
 
         self.assertEqual(self.screenshots_output_dir(), str(path))
 

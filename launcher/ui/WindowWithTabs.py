@@ -8,9 +8,7 @@ from .TabPanel import TabPanel
 
 class WindowWithTabs(fsui.Window):
     def __init__(self, parent, title, border=True, menu=False):
-        fsui.Window.__init__(
-            self, parent, title, border=border, separator=False, menu=menu
-        )
+        fsui.Window.__init__(self, parent, title, border=border, separator=False, menu=menu)
         Skin.set_background_color(self)
         self.toolbar = None
         self.tab_panel = TabPanel(self)

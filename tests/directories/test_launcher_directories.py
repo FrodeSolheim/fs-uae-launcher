@@ -46,9 +46,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             QT_QPA_PLATFORM="offscreen",
         )
 
-    def list_dirs(
-        self, *args: str, launcher: Path = LAUNCHER
-    ) -> dict[str, str]:
+    def list_dirs(self, *args: str, launcher: Path = LAUNCHER) -> dict[str, str]:
         """The directories list-dirs prints, by name."""
         process = subprocess.run(
             [sys.executable, str(launcher), "list-dirs", *args],
@@ -163,13 +161,9 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             with self.subTest(app_name=app_name):
                 folder = self.config_home / app_name
                 folder.mkdir(parents=True, exist_ok=True)
-                (folder / "base-dir").write_text(
-                    f"~/From {app_name}\n", "UTF-8"
-                )
+                (folder / "base-dir").write_text(f"~/From {app_name}\n", "UTF-8")
 
-                self.assert_folders(
-                    self.list_dirs(), self.home / f"From {app_name}"
-                )
+                self.assert_folders(self.list_dirs(), self.home / f"From {app_name}")
 
     def make_portable(self) -> tuple[Path, Path]:
         """A portable folder, and FS-UAE Launcher in a folder below it."""
@@ -200,9 +194,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
 
         dirs = self.list_dirs(launcher=launcher)
 
-        self.assertEqual(
-            dirs["kickstarts_dir"], str(portable / "Amiga/Kickstarts")
-        )
+        self.assertEqual(dirs["kickstarts_dir"], str(portable / "Amiga/Kickstarts"))
         self.assertEqual(dirs["floppies_dir"], str(portable / "Floppies"))
 
     def test_openretro_mode(self) -> None:
@@ -213,9 +205,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
 
         self.assertEqual(dirs["base_dir"], str(openretro))
         self.assertEqual(dirs["kickstarts_dir"], str(openretro / "Media/ROMs"))
-        self.assertEqual(
-            dirs["configurations_dir"], str(openretro / "Data/Configs")
-        )
+        self.assertEqual(dirs["configurations_dir"], str(openretro / "Data/Configs"))
         self.assertEqual(
             ast.literal_eval(dirs["kickstarts_dirs"]),
             [str(openretro / "Media/ROMs")],
@@ -261,11 +251,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(process.returncode, 0, process.stderr)
-        return [
-            line[7:]
-            for line in process.stdout.splitlines()
-            if line.startswith("result ")
-        ]
+        return [line[7:] for line in process.stdout.splitlines() if line.startswith("result ")]
 
     def test_kickstarts_found_in_kickstarts_and_roms(self) -> None:
         base = self.root / "Base"
@@ -296,12 +282,8 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             "]))\n"
         )
 
-        self.assertEqual(
-            json.loads(scanned), [str(in_kickstarts), str(in_roms)]
-        )
-        self.assertEqual(
-            json.loads(looked_up), [str(in_kickstarts), str(in_roms), None]
-        )
+        self.assertEqual(json.loads(scanned), [str(in_kickstarts), str(in_roms)])
+        self.assertEqual(json.loads(looked_up), [str(in_kickstarts), str(in_roms), None])
 
     def find_executable(self, name: str = "fs-uae") -> str:
         """The executable FS-UAE Launcher finds for name, or "None"."""
@@ -311,9 +293,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         )
         return found
 
-    def add_plugin(
-        self, plugins_dir: Path, plugin: str = "Hatari", name: str = "hatari"
-    ) -> str:
+    def add_plugin(self, plugins_dir: Path, plugin: str = "Hatari", name: str = "hatari") -> str:
         """The emulator name as the plugin plugin in plugins_dir."""
         from fsgs.plugins.pluginexecutablefinder import arch_name, os_name
 
@@ -339,9 +319,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
                 base.mkdir(parents=True)
                 found = {name: self.add_plugin(base / name) for name in dirs}
 
-                self.assertEqual(
-                    self.find_executable("hatari"), found[expected_dir]
-                )
+                self.assertEqual(self.find_executable("hatari"), found[expected_dir])
 
     def test_fs_uae_is_not_a_plugin(self) -> None:
         base = self.home / "FS-UAE"

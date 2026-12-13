@@ -86,12 +86,7 @@ class Settings(object):
         self._provider.save(self, extra)
 
     def log_key_value(self, key, value, extra=""):
-        if (
-            "username" in key
-            or "password" in key
-            or "auth" in key
-            or "email" in key
-        ):
+        if "username" in key or "password" in key or "auth" in key or "email" in key:
             value = "*CENSORED*"
         if extra:
             extra = " " + extra
@@ -184,9 +179,7 @@ class SettingsProvider:
         """Merges the keys changed in this process, and the sections in extra
         (written whole), into the file as it is on disk, then replaces the
         file atomically. Other keys and sections are kept in their order."""
-        changed = {
-            key for key in settings.changed_keys if not key.startswith("__")
-        }
+        changed = {key for key in settings.changed_keys if not key.startswith("__")}
         if not changed and not extra:
             return
         updates: Dict[Tuple[str, str], str] = {

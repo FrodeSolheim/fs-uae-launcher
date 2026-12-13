@@ -101,19 +101,17 @@ class Commodore64Loader(SimpleLoader):
             ext = ext.upper()
             if ext in [".TAP", ".T64"]:
                 if i == 0:
-                    self.config["tape_drive_0"] = "sha1://{}/{}".format(
-                        item["sha1"], item["name"]
-                    )
-                self.config["tape_image_{0}".format(i)] = (
-                    "sha1://{}/{}".format(item["sha1"], item["name"])
+                    self.config["tape_drive_0"] = "sha1://{}/{}".format(item["sha1"], item["name"])
+                self.config["tape_image_{0}".format(i)] = "sha1://{}/{}".format(
+                    item["sha1"], item["name"]
                 )
             elif ext in [".D64"]:
                 if i == 0:
                     self.config["floppy_drive_0"] = "sha1://{}/{}".format(
                         item["sha1"], item["name"]
                     )
-                self.config["floppy_image_{}".format(i)] = (
-                    "sha1://{0}/{1}".format(item["sha1"], item["name"])
+                self.config["floppy_image_{}".format(i)] = "sha1://{0}/{1}".format(
+                    item["sha1"], item["name"]
                 )
 
     def load_extra(self, values):
@@ -517,9 +515,7 @@ class Commodore64ViceDriver(GameDriver):
             mod = 2  # Left alt key
         # f.write("!CLEAR\n")
         for key, action in hotkeys:
-            f.write(
-                "{0} {1}\n".format(sdl2.SDL_NUM_SCANCODES * mod + key, action)
-            )
+            f.write("{0} {1}\n".format(sdl2.SDL_NUM_SCANCODES * mod + key, action))
 
 
 class ViceInputMapper(InputMapper):

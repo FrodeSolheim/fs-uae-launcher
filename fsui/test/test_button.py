@@ -1,4 +1,5 @@
 import fsui as fsui
+
 from .WidgetTestCase import WidgetTestCase
 
 

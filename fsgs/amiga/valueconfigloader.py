@@ -23,9 +23,7 @@ class ValueConfigLoader(object):
         self._file_list = None
         self._cue_sheets = None
         if uuid:
-            self.options["database_url"] = "{0}/game/{1}".format(
-                openretro_url_prefix(), uuid
-            )
+            self.options["database_url"] = "{0}/game/{1}".format(openretro_url_prefix(), uuid)
 
     def get_config(self):
         return self.config.copy()
@@ -38,8 +36,7 @@ class ValueConfigLoader(object):
                 version = 10000
             if version > self.DB_VERSION_MAX:
                 self.config["__config_name"] = (
-                    "Unsupported Database "
-                    "Version (Please upgrade FS-UAE Launcher)"
+                    "Unsupported Database Version (Please upgrade FS-UAE Launcher)"
                 )
                 return self.get_config()
 
@@ -125,10 +122,7 @@ class ValueConfigLoader(object):
         if self.config.get(Option.WHDLOAD_ARGS):
             whdload.override_config(self.config)
 
-        if (
-            self.config.get("amiga_model", "") == "A500"
-            and self.config.get("slow_memory") == "0"
-        ):
+        if self.config.get("amiga_model", "") == "A500" and self.config.get("slow_memory") == "0":
             self.config["amiga_model"] = "A500/512K"
             self.config["slow_memory"] = ""
 

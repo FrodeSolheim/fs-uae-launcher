@@ -54,9 +54,7 @@ class MessSpectrumDriver(MessDriver):
             )
 
         elif self.config[Option.TAPE_DRIVE_0]:
-            self.emulator.args.extend(
-                ["-cassette", self.get_game_file(Option.TAPE_DRIVE_0)]
-            )
+            self.emulator.args.extend(["-cassette", self.get_game_file(Option.TAPE_DRIVE_0)])
             if self.config[Option.ZXS_MODEL] == "spectrum128":
                 self.inject_fake_input_string_list(
                     160,

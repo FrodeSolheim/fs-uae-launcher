@@ -148,8 +148,7 @@ class DraftReleaseTestCase(unittest.TestCase):
 
     def write_checksums(self) -> None:
         lines = [
-            f"{hashlib.sha256((self.files / name).read_bytes()).hexdigest()}"
-            f"  {name}\n"
+            f"{hashlib.sha256((self.files / name).read_bytes()).hexdigest()}  {name}\n"
             for name in FILES
         ]
         (self.files / "SHA256SUMS").write_text("".join(lines))
@@ -174,10 +173,7 @@ class DraftReleaseTestCase(unittest.TestCase):
             release = json.loads((path / "release.json").read_text())
             assets_dir = path / "assets"
             release["assets"] = (
-                {
-                    asset.name: asset.read_text()
-                    for asset in assets_dir.iterdir()
-                }
+                {asset.name: asset.read_text() for asset in assets_dir.iterdir()}
                 if assets_dir.exists()
                 else {}
             )
@@ -191,10 +187,7 @@ class DraftReleaseTestCase(unittest.TestCase):
         return [json.loads(line) for line in log.read_text().splitlines()]
 
     def expected_assets(self) -> dict[str, str]:
-        return {
-            name: (self.files / name).read_text()
-            for name in [*FILES, "SHA256SUMS"]
-        }
+        return {name: (self.files / name).read_text() for name in [*FILES, "SHA256SUMS"]}
 
     def test_a_new_tag_gets_a_draft_release_with_every_file(self) -> None:
         result = self.run_script()
@@ -231,21 +224,15 @@ class DraftReleaseTestCase(unittest.TestCase):
         self.assertIs(releases[0]["draft"], True)
         self.assertEqual(releases[0]["notes"], "Edited by hand.")
         self.assertEqual(releases[0]["assets"], self.expected_assets())
-        self.assertIn(
-            "Replaced the files of the draft release v3.2.36", result.stdout
-        )
+        self.assertIn("Replaced the files of the draft release v3.2.36", result.stdout)
 
     def test_a_warning_from_gh_does_not_stop_the_update(self) -> None:
         self.assertEqual(self.run_script().returncode, 0)
-        (self.fake / "view-warning").write_text(
-            "A new release of gh is available"
-        )
+        (self.fake / "view-warning").write_text("A new release of gh is available")
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(self.releases()), 1)
-        self.assertIn(
-            "Replaced the files of the draft release v3.2.36", result.stdout
-        )
+        self.assertIn("Replaced the files of the draft release v3.2.36", result.stdout)
 
     def test_the_changelog_link_is_to_the_repository_of_gh_repo(self) -> None:
         self.env["GH_REPO"] = "someone/fs-uae-launcher-fork"
@@ -272,22 +259,16 @@ class DraftReleaseTestCase(unittest.TestCase):
         self,
     ) -> None:
         # 3.2.360 is not 3.2.36.
-        self.changelog.write_text(
-            "# Changelog\n\n## 3.2.360\n\n## 3.2.35 - 2025-09-18\n"
-        )
+        self.changelog.write_text("# Changelog\n\n## 3.2.360\n\n## 3.2.35 - 2025-09-18\n")
         self.assertEqual(self.run_script().returncode, 0)
-        self.assertIn(
-            "/blob/v3.2.36/CHANGELOG.md)", str(self.releases()[0]["notes"])
-        )
+        self.assertIn("/blob/v3.2.36/CHANGELOG.md)", str(self.releases()[0]["notes"]))
 
     def test_the_changelog_link_is_to_the_file_when_there_is_no_changelog(
         self,
     ) -> None:
         self.changelog.unlink()
         self.assertEqual(self.run_script().returncode, 0)
-        self.assertIn(
-            "/blob/v3.2.36/CHANGELOG.md)", str(self.releases()[0]["notes"])
-        )
+        self.assertIn("/blob/v3.2.36/CHANGELOG.md)", str(self.releases()[0]["notes"]))
 
     def test_a_published_release_is_not_changed(self) -> None:
         self.assertEqual(self.run_script().returncode, 0)
@@ -302,8 +283,7 @@ class DraftReleaseTestCase(unittest.TestCase):
         result = self.run_script()
         self.assertEqual(result.returncode, 1)
         self.assertIn(
-            "Error: the release v3.2.36 is already published; its files are "
-            "not replaced",
+            "Error: the release v3.2.36 is already published; its files are not replaced",
             result.stderr,
         )
         self.assertEqual(self.releases(), before)
@@ -313,15 +293,11 @@ class DraftReleaseTestCase(unittest.TestCase):
         result = self.run_script()
         self.assertEqual(result.returncode, 1)
         self.assertIn("HTTP 401: Bad credentials", result.stderr)
-        self.assertIn(
-            "Error: could not look up the release v3.2.36", result.stderr
-        )
+        self.assertIn("Error: could not look up the release v3.2.36", result.stderr)
         self.assertEqual(self.releases(), [])
 
     def test_files_that_do_not_match_sha256sums_are_not_uploaded(self) -> None:
-        (self.files / FILES[1]).write_text(
-            "changed after SHA256SUMS was written\n"
-        )
+        (self.files / FILES[1]).write_text("changed after SHA256SUMS was written\n")
         result = self.run_script()
         self.assertEqual(result.returncode, 1)
         self.assertIn(f"{FILES[1]}: FAILED", result.stdout + result.stderr)

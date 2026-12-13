@@ -10,9 +10,7 @@ class VideoSyncSettingsPage(SettingsPage):
         icon = fsui.Icon("video-settings", "pkg:workspace")
         gettext("Video Synchronization Settings")
         title = gettext("Synchronization")
-        subtitle = gettext(
-            "Synchronize FS-UAE with your display for smooth video"
-        )
+        subtitle = gettext("Synchronize FS-UAE with your display for smooth video")
         self.add_header(icon, title, subtitle)
 
         label = fsui.MultiLineLabel(
@@ -65,11 +63,7 @@ class VideoSyncSettingsPage(SettingsPage):
 
         hori_layout = fsui.HorizontalLayout()
         self.layout.add(hori_layout, fill=True, margin_top=10)
-        hori_layout.add(
-            fsui.ImageView(
-                self, fsui.Image("launcher:res/16x16/world_link.png")
-            )
-        )
+        hori_layout.add(fsui.ImageView(self, fsui.Image("launcher:res/16x16/world_link.png")))
         label = fsui.URLLabel(
             self,
             gettext("How to achieve perfectly smooth scrolling"),
@@ -82,9 +76,8 @@ class VideoSyncSettingsPage(SettingsPage):
             "increased stuttering and low frame rates (esp. in some Linux "
             "desktop environments with compositing enabled)."
         )
-        link = (
-            " <a href='https://fs-uae.net/video-synchronization-issues'>"
-            "{0}</a>.".format(gettext("Read more"))
+        link = " <a href='https://fs-uae.net/video-synchronization-issues'>{0}</a>.".format(
+            gettext("Read more")
         )
 
         label = fsui.MultiLineLabel(self, text + link, min_width=640)

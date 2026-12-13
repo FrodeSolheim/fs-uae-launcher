@@ -9,9 +9,7 @@ class SetupWelcomePage(SetupWizardPage):
         super().__init__(parent)
         self.layout = fsui.VerticalLayout()
 
-        header = WizardHeader(
-            self, fsui.Icon("fs-uae-launcher", "pkg:launcher"), "Welcome"
-        )
+        header = WizardHeader(self, fsui.Icon("fs-uae-launcher", "pkg:launcher"), "Welcome")
         self.layout.add(header, fill=True, margin_bottom=20)
 
         v_layout = fsui.VerticalLayout()

@@ -211,9 +211,7 @@ class Database(BaseDatabase):
 
     def find_game_database_for_game_variant(self, uuid):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "SELECT database FROM game_variant WHERE uuid = ?", (uuid,)
-        )
+        cursor.execute("SELECT database FROM game_variant WHERE uuid = ?", (uuid,))
         row = cursor.fetchone()
         if row is None:
             raise LookupError("game variant not found")
@@ -251,9 +249,7 @@ class Database(BaseDatabase):
 
     def set_last_game_variant(self, game_uuid, variant_uuid):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "DELETE FROM last_variant WHERE game_uuid = ?", (game_uuid,)
-        )
+        cursor.execute("DELETE FROM last_variant WHERE game_uuid = ?", (game_uuid,))
         cursor.execute(
             "INSERT INTO last_variant (game_uuid, variant_uuid) VALUES (?, ?)",
             (game_uuid, variant_uuid),
@@ -280,9 +276,7 @@ class Database(BaseDatabase):
         self.init()
         cursor = self.internal_cursor()
         if uuid:
-            cursor.execute(
-                "SELECT path FROM game WHERE uuid = ? LIMIT 1", (uuid,)
-            )
+            cursor.execute("SELECT path FROM game WHERE uuid = ? LIMIT 1", (uuid,))
         row = cursor.fetchone()
         if row:
             path = self.decode_path(row[0])
@@ -302,8 +296,7 @@ class Database(BaseDatabase):
             # traceback.print_stack()
             # print("check sha1")
             cursor.execute(
-                "SELECT id, path, sha1, mtime, size FROM file "
-                "WHERE sha1 = ? LIMIT 1",
+                "SELECT id, path, sha1, mtime, size FROM file WHERE sha1 = ? LIMIT 1",
                 (sha1,),
             )
         elif name:
@@ -316,8 +309,7 @@ class Database(BaseDatabase):
         else:
             path = self.encode_path(path)
             cursor.execute(
-                "SELECT id, path, sha1, mtime, size FROM file "
-                "WHERE path = ? LIMIT 1",
+                "SELECT id, path, sha1, mtime, size FROM file WHERE path = ? LIMIT 1",
                 (path,),
             )
         row = cursor.fetchone()
@@ -400,9 +392,7 @@ class Database(BaseDatabase):
         path = self.encode_path(path)
         if not sort_key:
             sort_key = name.lower()
-        cursor.execute(
-            "SELECT id, have, name, sort_key FROM game WHERE path = ?", (path,)
-        )
+        cursor.execute("SELECT id, have, name, sort_key FROM game WHERE path = ?", (path,))
         row = cursor.fetchone()
         if row:
             game_id = row[0]
@@ -427,14 +417,10 @@ class Database(BaseDatabase):
     def update_game_search_terms(self, game_id, search_terms):
         cursor = self.internal_cursor()
         search_terms = sorted(search_terms)
-        cursor.execute(
-            "SELECT term FROM search_term WHERE game = ?", (game_id,)
-        )
+        cursor.execute("SELECT term FROM search_term WHERE game = ?", (game_id,))
         existing_terms = sorted(x[0] for x in cursor)
         if search_terms != existing_terms:
-            cursor.execute(
-                "DELETE FROM search_term WHERE game = ?", (game_id,)
-            )
+            cursor.execute("DELETE FROM search_term WHERE game = ?", (game_id,))
             for term in search_terms:
                 cursor.execute(
                     "INSERT INTO search_term (game, term) VALUES (?, ?)",
@@ -453,8 +439,7 @@ class Database(BaseDatabase):
     def get_variant_for_list_and_game(self, list_uuid, game_uuid):
         cursor = self.internal_cursor()
         cursor.execute(
-            "SELECT variant_uuid FROM game_list_game WHERE "
-            "list_uuid = ? AND game_uuid = ?",
+            "SELECT variant_uuid FROM game_list_game WHERE list_uuid = ? AND game_uuid = ?",
             (list_uuid, game_uuid),
         )
         row = cursor.fetchone()
@@ -462,9 +447,7 @@ class Database(BaseDatabase):
             return None
         return row[0]
 
-    def find_games_new(
-        self, search="", have=3, list_uuid="", database_only=False
-    ):
+    def find_games_new(self, search="", have=3, list_uuid="", database_only=False):
         print("Database.find_games_new search = {0}".format(repr(search)))
         non_database_only = False
         if list_uuid == self.GAME_LIST_GAMES:
@@ -487,10 +470,7 @@ class Database(BaseDatabase):
 
         args = []
         if list_uuid:
-            query += (
-                " INNER JOIN game_list_game "
-                "ON game.uuid = game_list_game.game_uuid "
-            )
+            query += " INNER JOIN game_list_game ON game.uuid = game_list_game.game_uuid "
 
         have_false = False
         published_false = False
@@ -654,10 +634,7 @@ class Database(BaseDatabase):
 
     def get_last_file_event_stamps(self):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "SELECT last_file_insert, last_file_delete, "
-            "database_locker FROM metadata"
-        )
+        cursor.execute("SELECT last_file_insert, last_file_delete, database_locker FROM metadata")
         row = cursor.fetchone()
         result = {
             "last_file_insert": row[0],
@@ -735,16 +712,10 @@ class Database(BaseDatabase):
         )"""
         )
         cursor.execute("CREATE INDEX game_variant_uuid ON game_variant(uuid)")
-        cursor.execute(
-            "CREATE INDEX game_variant_game_uuid ON game_variant(game_uuid)"
-        )
+        cursor.execute("CREATE INDEX game_variant_game_uuid ON game_variant(game_uuid)")
         cursor.execute("CREATE INDEX game_path ON game(path)")
-        cursor.execute(
-            "ALTER TABLE metadata ADD COLUMN last_file_insert INTEGER"
-        )
-        cursor.execute(
-            "ALTER TABLE metadata ADD COLUMN last_file_delete INTEGER"
-        )
+        cursor.execute("ALTER TABLE metadata ADD COLUMN last_file_insert INTEGER")
+        cursor.execute("ALTER TABLE metadata ADD COLUMN last_file_delete INTEGER")
         cursor.execute(
             """CREATE TABLE search_term (
                 game INTEGER,
@@ -789,6 +760,4 @@ class Database(BaseDatabase):
 
     def update_database_to_version_40(self):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "ALTER TABLE metadata ADD COLUMN database_locker INTEGER"
-        )
+        cursor.execute("ALTER TABLE metadata ADD COLUMN database_locker INTEGER")

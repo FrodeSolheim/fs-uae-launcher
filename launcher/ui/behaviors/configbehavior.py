@@ -12,10 +12,7 @@ class ConfigBehavior:
         try:
             parent.destroyed.connect(self.on_parent_destroyed)
         except AttributeError:
-            print(
-                "WARNING: ConfigBehavior without remove_listener "
-                "implementation"
-            )
+            print("WARNING: ConfigBehavior without remove_listener implementation")
         for name in names:
             # Broadcast initial value
             self.on_config(name, LauncherConfig.get(name))

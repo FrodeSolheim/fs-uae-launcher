@@ -30,15 +30,11 @@ def create_prefs_file(config: DefaultDict[str, str], path: str) -> bool:
     prefs = default_whdload_prefs
     splash_delay = config[Option.WHDLOAD_SPLASH_DELAY]
     if splash_delay:
-        prefs = prefs.replace(
-            ";SplashDelay=0", "SplashDelay={}".format(int(splash_delay))
-        )
+        prefs = prefs.replace(";SplashDelay=0", "SplashDelay={}".format(int(splash_delay)))
 
     quit_key = config[Option.WHDLOAD_QUIT_KEY]
     if quit_key:
-        prefs = prefs.replace(
-            ";QuitKey=$45", "QuitKey=${}".format(quit_key.upper())
-        )
+        prefs = prefs.replace(";QuitKey=$45", "QuitKey=${}".format(quit_key.upper()))
 
     # Make sure the data is CRLF line terminated.
     prefs = prefs.replace("\r\n", "\n").replace("\n", "\r\n")
@@ -130,9 +126,7 @@ def fix_whdload_args(args: List[str]) -> str:
         args_str = "OscarCD32NTSC.Slave PRELOAD NTSC"
     elif args_str.startswith("AlienBreed.Slave PRELOAD \x11"):
         args_str = "AlienBreed.Slave PRELOAD"
-    elif args_str.startswith(
-        "LittleComputerPeopleNTSC.Slave PRELOAD NTSC MAG\x00"
-    ):
+    elif args_str.startswith("LittleComputerPeopleNTSC.Slave PRELOAD NTSC MAG\x00"):
         # FIXME: Should MAG be included?
         args_str = "LittleComputerPeopleNTSC.Slave PRELOAD NTSC"
     return args_str.strip()
@@ -150,10 +144,7 @@ def calculate_whdload_args(archive_path: str) -> str:
     for path in archive.list_files():
         path_lower = path.lower()
         if path_lower.rsplit("#/", 1)[1] == "s/startup-sequence":
-            logging.info(
-                "[WHDLOAD] Found Startup-Sequence, assuming "
-                "non-WHDLoad archive"
-            )
+            logging.info("[WHDLOAD] Found Startup-Sequence, assuming non-WHDLoad archive")
             return ""
         lower_to_name[path_lower] = path
     for path in lower_to_name.values():
@@ -164,17 +155,11 @@ def calculate_whdload_args(archive_path: str) -> str:
                 args = read_whdload_args_from_info_stream(archive.open(path))
                 args = strip_whdload_slave_prefix(args)
             except Exception as e:
-                logging.warning(
-                    "[WHDLOAD] WARNING: Error reading args: %s", repr(e)
-                )
+                logging.warning("[WHDLOAD] WARNING: Error reading args: %s", repr(e))
             else:
                 if args:
                     archive_name = path.rsplit("#/", 1)[1]
-                    logging.debug(
-                        "[WHDLOAD] %s => %s".format(
-                            archive_name, " ".join(args)
-                        )
-                    )
+                    logging.debug("[WHDLOAD] %s => %s".format(archive_name, " ".join(args)))
                     slave_args[archive_name] = args
     if len(slave_args) == 0:
         return ""
@@ -188,9 +173,7 @@ def calculate_whdload_args(archive_path: str) -> str:
     return fix_whdload_args(slave_args.popitem()[1])
 
 
-def generate_config_for_archive(
-    path: str, model_config: bool = True
-) -> Dict[str, str]:
+def generate_config_for_archive(path: str, model_config: bool = True) -> Dict[str, str]:
     logging.debug("[WHDLOAD] Generate config for archive %s", path)
     config = {}
     whdload_args = ""

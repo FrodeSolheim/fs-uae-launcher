@@ -194,9 +194,7 @@ for _i in range(Amiga.MAX_CDROM_IMAGES):
     )
 for _i in range(Amiga.MAX_HARD_DRIVES):
     cfg.append(("hard_drive_{0}".format(_i), ""))
-    cfg.append(
-        ("hard_drive_{0}_label".format(_i), "", "checksum", "sync", "custom")
-    )
+    cfg.append(("hard_drive_{0}_label".format(_i), "", "checksum", "sync", "custom"))
     cfg.append(
         (
             "hard_drive_{0}_priority".format(_i),
@@ -206,9 +204,7 @@ for _i in range(Amiga.MAX_HARD_DRIVES):
             "custom",
         )
     )
-    cfg.append(
-        ("x_hard_drive_{0}_sha1".format(_i), "", "checksum", "sync", "no_save")
-    )
+    cfg.append(("x_hard_drive_{0}_sha1".format(_i), "", "checksum", "sync", "no_save"))
 
 # Configuration keys renamed in 3.3.0, old name to new, as FS-UAE 5 has them.
 renamed_keys = {
@@ -342,9 +338,7 @@ class LauncherConfig(object):
     @classmethod
     def update_kickstart_in_config_dict(cls, config_dict):
         print("update_kickstart_in_config")
-        model = config_dict.setdefault(
-            "amiga_model", cls.default_config["amiga_model"]
-        )
+        model = config_dict.setdefault("amiga_model", cls.default_config["amiga_model"])
 
         kickstart_file = config_dict.setdefault("kickstart_file", "")
         if kickstart_file:
@@ -368,9 +362,7 @@ class LauncherConfig(object):
                 config_dict["x_kickstart_file_sha1"] = Amiga.INTERNAL_ROM_SHA1
 
         if config_dict.setdefault("kickstart_ext_file", ""):
-            config_dict["x_kickstart_ext_file"] = config_dict[
-                "kickstart_ext_file"
-            ]
+            config_dict["x_kickstart_ext_file"] = config_dict["kickstart_ext_file"]
             # FIXME: set checksum
         else:
             checksums = Amiga.get_model_config(model)["ext_roms"]
@@ -649,9 +641,7 @@ class LauncherConfig(object):
             print("__config_name was set")
             config_name = values.get("__config_name", "")
         else:
-            config_name = "{0} ({1})".format(
-                values.get("game_name"), values.get("variant_name")
-            )
+            config_name = "{0} ({1})".format(values.get("game_name"), values.get("variant_name"))
         LauncherSettings.set("config_path", "")
         if config_name:
             config_name = cls.create_fs_name(config_name)

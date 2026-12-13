@@ -13,14 +13,10 @@ class JoystickSettingsPage(SettingsPage):
         icon = fsui.Icon("joystick-settings", "pkg:workspace")
         # gettext("Joystick Settings")
         title = gettext("Controllers")
-        subtitle = gettext(
-            "Configure joysticks and set preferred joystick devices"
-        )
+        subtitle = gettext("Configure joysticks and set preferred joystick devices")
         self.add_header(icon, title, subtitle)
 
-        label = fsui.Label(
-            self, gettext("Double-click a controller to configure it:")
-        )
+        label = fsui.Label(self, gettext("Double-click a controller to configure it:"))
         self.layout.add(label, margin_bottom=10)
 
         self.list_view = fsui.ListView(self)
@@ -81,9 +77,7 @@ class PreferredJoysticksGroup(fsui.Group):
         self.layout2.add(selector, fill=True)
 
         self.layout2.add_spacer(20)
-        label = fsui.Label(
-            self, gettext("Preferred device for secondary controller:")
-        )
+        label = fsui.Label(self, gettext("Preferred device for secondary controller:"))
         self.layout2.add(label)
 
         self.layout2.add_spacer(6)

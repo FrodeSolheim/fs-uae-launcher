@@ -130,9 +130,7 @@ class FileScanner(object):
         return self.paths
 
     def purge_file_ids(self, file_ids):
-        self.set_status(
-            gettext("Scanning files"), gettext("Purging old entries...")
-        )
+        self.set_status(gettext("Scanning files"), gettext("Purging old entries..."))
         database = FileDatabase.get_instance()
         for file_id in file_ids:
             database.delete_file(id=file_id)
@@ -165,9 +163,7 @@ class FileScanner(object):
             print("Remaining files:", self.database_file_ids)
             self.purge_file_ids(self.database_file_ids)
 
-            self.set_status(
-                gettext("Scanning files"), gettext("Committing data...")
-            )
+            self.set_status(gettext("Scanning files"), gettext("Committing data..."))
             # update last_file_insert and last_file_delete
             file_database.update_last_event_stamps()
             print("[FILES] FileScanner.scan - committing data")
@@ -179,9 +175,7 @@ class FileScanner(object):
         if self.stop_check():
             file_database.rollback()
         else:
-            self.set_status(
-                gettext("Scanning files"), gettext("Committing data...")
-            )
+            self.set_status(gettext("Scanning files"), gettext("Committing data..."))
             print("[FILES] FileScanner.scan - committing data")
             file_database.commit()
 
@@ -226,9 +220,7 @@ class FileScanner(object):
 
         self.scan_count += 1
         self.set_status(
-            gettext("Scanning files ({count} scanned)").format(
-                count=self.scan_count
-            ),
+            gettext("Scanning files ({count} scanned)").format(count=self.scan_count),
             name,
         )
 
@@ -248,9 +240,7 @@ class FileScanner(object):
                 return
 
         archive = Archive(path)
-        file_id = self.scan_archive_stream(
-            file_database, archive, path, name, size, mtime
-        )
+        file_id = self.scan_archive_stream(file_database, archive, path, name, size, mtime)
         for p in archive.list_files():
             if p.endswith("/"):
                 # don't index archive directory entries
@@ -261,19 +251,13 @@ class FileScanner(object):
             # n = p.replace("\\", "/").replace("|", "/").split("/")[-1]
             n = os.path.basename(p)
             self.scan_count += 1
-            self.scan_archive_stream(
-                file_database, archive, p, n, size, mtime, parent=file_id
-            )
+            self.scan_archive_stream(file_database, archive, p, n, size, mtime, parent=file_id)
         if self.stop_check():
             return
 
-    def scan_archive_stream(
-        self, database, archive, path, name, size, mtime, parent=None
-    ):
+    def scan_archive_stream(self, database, archive, path, name, size, mtime, parent=None):
         self.set_status(
-            gettext("Scanning files ({count} scanned)").format(
-                count=self.scan_count
-            ),
+            gettext("Scanning files ({count} scanned)").format(count=self.scan_count),
             name,
         )
 
@@ -388,11 +372,7 @@ class FileScanner(object):
                 filter_sha1 = None
             if filter_sha1:
                 if filter_sha1 != sha1:
-                    print(
-                        "[Files] Found encrypted rom {0} => {1}".format(
-                            sha1, filter_sha1
-                        )
-                    )
+                    print("[Files] Found encrypted rom {0} => {1}".format(sha1, filter_sha1))
                     # sha1 is now the decrypted sha1, not the actual sha1 of the
                     # file itself, a bit ugly, since md5 and crc32 are still
                     # encrypted hashes, but it works well with the kickstart
@@ -414,9 +394,7 @@ class FileScanner(object):
             # file currently (not a big problem), setting it to -1 instead
             # for now.
             size = -1
-        file_id = database.add_file(
-            path=path, sha1=sha1, mtime=mtime, size=size, parent=parent
-        )
+        file_id = database.add_file(path=path, sha1=sha1, mtime=mtime, size=size, parent=parent)
         self.files_added += 1
         if parent is None:
             self.bytes_added += size

@@ -76,9 +76,7 @@ class FSUAE(object):
         # env[str("SDL_VIDEO_WINDOW_POS")] = "0,0"
         # args += ["--fullscreen-mode", "desktop"]
         if windows:
-            p = subprocess.Popen(
-                args, cwd=cwd, env=env, close_fds=True, **kwargs
-            )
+            p = subprocess.Popen(args, cwd=cwd, env=env, close_fds=True, **kwargs)
         else:
             p = subprocess.Popen(args, cwd=cwd, env=env, **kwargs)
         return p
@@ -106,12 +104,8 @@ class FSUAE(object):
         from launcher.launcher_config import LauncherConfig
         from launcher.launcher_settings import LauncherSettings
 
-        width = LauncherConfig.get("window_width") or LauncherSettings.get(
-            "window_width"
-        )
-        height = LauncherConfig.get("window_height") or LauncherSettings.get(
-            "window_height"
-        )
+        width = LauncherConfig.get("window_width") or LauncherSettings.get("window_width")
+        height = LauncherConfig.get("window_height") or LauncherSettings.get("window_height")
         try:
             width = int(width)
         except:

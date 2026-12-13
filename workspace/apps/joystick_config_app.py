@@ -9,8 +9,8 @@ from io import TextIOWrapper
 import fsui
 from fsbc.application import Application
 from fsbc.system import platform
-from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.amiga.fsuaedevicehelper import FSUAEDeviceHelper
+from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.input.inputdevice import InputDevice
 from launcher.devicemanager import DeviceManager
 from launcher.i18n import gettext
@@ -21,9 +21,7 @@ from workspace.ui.theme import WorkspaceTheme
 
 class JoystickConfigWindow(fsui.Window):
     def __init__(self, parent, device_name):
-        title = gettext("Configure {device_name}").format(
-            device_name=device_name
-        )
+        title = gettext("Configure {device_name}").format(device_name=device_name)
         super().__init__(
             parent,
             title=title,
@@ -69,17 +67,13 @@ class JoystickConfigWindow(fsui.Window):
         self.type_field.changed.connect(self.on_change)
         panel.layout.add(self.type_field)
 
-        panel.layout.add(
-            fsui.PlainLabel(panel, gettext("Make:")), margin_left=20
-        )
+        panel.layout.add(fsui.PlainLabel(panel, gettext("Make:")), margin_left=20)
         self.make_field = fsui.TextField(panel)
         self.make_field.set_min_width(140)
         self.make_field.changed.connect(self.on_change)
         panel.layout.add(self.make_field, margin_left=10)
 
-        panel.layout.add(
-            fsui.PlainLabel(panel, gettext("Model:")), margin_left=20
-        )
+        panel.layout.add(fsui.PlainLabel(panel, gettext("Model:")), margin_left=20)
         self.model_field = fsui.TextField(panel)
         self.model_field.changed.connect(self.on_change)
         panel.layout.add(self.model_field, expand=True, margin_left=10)
@@ -156,9 +150,7 @@ class JoystickConfigWindow(fsui.Window):
             with open(config_file, "r", encoding="UTF-8") as f:
                 return self.read_existing_config_from_stream(f)
         try:
-            stream = InputDevice.get_builtin_config_for_device_guid(
-                self.get_joystick_guid()
-            )
+            stream = InputDevice.get_builtin_config_for_device_guid(self.get_joystick_guid())
             print("found builtin config for", self.get_joystick_guid())
         except LookupError:
             return {}
@@ -246,17 +238,13 @@ class JoystickConfigWindow(fsui.Window):
                 if not name.endswith("_"):
                     name += "_"
         name = name.strip("_")
-        return "{0}_{1}_{2}_{3}_{4}_{5}".format(
-            name, buttons, axes, hats, balls, platform
-        )
+        return "{0}_{1}_{2}_{3}_{4}_{5}".format(name, buttons, axes, hats, balls, platform)
 
     def get_joystick_guid(self):
         return DeviceManager.joystick_guid(self.device_name)
 
     def get_load_path(self):
-        path = self.get_save_path(
-            self.get_joystick_guid() + ".fs-uae-controller"
-        )
+        path = self.get_save_path(self.get_joystick_guid() + ".fs-uae-controller")
         if os.path.exists(path):
             print("JoystickConfigWindow.get_load_path found", path)
             return path
@@ -308,9 +296,7 @@ class JoystickConfigWindow(fsui.Window):
         for i, button in enumerate(BUTTONS):
             panel = self.button_panels[i]
             if panel.event_name:
-                button_config.append(
-                    "{0} = {1}".format(panel.event_name, button[3])
-                )
+                button_config.append("{0} = {1}".format(panel.event_name, button[3]))
         config.extend(sorted(button_config))
         with open(
             self.get_save_path(self.get_joystick_id() + ".conf"),
@@ -375,9 +361,7 @@ class MappingButton(fsui.Panel):
 
 
 def event_thread(device_name, window_ref):
-    process = FSUAEDeviceHelper.start_with_args(
-        [device_name], stdout=subprocess.PIPE
-    )
+    process = FSUAEDeviceHelper.start_with_args([device_name], stdout=subprocess.PIPE)
 
     # while not self.stopped and \
     while not Application.instance().stopping():

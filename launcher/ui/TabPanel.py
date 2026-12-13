@@ -81,9 +81,7 @@ class TabPanel(fsui.Panel):
         dc.draw_line(0, size[1] - 1, size[0], size[1] - 1, line_color_2)
 
     @classmethod
-    def draw_background(
-        cls, widget, dc, selected=False, hover=False, button_style=True
-    ):
+    def draw_background(cls, widget, dc, selected=False, hover=False, button_style=True):
         unused(button_style)
         if selected:
             cls.draw_selected_tab(widget, dc)
@@ -105,12 +103,8 @@ class TabPanel(fsui.Panel):
                 bg_color = theme.window_background
                 bd_color = theme.title_separator_color
             elif hover:
-                bg_color = theme.window_background.copy().mix(
-                    theme.title_background
-                )
-                bd_color = theme.title_separator_color.copy().mix(
-                    theme.title_background
-                )
+                bg_color = theme.window_background.copy().mix(theme.title_background)
+                bd_color = theme.title_separator_color.copy().mix(theme.title_background)
             else:
                 bg_color = theme.title_background
                 bd_color = theme.title_background
@@ -136,9 +130,7 @@ class TabPanel(fsui.Panel):
                     bg_color,
                 )
                 if hover and not selected:
-                    dc.draw_rectangle(
-                        0, size[1] - 2, size[0], 2, theme.title_separator_color
-                    )
+                    dc.draw_rectangle(0, size[1] - 2, size[0], 2, theme.title_separator_color)
             else:
                 dc.draw_rectangle(0, 0, w, h, bd_color)
             return
@@ -196,9 +188,7 @@ class TabPanel(fsui.Panel):
         dc.draw_vertical_gradient(x, y, w, h, color_1, color_2)
 
         if fsbc.system.macosx and False and not selected and not hover:
-            dc.draw_line(
-                x, y + h - 1, x + w, y + h - 1, fsui.Color(0xA8, 0xA8, 0xA8)
-            )
+            dc.draw_line(x, y + h - 1, x + w, y + h - 1, fsui.Color(0xA8, 0xA8, 0xA8))
 
     @classmethod
     def draw_selected_tab(cls, widget, dc):
@@ -211,13 +201,9 @@ class TabPanel(fsui.Panel):
             line_color_2 = line_color_1
         elif fsbc.system.macosx and False:
             line_color_1 = fsui.Color(0xA7, 0xA7, 0xA7)
-            line_color_2 = Skin.get_background_color().mix(
-                fsui.Color(0xFF, 0xFF, 0xFF)
-            )
+            line_color_2 = Skin.get_background_color().mix(fsui.Color(0xFF, 0xFF, 0xFF))
         elif line_color_1 is not None:
-            line_color_2 = Skin.get_background_color().mix(
-                fsui.Color(0xFF, 0xFF, 0xFF)
-            )
+            line_color_2 = Skin.get_background_color().mix(fsui.Color(0xFF, 0xFF, 0xFF))
         else:
             if LauncherTheme.get().dark_mode:
                 line_color_1 = fsui.Color(0xFF, 0xFF, 0xFF, 0x00)
@@ -228,6 +214,4 @@ class TabPanel(fsui.Panel):
 
         size = widget.size()
         dc.draw_vertical_gradient(0, 0, 2, size[1], line_color_1, line_color_2)
-        dc.draw_vertical_gradient(
-            size[0] - 2, 0, 2, size[1], line_color_1, line_color_2
-        )
+        dc.draw_vertical_gradient(size[0] - 2, 0, 2, size[1], line_color_1, line_color_2)

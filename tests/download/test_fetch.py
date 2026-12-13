@@ -50,9 +50,7 @@ class Server:
                 self.send_response(answer.status)
                 if answer.location:
                     self.send_header("Location", answer.location)
-                length = (
-                    len(answer.body) if answer.length == -1 else answer.length
-                )
+                length = len(answer.body) if answer.length == -1 else answer.length
                 if length is None:
                     self.close_connection = True
                 else:
@@ -89,9 +87,7 @@ class FetchTest(unittest.TestCase):
     def setUp(self) -> None:
         # No proxy from the environment the tests run in.
         environ = {
-            name: value
-            for name, value in os.environ.items()
-            if name.lower() not in PROXY_VARIABLES
+            name: value for name, value in os.environ.items() if name.lower() not in PROXY_VARIABLES
         }
         patcher = mock.patch.dict(os.environ, environ, clear=True)
         patcher.start()
@@ -140,13 +136,8 @@ class FetchTest(unittest.TestCase):
                 with self.server(Answer(body=self.BODY)) as elsewhere:
                     # 127.0.0.1 and localhost are different hosts to the
                     # client.
-                    other = (
-                        elsewhere.url.replace("127.0.0.1", "localhost")
-                        + "/files/a.lha"
-                    )
-                    with self.server(
-                        Answer(status=status, location=other, body=b"")
-                    ) as server:
+                    other = elsewhere.url.replace("127.0.0.1", "localhost") + "/files/a.lha"
+                    with self.server(Answer(status=status, location=other, body=b"")) as server:
                         data = self.fetch(server.url + "/Resources/a.lha")
                 self.assertEqual(data, self.BODY)
                 self.assertEqual(server.received[0][0], "/Resources/a.lha")
@@ -182,9 +173,7 @@ class FetchTest(unittest.TestCase):
                 self.assertLess(len(file.getvalue()), len(self.BODY))
 
     def test_a_short_body_is_an_error(self) -> None:
-        with self.server(
-            Answer(body=self.BODY[:1000], length=len(self.BODY))
-        ) as server:
+        with self.server(Answer(body=self.BODY[:1000], length=len(self.BODY))) as server:
             with self.assertRaises((requests.RequestException, ValueError)):
                 self.fetch(server.url + "/file")
 

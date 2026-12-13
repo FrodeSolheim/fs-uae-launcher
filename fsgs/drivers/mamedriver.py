@@ -24,9 +24,7 @@ action? And then also map a joystick button back?
 class MameCheatFile(KnownFilePath):
     @property
     def path(self):
-        return os.path.join(
-            FSGSDirectories.get_data_dir(), "MAME", "Cheats", "cheat.7z"
-        )
+        return os.path.join(FSGSDirectories.get_data_dir(), "MAME", "Cheats", "cheat.7z")
 
 
 class MameArtworkDirectory(KnownFilePath):
@@ -232,9 +230,7 @@ class MameDriver(GameDriver):
         # if os.path.exists(initram):
         #    shutil.copy(initram, os.path.join(state_dir, self.romset + '.nv'))
 
-        game_cfg_file = os.path.join(
-            self.cfg_dir.path, "{romset}.cfg".format(romset=self.romset)
-        )
+        game_cfg_file = os.path.join(self.cfg_dir.path, "{romset}.cfg".format(romset=self.romset))
         self.emulator.args.extend(["-cfg_directory", self.cfg_dir.path])
         # self.add_arg("-memcard_directory", state_dir)
         # self.add_arg("-hiscore_directory", state_dir)
@@ -248,12 +244,8 @@ class MameDriver(GameDriver):
         self.emulator.args.extend(["-statename", "MAME"])
         self.emulator.args.extend(["-state_directory", base_save_dir])
 
-        self.emulator.args.extend(
-            ["-snapshot_directory", self.screenshots_dir()]
-        )
-        self.emulator.args.extend(
-            ["-snapname", "{0}-%i".format(self.screenshots_name())]
-        )
+        self.emulator.args.extend(["-snapshot_directory", self.screenshots_dir()])
+        self.emulator.args.extend(["-snapname", "{0}-%i".format(self.screenshots_name())])
 
         # self.change_handler = GameChangeHandler(self.cfg_dir.path)
         # self.change_handler.init(
@@ -296,9 +288,7 @@ class MameDriver(GameDriver):
             cheats_file_path = self.cheats_file("MAME/cheat.7z")
         if cheats_file_path:
             print("[MAME] Using cheats file:".format(cheats_file_path))
-            self.emulator.args.extend(
-                ["-cheatpath", cheats_file_path[:-3]]
-            )  # Stripping .7z
+            self.emulator.args.extend(["-cheatpath", cheats_file_path[:-3]])  # Stripping .7z
             self.emulator.args.extend(["-cheat"])
         else:
             print("[MAME] No cheats file found")
@@ -376,11 +366,7 @@ class MameDriver(GameDriver):
                 #         '            <port {key}>\n'.format(key=key))
             xml.append("            <port {key}>\n".format(key=key))
             for type, values in port.items():
-                xml.append(
-                    '                <newseq type="{type}">\n'.format(
-                        type=type
-                    )
-                )
+                xml.append('                <newseq type="{type}">\n'.format(type=type))
                 xml.append("                    ")
                 for i, value in enumerate(values):
                     if i > 0:
@@ -556,12 +542,8 @@ class MameInputMapper(InputMapper):
 
     def hat(self, hat, direction):
         if windows and False:
-            dir_str = {"left": "L", "right": "R", "up": "U", "down": "D"}[
-                direction
-            ]
-            return "JOYCODE_{0}_HATSWITCH{1}".format(
-                self.device.index + 1, dir_str
-            )
+            dir_str = {"left": "L", "right": "R", "up": "U", "down": "D"}[direction]
+            return "JOYCODE_{0}_HATSWITCH{1}".format(self.device.index + 1, dir_str)
         else:
             dir_str = {
                 "left": "LEFT",
@@ -571,14 +553,10 @@ class MameInputMapper(InputMapper):
             }[direction]
             # in older MAME/MESS versions, hat 0 was specified here as 0,
             # but in recent versions, the first hat is called 1 in the config
-            return "JOYCODE_{0}_HAT{1}{2}".format(
-                self.device.index + 1, hat + 1, dir_str
-            )
+            return "JOYCODE_{0}_HAT{1}{2}".format(self.device.index + 1, hat + 1, dir_str)
 
     def button(self, button):
-        return "JOYCODE_{0}_BUTTON{1}".format(
-            self.device.index + 1, button + 1
-        )
+        return "JOYCODE_{0}_BUTTON{1}".format(self.device.index + 1, button + 1)
 
     def key(self, key):
         return "KEYCODE_" + mame_key_codes[key.sdl_name[5:].upper()]

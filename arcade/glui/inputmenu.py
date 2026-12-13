@@ -1,10 +1,11 @@
 import traceback
 
+from OpenGL import GL as gl
+
 from arcade.glui.font import Font
 from arcade.glui.input import InputHandler
 from arcade.glui.menu import Menu
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
@@ -37,9 +38,7 @@ class InputMenu(Menu):
             self.top.left.append(GameCenterItem())
         # self.top.left.append(HomeItem())
         # self.top.left.append(MenuItem(item.title))
-        self.top.set_selected_index(
-            len(self.top.left) + len(self.top.right) - 1
-        )
+        self.top.set_selected_index(len(self.top.left) + len(self.top.right) - 1)
 
         self.controller = controller
         assert isinstance(self.controller, GameDriver)
@@ -230,20 +229,14 @@ class InputMenu(Menu):
         Render.get().hd_perspective()
         fs_emu_texturing(True)
         fs_emu_blending(False)
-        Texture.sidebar_background.render(
-            0, 0, 1920, Texture.sidebar_background.h
-        )
+        Texture.sidebar_background.render(0, 0, 1920, Texture.sidebar_background.h)
 
         if len(self.controller.ports) == 0:
             color = (1.0, 0.0, 0.0, 1.0)
             text = "No input configuration needed"
-            Render.get().text(
-                text, Font.main_path_font, 200, 730, 400, color=color, halign=0
-            )
+            Render.get().text(text, Font.main_path_font, 200, 730, 400, color=color, halign=0)
             text = "Press enter or primary key to start game"
-            Render.get().text(
-                text, Font.main_path_font, 200, 670, 400, color=color, halign=0
-            )
+            Render.get().text(text, Font.main_path_font, 200, 670, 400, color=color, halign=0)
             return
 
         if self.device_list_version != InputDevices.device_list_version:

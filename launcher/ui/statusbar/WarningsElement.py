@@ -276,17 +276,11 @@ class WarningsElement(StatusElement):
         self.add_game_warnings()
 
         if self.update_available:
-            text = gettext("Update available: {version}").format(
-                version=self.update_available
-            )
+            text = gettext("Update available: {version}").format(version=self.update_available)
             self.warnings.append((NOTICE_LEVEL, text, "on_update"))
 
         if self.outdated_plugins:
-            text = gettext(
-                "Outdated plugins: {0}".format(
-                    ", ".join(self.outdated_plugins)
-                )
-            )
+            text = gettext("Outdated plugins: {0}".format(", ".join(self.outdated_plugins)))
             self.warnings.append((ERROR_LEVEL, text, "on_outdated_plugins"))
 
         if (
@@ -311,30 +305,20 @@ class WarningsElement(StatusElement):
         if len(self.settings_config_keys):
             if len(self.settings_config_keys) == 1:
                 text = gettext(
-                    "Config in settings: {name}".format(
-                        name=list(self.settings_config_keys)[0]
-                    )
+                    "Config in settings: {name}".format(name=list(self.settings_config_keys)[0])
                 )
             else:
                 text = gettext("Config options in settings")
             self.warnings.append((ERROR_LEVEL, text, "on_advanced_settings"))
         if len(self.custom_uae_config):
             if len(self.custom_uae_config) == 1:
-                text = gettext(
-                    "Custom option: {name}".format(
-                        name=list(self.custom_uae_config)[0]
-                    )
-                )
+                text = gettext("Custom option: {name}".format(name=list(self.custom_uae_config)[0]))
             else:
                 text = gettext("Custom uae_ Options")
             self.warnings.append((WARNING_LEVEL, text, "on_uae_config"))
         if len(self.custom_config):
             if len(self.custom_config) == 1:
-                text = gettext(
-                    "Custom option: {name}".format(
-                        name=list(self.custom_config)[0]
-                    )
-                )
+                text = gettext("Custom option: {name}".format(name=list(self.custom_config)[0]))
             else:
                 text = gettext("Custom options")
             self.warnings.append((NOTICE_LEVEL, text, "on_uae_config"))
@@ -380,9 +364,7 @@ class WarningsElement(StatusElement):
             self.warnings.append((WARNING_LEVEL, text, ""))
         if LauncherConfig.get("amiga_model") == "A4000/OS4":
             if LauncherConfig.get("jit_compiler") == "1":
-                text = gettext(
-                    "JIT compiler with a PPC-only OS is not recommended"
-                )
+                text = gettext("JIT compiler with a PPC-only OS is not recommended")
                 self.warnings.append((WARNING_LEVEL, text, ""))
 
     def rebuild_warnings_and_refresh(self):

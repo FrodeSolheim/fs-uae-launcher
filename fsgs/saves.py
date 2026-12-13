@@ -59,9 +59,7 @@ class SaveHandler(object):
         return value
 
     def register_changes(self, original_dir, changes_dir):
-        self.change_handlers.append(
-            (GameChangeHandler(original_dir), changes_dir)
-        )
+        self.change_handlers.append((GameChangeHandler(original_dir), changes_dir))
 
     def prepare(self):
         self.create_save_ini()
@@ -119,9 +117,7 @@ class SaveHandler(object):
         # FIXME: Correct?
         variant_uuid = self.get("variant_uuid")
         if variant_uuid:
-            save_dir = os.path.join(
-                saves_dir, "UUID", variant_uuid[:2], variant_uuid
-            )
+            save_dir = os.path.join(saves_dir, "UUID", variant_uuid[:2], variant_uuid)
             return save_dir
         return None
 
@@ -211,9 +207,7 @@ class SaveHandler(object):
             letter = self.get_letter(config_name)
         # We use an existing state dir in a "letter" dir if it already
         # exists (legacy support).
-        path = os.path.join(
-            FSGSDirectories.get_save_states_dir(), letter, config_name
-        )
+        path = os.path.join(FSGSDirectories.get_save_states_dir(), letter, config_name)
         if os.path.exists(path):
             return path
         # If not, we use a direct sub-folder of save states dir.

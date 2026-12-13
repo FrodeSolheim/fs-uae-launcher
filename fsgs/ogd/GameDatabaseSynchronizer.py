@@ -63,9 +63,7 @@ class GameDatabaseSynchronizer(object):
             self.client.database.rollback()
         else:
             print("committing data")
-            self.set_status(
-                gettext("Updating database"), gettext("Committing data...")
-            )
+            self.set_status(gettext("Updating database"), gettext("Committing data..."))
             self.database.commit()
             print("done")
 
@@ -77,9 +75,7 @@ class GameDatabaseSynchronizer(object):
         descriptions = {}
 
         for uuid in self.database.get_all_uuids():
-            values = self.database.get_game_values_for_uuid(
-                uuid, recursive=False
-            )
+            values = self.database.get_game_values_for_uuid(uuid, recursive=False)
             file_list_str = values.get("file_list", "")
             if not file_list_str:
                 continue
@@ -190,15 +186,10 @@ class GameDatabaseSynchronizer(object):
             tree.write(f)
 
     def _synchronize(self):
-        if (
-            self.context.meta["database"]["version"]
-            != self.database.get_game_database_version()
-        ):
+        if self.context.meta["database"]["version"] != self.database.get_game_database_version():
             self.set_status(gettext("Resetting game database..."))
             self.database.clear()
-            self.database.set_game_database_version(
-                self.context.meta["database"]["version"]
-            )
+            self.database.set_game_database_version(self.context.meta["database"]["version"])
 
         self.set_status(gettext("Synchronizing game database..."))
 
@@ -261,9 +252,7 @@ class GameDatabaseSynchronizer(object):
                 if cursor.fetchone()[0] == 1:
                     # we want to avoid needlessly creating update transactions
                     continue
-                cursor.execute(
-                    "DELETE FROM rating WHERE game_uuid = ?", (update["game"],)
-                )
+                cursor.execute("DELETE FROM rating WHERE game_uuid = ?", (update["game"],))
                 cursor.execute(
                     "INSERT INTO rating (game_uuid, work_rating, "
                     "like_rating, updated) VALUES (?, ?, ?, ?)",
@@ -298,9 +287,7 @@ class GameDatabaseSynchronizer(object):
         if self.context.meta["games"][self.platform_id]["sync"] == last_id:
             print("[SYNC] Platform {} already synced".format(self.platform_id))
             return b""
-        self.set_status(
-            gettext("Fetching database entries ({0})").format(last_id + 1)
-        )
+        self.set_status(gettext("Fetching database entries ({0})").format(last_id + 1))
         url = "{0}/api/sync/{1}/games?v=3&sync={2}".format(
             self.url_prefix(), self.platform_id, last_id
         )
@@ -316,9 +303,7 @@ class GameDatabaseSynchronizer(object):
         last_time = row[0]
         if not last_time:
             last_time = "2012-01-01 00:00:00"
-        self.set_status(
-            gettext("Fetching game ratings ({0})").format(last_time)
-        )
+        self.set_status(gettext("Fetching game ratings ({0})").format(last_time))
         url = "{0}/api/sync/{1}/ratings?from={2}".format(
             self.url_prefix(), self.platform_id, quote_plus(last_time)
         )
@@ -347,20 +332,15 @@ class GameDatabaseSynchronizer(object):
                 sleep_time = 2.0 + i * 0.3
                 # FIXME: change second {0} to {1}
                 self.set_status(
-                    gettext(
-                        "Download failed (attempt {0}) - "
-                        "retrying in {1} seconds"
-                    ).format(i + 1, int(sleep_time))
+                    gettext("Download failed (attempt {0}) - retrying in {1} seconds").format(
+                        i + 1, int(sleep_time)
+                    )
                 )
                 for _ in range(int(sleep_time) * 10):
                     time.sleep(0.1)
                     if self.stop_check():
                         return
-                self.set_status(
-                    gettext("Retrying last operation (attempt {0})").format(
-                        i + 1
-                    )
-                )
+                self.set_status(gettext("Retrying last operation (attempt {0})").format(i + 1))
         return self.fetch_json_attempt(url)
 
     def fetch_data(self, url):
@@ -372,18 +352,13 @@ class GameDatabaseSynchronizer(object):
                 sleep_time = 2.0 + i * 0.3
                 # FIXME: change second {0} to {1}
                 self.set_status(
-                    gettext(
-                        "Download failed (attempt {0}) - "
-                        "retrying in {1} seconds"
-                    ).format(i + 1, int(sleep_time))
+                    gettext("Download failed (attempt {0}) - retrying in {1} seconds").format(
+                        i + 1, int(sleep_time)
+                    )
                 )
                 for _ in range(int(sleep_time) * 10):
                     time.sleep(0.1)
                     if self.stop_check():
                         return
-                self.set_status(
-                    gettext("Retrying last operation (attempt {0})").format(
-                        i + 1
-                    )
-                )
+                self.set_status(gettext("Retrying last operation (attempt {0})").format(i + 1))
         return self.fetch_data_attempt(url)

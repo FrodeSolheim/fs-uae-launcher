@@ -1,5 +1,5 @@
-from fsgs.ogd.refresh import DatabaseRefreshTask
 import fsui
+from fsgs.ogd.refresh import DatabaseRefreshTask
 from fsui.extra.iconheader import IconHeader
 
 # from workspace.shell import SimpleApplication

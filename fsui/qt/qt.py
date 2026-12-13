@@ -162,17 +162,12 @@ def initialize_qt_style(qapplication):
 
         qt_color_scheme_dark = None
         try:
-            qt_color_scheme_dark = (
-                qapplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
-            )
+            qt_color_scheme_dark = qapplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
         except Exception:
             # It only works on Qt 6.5 or higher
             pass
 
-        if (
-            qt_color_scheme_dark
-            or pa.color(QPalette.ColorRole.Window).red() < 128
-        ):
+        if qt_color_scheme_dark or pa.color(QPalette.ColorRole.Window).red() < 128:
             fusion_variant = "dark"
         elif fstd.desktop.is_running_gnome_3():
             fusion_variant = "adwaita"
@@ -208,9 +203,7 @@ def initialize_qt_style(qapplication):
 
         elif fusion_variant == "fws" or fusion_variant == "windows10":
             pa.setColor(QPalette.ColorRole.Window, QColor(242, 242, 242))
-            pa.setColor(
-                QPalette.ColorRole.AlternateBase, QColor(242, 242, 242)
-            )
+            pa.setColor(QPalette.ColorRole.AlternateBase, QColor(242, 242, 242))
             pa.setColor(QPalette.ColorRole.Button, QColor(242, 242, 242))
         elif fusion_variant == "dark":
             pa.setColor(QPalette.ColorRole.Window, QColor(53, 53, 53))
@@ -225,12 +218,9 @@ def initialize_qt_style(qapplication):
             pa.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)
             pa.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
             pa.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
-            pa.setColor(
-                QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black
-            )
+            pa.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
             qapplication.setStyleSheet(
-                "QToolTip { color: #ffffff; background-color: #2a82da; "
-                "border: 1px solid white; }"
+                "QToolTip { color: #ffffff; background-color: #2a82da; border: 1px solid white; }"
             )
 
         else:
@@ -242,9 +232,7 @@ def initialize_qt_style(qapplication):
         qapplication.setPalette(pa)
 
         try:
-            launcher_font_size = int(
-                Settings.instance().get("launcher_font_size")
-            )
+            launcher_font_size = int(Settings.instance().get("launcher_font_size"))
         except ValueError:
             if fusion_variant == "fws":
                 launcher_font_size = 13
@@ -256,9 +244,7 @@ def initialize_qt_style(qapplication):
             if fusion_variant == "fws":
                 font = QFont("Roboto")
                 font.setPointSizeF(10.5)
-                font.setHintingPreference(
-                    QFont.HintingPreference.PreferNoHinting
-                )
+                font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
             qapplication.setFont(font)
 
     import fsui

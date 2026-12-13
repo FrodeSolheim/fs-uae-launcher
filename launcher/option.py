@@ -210,9 +210,7 @@ options = {
     },
     Option.C64_DATABASE: {
         "default": "0",
-        "description": (
-            "Enable/disable use of the Commodore 64 (C64) database"
-        ),
+        "description": ("Enable/disable use of the Commodore 64 (C64) database"),
         "type": "Boolean",
     },
     Option.C64_MODEL: {
@@ -327,9 +325,7 @@ options = {
     },
     Option.CPU_IDLE: {
         "default": "",
-        "description": (
-            "Relax host CPU usage when using fastest-possible CPU"
-        ),
+        "description": ("Relax host CPU usage when using fastest-possible CPU"),
         "type": "integer",
         "min": 0,
         "max": 10,
@@ -766,9 +762,7 @@ options = {
     },
     Option.KICKSTART_SETUP: {
         "default": "1",
-        "description": (
-            "Show kickstart setup page on startup when all ROMs are missing"
-        ),
+        "description": ("Show kickstart setup page on startup when all ROMs are missing"),
         "type": "boolean",
     },
     Option.LAUNCHER_CLOSE_BUTTONS: {
@@ -778,9 +772,7 @@ options = {
     },
     Option.LAUNCHER_CONFIG_FEATURE: {
         "default": "0",
-        "description": (
-            "Experimental Config Visualization (Requires Restart)"
-        ),
+        "description": ("Experimental Config Visualization (Requires Restart)"),
         "type": "Boolean",
     },
     Option.LAUNCHER_FONT_SIZE: {
@@ -1222,9 +1214,7 @@ options = {
     },
     Option.SMD_DATABASE: {
         "default": "0",
-        "description": (
-            "Enable/disable use of the Sega Mega Drive (Genesis) database"
-        ),
+        "description": ("Enable/disable use of the Sega Mega Drive (Genesis) database"),
         "type": "Boolean",
     },
     Option.SMD_EMULATOR: {
@@ -1281,9 +1271,7 @@ options = {
     },
     Option.SMS_DATABASE: {
         "default": "0",
-        "description": (
-            "Enable/disable use of the Sega Master System database"
-        ),
+        "description": ("Enable/disable use of the Sega Master System database"),
         "type": "Boolean",
     },
     Option.SMS_DRIVER: {
@@ -1369,16 +1357,12 @@ options = {
     },
     Option.TG16_DATABASE: {
         "default": "0",
-        "description": (
-            "Enable/disable use of the TurboGrafx-16 game database"
-        ),
+        "description": ("Enable/disable use of the TurboGrafx-16 game database"),
         "type": "Boolean",
     },
     Option.TGCD_DATABASE: {
         "default": "0",
-        "description": (
-            "Enable/disable use of the TurboGrafx-CD game database"
-        ),
+        "description": ("Enable/disable use of the TurboGrafx-CD game database"),
         "type": "Boolean",
     },
     Option.TURBO_LOAD: {

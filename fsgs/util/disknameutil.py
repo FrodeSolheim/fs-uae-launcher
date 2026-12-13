@@ -9,9 +9,7 @@ from fsgs.util.gamenameutil import GameNameUtil
 
 class DiskNameUtil(object):
     @classmethod
-    def find_disks(
-        cls, path, base_names=None, script=None, file_list=None, black_list={}
-    ):
+    def find_disks(cls, path, base_names=None, script=None, file_list=None, black_list={}):
         disks = [path]
         print("")
         print("FIRST DISK", path)
@@ -58,9 +56,7 @@ class DiskNameUtil(object):
             if n == 0:
                 n = 99
             if n:
-                candidates.setdefault(n, []).append(
-                    (use_name, os.path.join(dir, item))
-                )
+                candidates.setdefault(n, []).append((use_name, os.path.join(dir, item)))
         # print(candidates)
         for n, items in candidates.items():
             if n == 1:
@@ -138,9 +134,7 @@ class DiskNameUtil(object):
                 print("candidates:")
                 for item in items:
                     print("  ", item)
-                raise Exception(
-                    "Did not find good match for floppy {0}".format(n)
-                )
+                raise Exception("Did not find good match for floppy {0}".format(n))
             matches.sort()
 
             print("")
@@ -181,16 +175,13 @@ class TestGameDiskUtil(unittest.TestCase):
     def test_batman_the_movie(self):
         self.set_disks(BATMAN_THE_MOVIE)
         disks = self.find_disks(
-            "Batman - The Movie (1989)(Ocean)(PAL)"
-            "(Disk 1 of 2)[cr Black Monks].adf"
+            "Batman - The Movie (1989)(Ocean)(PAL)(Disk 1 of 2)[cr Black Monks].adf"
         )
         print(disks)
 
     def test_batman_the_movie_cr_qtx(self):
         self.set_disks(BATMAN_THE_MOVIE)
-        disks = self.find_disks(
-            "Batman - The Movie (1989)(Ocean)(PAL)(Disk 1 of 2)[cr QTX].adf"
-        )
+        disks = self.find_disks("Batman - The Movie (1989)(Ocean)(PAL)(Disk 1 of 2)[cr QTX].adf")
         self.assertEquals(
             disks,
             [

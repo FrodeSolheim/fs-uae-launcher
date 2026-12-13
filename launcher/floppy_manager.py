@@ -73,9 +73,7 @@ class FloppyManager(object):
         checksum_tool = ChecksumTool(parent)
         for i, path in enumerate(paths):
             sha1 = checksum_tool.checksum(path)
-            path = Paths.contract_path(
-                path, default_dir, force_real_case=False
-            )
+            path = Paths.contract_path(path, default_dir, force_real_case=False)
 
             if i < 4:
                 LauncherConfig.set_multiple(

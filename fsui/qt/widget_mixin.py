@@ -1,9 +1,10 @@
 import weakref
-from fsui.qt import Qt, QPoint, QCursor
-from fsui.qt import QFontMetrics, QPalette, QWidget
+
+from fsui.qt import QCursor, QFontMetrics, QPalette, QPoint, Qt, QWidget
+
 from ..common.layout import Layout
-from .DrawingContext import Font
 from .Color import Color
+from .DrawingContext import Font
 
 
 class MixinBase(object):

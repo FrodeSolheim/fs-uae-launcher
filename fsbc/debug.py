@@ -86,9 +86,7 @@ def _handle_exception(exc_type, exc_value, exc_traceback):
         pass
     filename = os.path.basename(filename)
     thread = threading.currentThread()
-    error_id = "{0}:{1}:{2}:{3}".format(
-        exc_type.__name__, filename, function, line
-    )
+    error_id = "{0}:{1}:{2}:{3}".format(exc_type.__name__, filename, function, line)
 
     # QtGui.QMessageBox.critical(None, "Error",
     # description = "<html>A critical error has occurred.<br/> "
@@ -99,9 +97,7 @@ def _handle_exception(exc_type, exc_value, exc_traceback):
     #                            + "</html>")
     #
 
-    backtrace_string = "".join(
-        traceback.format_exception(exc_type, exc_value, exc_traceback)
-    )
+    backtrace_string = "".join(traceback.format_exception(exc_type, exc_value, exc_traceback))
 
     message = "\nUnhandled exception detected in thread {0}:\n  {1}\n".format(
         thread.getName(), error_id

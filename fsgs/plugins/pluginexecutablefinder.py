@@ -92,14 +92,10 @@ def find_executable_in_development_project_dir(name: str):
         names = [name]
     exe_dir = fsboot.executable_dir()
     if exe_dir.endswith("-private"):
-        project_dir_names = [
-            f"{x}-private" for x in project_dir_names
-        ] + project_dir_names
+        project_dir_names = [f"{x}-private" for x in project_dir_names] + project_dir_names
     for project_dir_name in project_dir_names:
         for exe_name in names:
-            exe_file = path.join(
-                exe_dir, "..", project_dir_name, get_exe_name(exe_name)
-            )
+            exe_file = path.join(exe_dir, "..", project_dir_name, get_exe_name(exe_name))
             if check_executable(exe_file):
                 return exe_file
     return None
@@ -112,22 +108,16 @@ def find_executable_in_plugins_dir(name: str):
         return None
     base_dir = fsboot.base_dir()
     plugins_dir = path.join(base_dir, "System")
-    exe_file = find_executable_in_dir_containing_plugin(
-        name, plugins_dir, plugin_name
-    )
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
     if exe_file:
         return exe_file
     print("  Looking in legacy plugin directories")
     plugins_dir = path.join(base_dir, "Plugins")
-    exe_file = find_executable_in_dir_containing_plugin(
-        name, plugins_dir, plugin_name
-    )
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
     if exe_file:
         return exe_file
     plugins_dir = path.join(base_dir, "Data", "Plugins")
-    exe_file = find_executable_in_dir_containing_plugin(
-        name, plugins_dir, plugin_name
-    )
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
     if exe_file:
         return exe_file
     return None
@@ -148,13 +138,9 @@ def find_executable_in_own_installation(name: str):
             app_name = known_executables.get(name)
         if app_name is None:
             return None
-        bin_dir = path.join(
-            fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS"
-        )
+        bin_dir = path.join(fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS")
     elif System.windows:
-        bin_dir = path.join(
-            fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET
-        )
+        bin_dir = path.join(fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET)
     else:
         bin_dir = fsboot.executable_dir()
     for exe_name in names:
@@ -175,23 +161,17 @@ def find_executable_in_side_by_side_plugin(name: str):
     #     return None
     # plugins_dir = path.join(plugin_dir, "..")
     plugins_dir = path.join(fsboot.app_dir(), "..", "..", "..")
-    return find_executable_in_dir_containing_plugin(
-        name, plugins_dir, plugin_name
-    )
+    return find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
 
 
-def find_executable_in_dir_containing_plugin(
-    name: str, plugins_dir: str, plugin_name: str
-):
+def find_executable_in_dir_containing_plugin(name: str, plugins_dir: str, plugin_name: str):
     bin_dir = path.join(plugins_dir, plugin_name, os_name(), arch_name())
     return find_executable_in_dir_or_app(name, bin_dir, plugin_name)
 
 
 def find_executable_in_dir_or_app(name: str, dir: str, plugin_name: str):
     if System.macos:
-        exe_file = path.join(
-            dir, f"{plugin_name}.app", "Contents", "MacOS", name
-        )
+        exe_file = path.join(dir, f"{plugin_name}.app", "Contents", "MacOS", name)
         if check_executable(exe_file):
             return exe_file
     else:
@@ -224,10 +204,7 @@ def arch_name() -> str:
             return "x86-64"
         else:
             return "x86"
-    if (
-        platform.machine().lower() in ARM64_MACHINES
-        and platform.architecture()[0] == "64bit"
-    ):
+    if platform.machine().lower() in ARM64_MACHINES and platform.architecture()[0] == "64bit":
         return "ARM64"
     return "Unknown"
 

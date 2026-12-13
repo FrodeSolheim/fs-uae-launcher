@@ -108,10 +108,7 @@ class Plugin(BasePlugin):
                 return "x86-64"
             else:
                 return "x86"
-        elif (
-            platform.machine().lower() in ARM64_MACHINES
-            and platform.architecture()[0] == "64bit"
-        ):
+        elif platform.machine().lower() in ARM64_MACHINES and platform.architecture()[0] == "64bit":
             if pretty:
                 return "ARM64"
             return "arm64"
@@ -180,9 +177,7 @@ class Expansion(BasePlugin):
                         for app_item in os.listdir(app_path):
                             p = os.path.join(app_path, app_item)
                             if os.access(p, os.X_OK):
-                                self.add_provide(
-                                    "executable:" + app_item.lower(), p
-                                )
+                                self.add_provide("executable:" + app_item.lower(), p)
 
     def executable(self, name):
         path = self.provides["executable:" + name]
@@ -263,9 +258,7 @@ class PluginManager:
 
         # if plugins_dir and os.path.isdir(plugins_dir):
         #     result.append(plugins_dir)
-        expansion_dir = os.path.join(
-            FSGSDirectories.get_base_dir(), "Workspace", "Expansion"
-        )
+        expansion_dir = os.path.join(FSGSDirectories.get_base_dir(), "Workspace", "Expansion")
         if expansion_dir and os.path.isdir(expansion_dir):
             result.append(expansion_dir)
 
@@ -285,9 +278,7 @@ class PluginManager:
             result.append(system_plugins_dir)
         else:
             system_plugins_dir = os.path.normpath(
-                os.path.join(
-                    fsboot.executable_dir(), "..", "..", "..", "Plugins"
-                )
+                os.path.join(fsboot.executable_dir(), "..", "..", "..", "Plugins")
             )
             result.append(system_plugins_dir)
         # if os.path.isdir(system_plugins_dir):
@@ -370,9 +361,7 @@ class PluginManager:
 
     def load_expansion(self, path):
         logger.info("Load expansion %s", path)
-        arch_path = os.path.join(
-            path, Plugin.os_name(pretty=True), Plugin.arch_name(pretty=True)
-        )
+        arch_path = os.path.join(path, Plugin.os_name(pretty=True), Plugin.arch_name(pretty=True))
         version_path = os.path.join(arch_path, "Version.txt")
         if not os.path.exists(version_path):
             # version_path = os.path.join(path, "Data", "Version.txt")
@@ -424,9 +413,7 @@ class PluginManager:
                 if name == "x64sc-fs":
                     logger.debug("Lookup hack for vice-fs/x64sc-fs")
                     name = "vice-fs"
-                path = os.path.join(
-                    fsboot.executable_dir(), "..", name, exe_name
-                )
+                path = os.path.join(fsboot.executable_dir(), "..", name, exe_name)
                 logger.debug("Checking %s", path)
                 if os.path.exists(path):
                     logger.debug("Found non-plugin executable %s", path)

@@ -1,5 +1,6 @@
 import weakref
-from fsui.qt import QMenu, QCursor, QPoint
+
+from fsui.qt import QCursor, QMenu, QPoint
 
 
 class AutoCloseMenu(QMenu):

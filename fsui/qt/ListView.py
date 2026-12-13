@@ -1,5 +1,5 @@
-from fsui.qt import Qt, QSize, Signal, QFont
-from fsui.qt import QListView, QStandardItemModel, QStandardItem
+from fsui.qt import QFont, QListView, QSize, QStandardItem, QStandardItemModel, Qt, Signal
+
 from .widget_mixin import WidgetMixin
 
 

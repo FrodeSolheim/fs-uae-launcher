@@ -1,10 +1,10 @@
+from OpenGL import GL as gl
+
 from arcade.glui.dialog import Dialog
 from arcade.glui.gamecenterrunner import GameCenterRunner
 from arcade.glui.input import InputHandler
 from arcade.glui.menu import Menu
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
-
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
@@ -36,9 +36,7 @@ class LaunchMenu(Menu):
             self.top.left.append(GameCenterItem())
         # self.top.left.append(HomeItem())
         # self.top.left.append(MenuItem(item.title))
-        self.top.set_selected_index(
-            len(self.top.left) + len(self.top.right) - 1
-        )
+        self.top.set_selected_index(len(self.top.left) + len(self.top.right) - 1)
         self.state = STATE_STARTING
         self.gc_runner = None
         self.controller = controller
@@ -114,9 +112,7 @@ class LaunchMenu(Menu):
         Render.get().hd_perspective()
         fs_emu_texturing(True)
         fs_emu_blending(False)
-        Texture.sidebar_background.render(
-            0, 0, 1920, Texture.sidebar_background.h
-        )
+        Texture.sidebar_background.render(0, 0, 1920, Texture.sidebar_background.h)
 
         if self.state in [STATE_PREPARING, STATE_WAITRUN]:
             self.throbber.render()
@@ -201,9 +197,7 @@ class Throbber:
         #     self.render_throbber()
         if State.get().time - self.throbber_start_time > 0.25:
             # gradually show over 1/3 second
-            self.throbber_opacity = (
-                State.get().time - self.throbber_start_time - 0.25
-            ) * 4
+            self.throbber_opacity = (State.get().time - self.throbber_start_time - 0.25) * 4
             if self.throbber_opacity > 1.0:
                 self.throbber_opacity = 1.0
             self.render_throbber()

@@ -160,6 +160,4 @@ class Menu(Navigatable):
         return len(self.items)
 
     def __repr__(self):
-        return "<{2} {0} ({1} items)>".format(
-            self.title, len(self), self.__class__.__name__
-        )
+        return "<{2} {0} ({1} items)>".format(self.title, len(self), self.__class__.__name__)

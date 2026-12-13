@@ -98,9 +98,7 @@ def executable_dir() -> str:
     else:
         path = os.path.dirname(sys.executable)
     if not os.path.isabs(path):
-        logger.warning(
-            "WARNING: executable_dir %s is not absolute", repr(path)
-        )
+        logger.warning("WARNING: executable_dir %s is not absolute", repr(path))
         print(
             f"WARNING: executable_dir {repr(path)} is not absolute",
             file=sys.stderr,
@@ -155,9 +153,7 @@ if sys.platform == "win32":
         path_buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
         result = _SHGetFolderPath(0, csidl, 0, 0, path_buf)
         if result != S_OK:
-            raise RuntimeError(
-                "Could not find common directory for CSIDL {}".format(csidl)
-            )
+            raise RuntimeError("Could not find common directory for CSIDL {}".format(csidl))
         return path_buf.value
 
     class WinPathsException(Exception):
@@ -167,9 +163,7 @@ if sys.platform == "win32":
         if result == 0:
             return result
         else:
-            raise WinPathsException(
-                "Failed to retrieve windows path: %s" % result
-            )
+            raise WinPathsException("Failed to retrieve windows path: %s" % result)
 
     _SHGetFolderPath.restype = err_unless_zero
 
@@ -183,9 +177,7 @@ def user_name() -> str:
 @lru_cache()
 def xdg_user_dir(name: str) -> Optional[str]:
     try:
-        process = subprocess.Popen(
-            ["xdg-user-dir", name], stdout=subprocess.PIPE
-        )
+        process = subprocess.Popen(["xdg-user-dir", name], stdout=subprocess.PIPE)
         assert process.stdout is not None
         pathBytes = process.stdout.read().strip()
         path = pathBytes.decode("UTF-8")

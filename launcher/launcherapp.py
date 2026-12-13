@@ -139,12 +139,8 @@ class LauncherApp(ApplicationMixin, fsui.Application):
             archive_name = os.path.basename(archive_path)
             # We want to exclude pure directory entries when checking for
             # archives with only floppies.
-            arc_files = [
-                x for x in archive.list_files() if not x.endswith("/")
-            ]
-            if all(
-                map(lambda f: f.lower().endswith(floppy_extensions), arc_files)
-            ):
+            arc_files = [x for x in archive.list_files() if not x.endswith("/")]
+            if all(map(lambda f: f.lower().endswith(floppy_extensions), arc_files)):
                 print("[STARTUP] Archive contains floppy disk images only")
                 floppy_image_paths = arc_files
             else:
@@ -164,9 +160,7 @@ class LauncherApp(ApplicationMixin, fsui.Application):
                             data = stream.read()
                             size = len(data)
                             sha1 = hashlib.sha1(data).hexdigest()
-                            FileDatabase.add_static_file(
-                                archive_file, size=size, sha1=sha1
-                            )
+                            FileDatabase.add_static_file(archive_file, size=size, sha1=sha1)
                         fsgs.config.add_from_argv()
                         fsgs.config.set("__config_name", archive_name)
                         LauncherConfig.post_load_values(fsgs.config)
@@ -184,15 +178,8 @@ class LauncherApp(ApplicationMixin, fsui.Application):
             values = {}
             values.update(fsgs.config.config_from_argv())
             max_drives = int(values.get("floppy_drive_count", "4"))
-            values.update(
-                {
-                    "floppy_drive_{0}".format(k): v
-                    for k, v in enum_paths[:max_drives]
-                }
-            )
-            values.update(
-                {"floppy_image_{0}".format(k): v for k, v in enum_paths[:20]}
-            )
+            values.update({"floppy_drive_{0}".format(k): v for k, v in enum_paths[:max_drives]})
+            values.update({"floppy_image_{0}".format(k): v for k, v in enum_paths[:20]})
             # FIXME: Generate a better config name for save dir?
             values["__config_name"] = "Default"
             return cls.run_config_directly_with_values(values)
@@ -202,15 +189,8 @@ class LauncherApp(ApplicationMixin, fsui.Application):
             values = {"amiga_model": "CD32"}
             values.update(fsgs.config.config_from_argv())
             max_drives = int(values.get("cdrom_drive_count", "1"))
-            values.update(
-                {
-                    "cdrom_drive_{0}".format(k): v
-                    for k, v in enum_paths[:max_drives]
-                }
-            )
-            values.update(
-                {"cdrom_image_{0}".format(k): v for k, v in enum_paths[:20]}
-            )
+            values.update({"cdrom_drive_{0}".format(k): v for k, v in enum_paths[:max_drives]})
+            values.update({"cdrom_image_{0}".format(k): v for k, v in enum_paths[:20]})
             # FIXME: Generate a better config name for save dir?
             values["__config_name"] = "Default"
             return cls.run_config_directly_with_values(values)
@@ -371,17 +351,13 @@ class LauncherApp(ApplicationMixin, fsui.Application):
 
         if LauncherConfig.get("x_missing_files"):
             if LauncherConfig.get("download_file"):
-                if LauncherConfig.get(
-                    "download_terms"
-                ) and not Downloader.check_terms_accepted(
+                if LauncherConfig.get("download_terms") and not Downloader.check_terms_accepted(
                     LauncherConfig.get("download_file"),
                     LauncherConfig.get("download_terms"),
                 ):
                     from .ui.launcherwindow import LauncherWindow
 
-                    dialog = DownloadTermsDialog(
-                        LauncherWindow.current(), fsgs
-                    )
+                    dialog = DownloadTermsDialog(LauncherWindow.current(), fsgs)
                     if not dialog.show_modal():
                         return
 
@@ -422,9 +398,7 @@ class LauncherApp(ApplicationMixin, fsui.Application):
         task = RunnerTask(runner)
         from .ui.launcherwindow import LauncherWindow
 
-        dialog = LaunchDialog(
-            LauncherWindow.current(), gettext("Launching Game"), task
-        )
+        dialog = LaunchDialog(LauncherWindow.current(), gettext("Launching Game"), task)
         dialog.show()
         LauncherConfig.set("__running", "1")
         task.start()
@@ -442,17 +416,12 @@ class LauncherApp(ApplicationMixin, fsui.Application):
         #         gettext("No kickstart found for this model. Use the 'Import "
         #                 "Kickstarts' function from the menu."))
         #     return
-        cs = Amiga.get_model_config(LauncherConfig.get("amiga_model"))[
-            "ext_roms"
-        ]
+        cs = Amiga.get_model_config(LauncherConfig.get("amiga_model"))["ext_roms"]
         if len(cs) > 0:
             # extended kickstart ROM is needed
             if not LauncherConfig.get("x_kickstart_ext_file"):
                 fsui.show_error(
-                    gettext(
-                        "No extended kickstart found for this model. "
-                        "Try 'scan' function."
-                    )
+                    gettext("No extended kickstart found for this model. Try 'scan' function.")
                 )
                 return
 
@@ -475,17 +444,13 @@ class LauncherApp(ApplicationMixin, fsui.Application):
 
         from fsgs.amiga.launchhandler import LaunchHandler
 
-        launch_handler = LaunchHandler(
-            fsgs, name, prepared_config, save_state_handler
-        )
+        launch_handler = LaunchHandler(fsgs, name, prepared_config, save_state_handler)
 
         from .ui.launcherwindow import LauncherWindow
 
         task = AmigaLaunchTask(launch_handler)
         # dialog = LaunchDialog(MainWindow.instance, launch_handler)
-        dialog = LaunchDialog(
-            LauncherWindow.current(), gettext("Launching FS-UAE"), task
-        )
+        dialog = LaunchDialog(LauncherWindow.current(), gettext("Launching FS-UAE"), task)
         dialog.show()
 
         def on_show_license_information(license_text):
@@ -638,9 +603,7 @@ class RunnerTask(Task):
 
     def run(self):
         device_helper = EnumerateHelper()
-        device_helper.default_port_selection(
-            self.driver.ports, self.driver.options
-        )
+        device_helper.default_port_selection(self.driver.ports, self.driver.options)
 
         self.driver.prepare()
         self.driver.install()

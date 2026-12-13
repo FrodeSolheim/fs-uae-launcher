@@ -67,9 +67,7 @@ def archive_name(version: str, os_name: str, arch: str, ext: str) -> str:
     return f"{PRETTY_NAME}_{version}_{os_name}_{arch}{ext}"
 
 
-def release_files(
-    version: str, dev: bool = False
-) -> dict[str, tuple[str, str]]:
+def release_files(version: str, dev: bool = False) -> dict[str, tuple[str, str]]:
     """The files of a release of the version (or of the dev pre-release),
     by name, each with the artifact it is in and its name there."""
     if re.match(r"\d+\.\d+\.\d+", version) is None:
@@ -96,9 +94,7 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def gather(
-    version: str, artifacts_dir: Path, out_dir: Path, dev: bool = False
-) -> list[str]:
+def gather(version: str, artifacts_dir: Path, out_dir: Path, dev: bool = False) -> list[str]:
     """Copies the release files to out_dir, writes SHA256SUMS there, and
     returns the names of the files, SHA256SUMS last."""
     files = release_files(version, dev)
@@ -109,13 +105,9 @@ def gather(
     ]
     if missing:
         found = (
-            sorted(path.name for path in artifacts_dir.iterdir())
-            if artifacts_dir.is_dir()
-            else []
+            sorted(path.name for path in artifacts_dir.iterdir()) if artifacts_dir.is_dir() else []
         )
-        raise ReleaseFilesError(
-            *missing, f"the artifacts are: {', '.join(found) or 'none'}"
-        )
+        raise ReleaseFilesError(*missing, f"the artifacts are: {', '.join(found) or 'none'}")
     # Anything already there would end up in the release too.
     if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
         raise ReleaseFilesError(f"{out_dir} is not an empty directory")
@@ -135,25 +127,17 @@ def gather(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--version", required=True, help="the version (build/version.py)"
-    )
+    parser.add_argument("--version", required=True, help="the version (build/version.py)")
     parser.add_argument(
         "--dev",
         action="store_true",
         help="the files of the dev pre-release: stable names, no source",
     )
-    parser.add_argument(
-        "artifacts_dir", type=Path, help="one directory per artifact"
-    )
-    parser.add_argument(
-        "out_dir", type=Path, help="where the release files go"
-    )
+    parser.add_argument("artifacts_dir", type=Path, help="one directory per artifact")
+    parser.add_argument("out_dir", type=Path, help="where the release files go")
     args = parser.parse_args()
     try:
-        names = gather(
-            args.version, args.artifacts_dir, args.out_dir, args.dev
-        )
+        names = gather(args.version, args.artifacts_dir, args.out_dir, args.dev)
     except ReleaseFilesError as e:
         for message in e.messages:
             print(f"Error: {message}", file=sys.stderr)

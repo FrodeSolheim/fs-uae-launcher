@@ -1,8 +1,9 @@
 import random
 
+from OpenGL import GL as gl
+
 from arcade.glui.font import Font
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
@@ -141,9 +142,7 @@ def render_bottom_bar_text(item):
             )
 
     color = (0xC4 / 0xFF, 0xD7 / 0xFF, 0xDE / 0xFF, 1.0)
-    year_text = str(
-        getattr(State.get().current_menu.selected_item, "year", "") or ""
-    ).upper()
+    year_text = str(getattr(State.get().current_menu.selected_item, "year", "") or "").upper()
     if year_text:
         tw, th = Render.get().measure_text(year_text, Font.title_font)
         Render.get().text(
@@ -190,14 +189,10 @@ def render_bottom_bar_text(item):
             color=color,
         )
 
-    platform_str = str(
-        getattr(State.get().current_menu.selected_item, "platform", "") or ""
-    )
+    platform_str = str(getattr(State.get().current_menu.selected_item, "platform", "") or "")
     if platform_str:
         platform_str = PlatformHandler.get_platform_name(platform_str).upper()
     if len(platform_str) >= 3:
         # tw, th = Render.get().measure_text(platform_str, Font.subtitle_font)
-        Render.get().text(
-            platform_str, Font.subtitle_font, x, y, 0, shadow=True, color=color
-        )
+        Render.get().text(platform_str, Font.subtitle_font, x, y, 0, shadow=True, color=color)
     return

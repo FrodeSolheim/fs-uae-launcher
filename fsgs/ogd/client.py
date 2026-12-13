@@ -94,9 +94,7 @@ class OGDClient(object):
 
     @retry
     def deauth(self, auth_token):
-        result = self.post(
-            "/api/deauth", {"auth_token": auth_token}, auth=False
-        )
+        result = self.post("/api/deauth", {"auth_token": auth_token}, auth=False)
         return result
 
     @staticmethod
@@ -115,9 +113,7 @@ class OGDClient(object):
             data = urlencode(params)
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         print(url, headers)
-        r = http_post(
-            url, data, headers=headers, auth=(self.auth() if auth else None)
-        )
+        r = http_post(url, data, headers=headers, auth=(self.auth() if auth else None))
         r.raise_for_status()
         return r.json()
 

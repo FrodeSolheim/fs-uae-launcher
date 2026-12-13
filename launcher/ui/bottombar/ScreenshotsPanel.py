@@ -32,9 +32,7 @@ class ScreenshotsPanel(BottomPanel):
 
         self.default_image = fsui.Image("launcher:res/screenshot.png")
         # self.default_image.resize(Constants.SCREEN_SIZE)
-        self.screenshot_overlay = fsui.Image(
-            "launcher:res/screenshot_overlay.png"
-        )
+        self.screenshot_overlay = fsui.Image("launcher:res/screenshot_overlay.png")
 
         self.images = [self.default_image for _ in range(6)]
         self.image_paths = ["" for _ in range(6)]
@@ -51,11 +49,7 @@ class ScreenshotsPanel(BottomPanel):
 
     def set_min_screenshots(self, count):
         # w = SCREEN_SIZE[0] * count + BORDER * 2 + (BORDER + 1) * (count - 1)
-        w = (
-            Constants.SCREEN_SIZE[0] * count
-            + BORDER * 2
-            + BORDER * (count - 1)
-        )
+        w = Constants.SCREEN_SIZE[0] * count + BORDER * 2 + BORDER * (count - 1)
         self.set_min_width(w)
 
     def load_images(self):

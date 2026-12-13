@@ -59,9 +59,7 @@ class GameDriver:
         self.__vsync = False
         self.__game_temp_file = None
 
-        self.temp_root = TemporaryItem(
-            root=None, prefix="fsgs-", suffix="tmp", directory=True
-        )
+        self.temp_root = TemporaryItem(root=None, prefix="fsgs-", suffix="tmp", directory=True)
         # # Default current working directory for the emulator.
         self.cwd = self.temp_dir("cwd")
         # # Fake home directory for the emulator.
@@ -82,13 +80,9 @@ class GameDriver:
         self.files.install()
 
     def run(self):
-        executable = PluginExecutableFinder().find_executable(
-            self.emulator.name
-        )
+        executable = PluginExecutableFinder().find_executable(self.emulator.name)
         if executable is None:
-            raise LookupError(
-                "Could not find emulator " + repr(self.emulator.name)
-            )
+            raise LookupError("Could not find emulator " + repr(self.emulator.name))
         self.emulator.process = self.start_emulator(Executable(executable))
 
     def emulator_pid_file(self):
@@ -168,9 +162,7 @@ class GameDriver:
                 try:
                     type_value = Option.get(port.type_option)["default"]
                 except Exception:
-                    print(
-                        "[INPUT] Could not find default for", port.type_option
-                    )
+                    print("[INPUT] Could not find default for", port.type_option)
             for j, port_type in enumerate(port.types):
                 print("[INPUT]", j, port_type["type"])
                 if type_value == port_type["type"]:
@@ -390,11 +382,7 @@ class GameDriver:
             return 0
         else:
             for i, screen in enumerate(qapplication.screens()):
-                print(
-                    "Screen {0} refresh rate (Qt) = {1}".format(
-                        i, screen.refreshRate()
-                    )
-                )
+                print("Screen {0} refresh rate (Qt) = {1}".format(i, screen.refreshRate()))
             index = cls.screen_index_for_monitor(monitor)
             screen = qapplication.screens()[index]
 
@@ -481,9 +469,7 @@ class GameDriver:
         """Uses the new saves layout."""
         uuid = self.fsgc.game.variant.uuid
         if uuid:
-            path = os.path.join(
-                FSGSDirectories.saves_dir(), "UUID", uuid[:3], uuid
-            )
+            path = os.path.join(FSGSDirectories.saves_dir(), "UUID", uuid[:3], uuid)
             if create and not os.path.exists(path):
                 os.makedirs(path)
             return path
@@ -524,9 +510,7 @@ class GameDriver:
         input_stream = self.fsgc.file.open(file_uri)
 
         # self.__game_temp_file = self.fsgc.temp_file(file_uri.split("/")[-1])
-        self.__game_temp_file = TemporaryNamedItem(
-            self.temp_root, file_uri.split("/")[-1]
-        )
+        self.__game_temp_file = TemporaryNamedItem(self.temp_root, file_uri.split("/")[-1])
 
         with open(self.__game_temp_file.path, "wb") as f:
             while True:
@@ -537,18 +521,12 @@ class GameDriver:
         return self.__game_temp_file.path
 
     def temp_dir(self, name):
-        return TemporaryNamedItem(
-            root=self.temp_root, name=name, directory=True
-        )
+        return TemporaryNamedItem(root=self.temp_root, name=name, directory=True)
 
     def temp_file(self, name):
-        return TemporaryNamedItem(
-            root=self.temp_root, name=name, directory=False
-        )
+        return TemporaryNamedItem(root=self.temp_root, name=name, directory=False)
 
-    def start_emulator_from_plugin_resource(
-        self, provide_name, args=None, env_vars=None
-    ):
+    def start_emulator_from_plugin_resource(self, provide_name, args=None, env_vars=None):
         resource = self.fsgc.plugins.find_executable(provide_name)
         if resource is None:
             raise Exception("Could not find emulator " + repr(provide_name))
@@ -558,9 +536,7 @@ class GameDriver:
         # EDIT: No longer doing, can cause problems for OpenGL drivers.
         # Instead, use the standalone-linux.py script with rpath fixing.
         # env_vars["LD_LIBRARY_PATH"] = os.path.dirname(resource.path)
-        return self.start_emulator(
-            "", args=args, env_vars=env_vars, executable=resource.path
-        )
+        return self.start_emulator("", args=args, env_vars=env_vars, executable=resource.path)
 
     def set_environment_path(self, env, key, value):
         """Supports exporting paths with MBCS encoding as well on Windows."""
@@ -637,12 +613,8 @@ class GameDriver:
             self.emulator.env["FSGS_BORDER"] = "0"
 
         # env["FSGS_WINDOW_TITLE"] = ""
-        self.set_environment_path(
-            env, "FSGS_SCREENSHOTS_DIR", self.screenshots_dir()
-        )
-        self.set_environment_path(
-            env, "FSGS_SCREENSHOTS_BASE", self.screenshots_base()
-        )
+        self.set_environment_path(env, "FSGS_SCREENSHOTS_DIR", self.screenshots_dir())
+        self.set_environment_path(env, "FSGS_SCREENSHOTS_BASE", self.screenshots_base())
         if self._model_name:
             env["FSGS_WINDOW_TITLE"] = self._model_name
 
@@ -676,12 +648,8 @@ class GameDriver:
         from launcher.launcher_config import LauncherConfig
         from launcher.launcher_settings import LauncherSettings
 
-        width = LauncherConfig.get("window_width") or LauncherSettings.get(
-            "window_width"
-        )
-        height = LauncherConfig.get("window_height") or LauncherSettings.get(
-            "window_height"
-        )
+        width = LauncherConfig.get("window_width") or LauncherSettings.get("window_width")
+        height = LauncherConfig.get("window_height") or LauncherSettings.get("window_height")
         try:
             width = int(width)
         except:
@@ -709,9 +677,7 @@ class GameDriver:
         env["SDL_VIDEO_WINDOW_POS"] = str("{0},{1}".format(x, y))
         env["FSGS_WINDOW_POS"] = str("{0},{1}".format(x, y))
 
-        env["FSGS_WINDOW_CENTER"] = "{0},{1}".format(
-            main_x + main_w // 2, main_y + main_h // 2
-        )
+        env["FSGS_WINDOW_CENTER"] = "{0},{1}".format(main_x + main_w // 2, main_y + main_h // 2)
 
         # args.append("--window-x={0}".format(x))
         # args.append("--window-y={0}".format(y))
@@ -742,9 +708,7 @@ class GameDriver:
             env["FSGS_SKIN_LEFT"] = paths["left"]
         if "left-overlay" in paths:
             with open(paths["left-overlay"], "wb") as f:
-                f.write(
-                    Resources("fsgs").stream("res/emu/left-overlay.png").read()
-                )
+                f.write(Resources("fsgs").stream("res/emu/left-overlay.png").read())
             if env is not None:
                 env["FSGS_BEZEL_LEFT_OVERLAY"] = paths["left-overlay"]
         with open(paths["right"], "wb") as f:
@@ -754,19 +718,13 @@ class GameDriver:
             env["FSGS_SKIN_RIGHT"] = paths["right"]
         if "right-overlay" in paths:
             with open(paths["right-overlay"], "wb") as f:
-                f.write(
-                    Resources("fsgs")
-                    .stream("res/emu/right-overlay.png")
-                    .read()
-                )
+                f.write(Resources("fsgs").stream("res/emu/right-overlay.png").read())
             if env is not None:
                 env["FSGS_BEZEL_RIGHT_OVERLAY"] = paths["right-overlay"]
         self._emulator_skin_prepared = paths
         return self._emulator_skin_prepared
 
-    def start_emulator(
-        self, emulator, args=None, env_vars=None, executable=None, cwd=None
-    ):
+    def start_emulator(self, emulator, args=None, env_vars=None, executable=None, cwd=None):
         # if "/" in emulator:
         #     if not executable:
         #         executable = self.find_emulator_executable(emulator)
@@ -815,9 +773,7 @@ class GameDriver:
         if System.windows:
             kwargs["close_fds"] = True
         # print(" ".join(args))
-        current_task.set_progress(
-            "Starting {emulator}".format(emulator=emulator)
-        )
+        current_task.set_progress("Starting {emulator}".format(emulator=emulator))
         # import subprocess
         # return subprocess.Popen(["strace", emulator.path] + args, **kwargs)
         process = emulator.popen(args, **kwargs)
@@ -847,15 +803,11 @@ class GameDriver:
             if not os.path.exists(exe):
                 # for when the emulators are placed alongside the launcher /
                 # game center directory
-                exe = os.path.join(
-                    fsboot.executable_dir(), "..", package, name + ".exe"
-                )
+                exe = os.path.join(fsboot.executable_dir(), "..", package, name + ".exe")
             if not os.path.exists(exe):
                 # when the emulators are placed alongside the fs-uae/ directory
                 # containing launcher/, for FS-UAE Launcher & FS-UAE Arcade
-                exe = os.path.join(
-                    fsboot.executable_dir(), "..", "..", package, name + ".exe"
-                )
+                exe = os.path.join(fsboot.executable_dir(), "..", "..", package, name + ".exe")
             if not os.path.exists(exe):
                 return None
             return exe
@@ -949,9 +901,7 @@ class GameDriver:
             screen_refresh = self.screen_refresh_rate()
             if self.options[Option.ASSUME_REFRESH_RATE]:
                 try:
-                    screen_refresh = float(
-                        self.options[Option.ASSUME_REFRESH_RATE]
-                    )
+                    screen_refresh = float(self.options[Option.ASSUME_REFRESH_RATE])
                 except ValueError:
                     print("Could not parse 'assume_refresh_rate' value")
                 else:
@@ -1094,13 +1044,9 @@ class TemporaryItem:
             else:
                 root = self.root
             if self.directory:
-                self._path = tempfile.mkdtemp(
-                    prefix=self.prefix, suffix=self.suffix, dir=root
-                )
+                self._path = tempfile.mkdtemp(prefix=self.prefix, suffix=self.suffix, dir=root)
             else:
-                fd, self._path = tempfile.mkstemp(
-                    prefix=self.prefix, suffix=self.suffix, dir=root
-                )
+                fd, self._path = tempfile.mkstemp(prefix=self.prefix, suffix=self.suffix, dir=root)
                 os.close(fd)
         return self._path
 
@@ -1165,12 +1111,8 @@ class GameFiles:
                 assert file["sha1"]
                 uri = self.fsgc.file.find_by_sha1(file["sha1"])
                 if not uri:
-                    description = file["description"] or os.path.basename(
-                        file["dest"]
-                    )
+                    description = file["description"] or os.path.basename(file["dest"])
                     raise Exception(
-                        "Could not find {} (SHA-1: {})".format(
-                            description, file["sha1"]
-                        )
+                        "Could not find {} (SHA-1: {})".format(description, file["sha1"])
                     )
                 self.fsgc.file.copy_game_file(uri, file["dest"])

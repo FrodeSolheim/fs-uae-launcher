@@ -1,4 +1,5 @@
-from fsui.qt import Qt, QScrollArea, QFrame
+from fsui.qt import QFrame, QScrollArea, Qt
+
 from .widget_mixin import WidgetMixin
 
 
@@ -13,9 +14,7 @@ class VerticalScrollArea(QScrollArea, WidgetMixin):
         self.move(0, 2000)
         # self.setAutoFillBackground(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
-        self.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
     @property
     def size(self):

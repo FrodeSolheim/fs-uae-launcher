@@ -10,9 +10,7 @@ class GameRatingSynchronizer(GameDatabaseSynchronizer):
     password = ""
 
     def __init__(self, context, database, on_status=None, stop_check=None):
-        GameDatabaseSynchronizer.__init__(
-            self, context, None, on_status, stop_check
-        )
+        GameDatabaseSynchronizer.__init__(self, context, None, on_status, stop_check)
         self.database = database
 
     def synchronize(self):
@@ -50,9 +48,7 @@ class GameRatingSynchronizer(GameDatabaseSynchronizer):
                 if cursor.fetchone()[0] == 1:
                     # we want to avoid needlessly creating update transactions
                     continue
-                cursor.execute(
-                    "DELETE FROM rating WHERE game_uuid = ?", (update["game"],)
-                )
+                cursor.execute("DELETE FROM rating WHERE game_uuid = ?", (update["game"],))
                 cursor.execute(
                     "INSERT INTO rating (game_uuid, work_rating, "
                     "like_rating, updated) VALUES (?, ?, ?, ?)",
@@ -73,12 +69,8 @@ class GameRatingSynchronizer(GameDatabaseSynchronizer):
         last_time = row[0]
         if not last_time:
             last_time = "2012-01-01 00:00:00"
-        self.set_status(
-            gettext("Fetching user game ratings ({0})").format(last_time)
-        )
-        url = "{0}/api/1/user_ratings?from={1}".format(
-            self.url_prefix(), quote_plus(last_time)
-        )
+        self.set_status(gettext("Fetching user game ratings ({0})").format(last_time))
+        url = "{0}/api/1/user_ratings?from={1}".format(self.url_prefix(), quote_plus(last_time))
         print(url)
         # data, json_data = self.fetch_json(url)
         json_data = self.fetch_json(url)

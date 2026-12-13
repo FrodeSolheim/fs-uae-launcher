@@ -30,24 +30,14 @@ class LauncherTheme(object):
         from fsui.qt import QPalette
 
         palette = QPalette()
-        self.sidebar_list_background = fsui.Color(
-            palette.color(QPalette.ColorRole.Base)
-        )
+        self.sidebar_list_background = fsui.Color(palette.color(QPalette.ColorRole.Base))
         self.sidebar_list_row_height = 28
-        self.sidebar_list_row_text = fsui.Color(
-            palette.color(QPalette.ColorRole.HighlightedText)
-        )
-        self.sidebar_list_row_background = fsui.Color(
-            palette.color(QPalette.ColorRole.Highlight)
-        )
+        self.sidebar_list_row_text = fsui.Color(palette.color(QPalette.ColorRole.HighlightedText))
+        self.sidebar_list_row_background = fsui.Color(palette.color(QPalette.ColorRole.Highlight))
 
-        self.text_color = fsui.Color(
-            palette.color(QPalette.ColorRole.Text)
-        )
+        self.text_color = fsui.Color(palette.color(QPalette.ColorRole.Text))
 
-        self.window_color = fsui.Color(
-            palette.color(QPalette.ColorRole.Window)
-        )
+        self.window_color = fsui.Color(palette.color(QPalette.ColorRole.Window))
         self.dark_mode = self.window_color.red() < 128
 
         if Skin.fws():
@@ -130,9 +120,7 @@ class Skin(object):
 
     @classmethod
     def get_bottom_panel_height(cls):
-        return (
-            Constants.SCREEN_SIZE[1] + 20 + 2 + 1 + 1 + cls.get_bottom_margin()
-        )
+        return Constants.SCREEN_SIZE[1] + 20 + 2 + 1 + 1 + cls.get_bottom_margin()
 
     @classmethod
     def windows_10(cls):

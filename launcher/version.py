@@ -48,9 +48,7 @@ def _version_from_source() -> None:
     if not os.path.exists(script):
         return
     try:
-        spec = importlib.util.spec_from_file_location(
-            "_fs_uae_launcher_build_version", script
-        )
+        spec = importlib.util.spec_from_file_location("_fs_uae_launcher_build_version", script)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

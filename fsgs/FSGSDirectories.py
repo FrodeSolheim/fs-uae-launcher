@@ -5,11 +5,11 @@ from configparser import ConfigParser
 from functools import lru_cache
 
 import fsboot
-from fsboot.screenshotdir import get_default_screenshots_dir
 from fsbc.paths import Paths
 from fsbc.settings import Settings
 from fsbc.system import windows
 from fsbc.user import get_common_documents_dir
+from fsboot.screenshotdir import get_default_screenshots_dir
 from fsgs import openretro
 
 
@@ -430,9 +430,7 @@ class FSGSDirectories(object):
                 if os.path.exists(path):
                     paths.append(path)
             else:
-                path = os.path.expanduser(
-                    "~/.wine/drive_c/users/Public/Documents/Amiga Files"
-                )
+                path = os.path.expanduser("~/.wine/drive_c/users/Public/Documents/Amiga Files")
                 if os.path.exists(path):
                     paths.append(path)
         path = cls.get_base_dir()

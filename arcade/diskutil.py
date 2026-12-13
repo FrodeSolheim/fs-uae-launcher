@@ -39,9 +39,7 @@ class DiskUtil(object):
             if n == 0:
                 n = 99
             if n:
-                candidates.setdefault(n, []).append(
-                    (use_name, os.path.join(dir, item))
-                )
+                candidates.setdefault(n, []).append((use_name, os.path.join(dir, item)))
         # print(candidates)
         for n, items in candidates.items():
             print("")
@@ -83,9 +81,7 @@ class DiskUtil(object):
                 print("candidates:")
                 for item in items:
                     print("  ", item)
-                raise Exception(
-                    "Did not find good match for floppy {0}".format(n)
-                )
+                raise Exception("Did not find good match for floppy {0}".format(n))
             matches.sort()
             print(matches)
             score, p = matches[0]

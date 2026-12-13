@@ -1,4 +1,5 @@
 from fsui.qt import QComboBox
+
 from .widget_mixin import WidgetMixin
 
 
@@ -9,10 +10,7 @@ class ComboBox(QComboBox, WidgetMixin):
         # Widget.__init__(self, parent)
         self.init_widget(parent)
         # self.setEditable(not read_only)
-        print(
-            "FIXME: ComboBox not respecting read_only"
-            "(because of missing lineEdit then"
-        )
+        print("FIXME: ComboBox not respecting read_only(because of missing lineEdit then")
         self.setEditable(True)
         self.lineEdit().installEventFilter(self.get_window())
 

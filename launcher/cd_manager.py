@@ -32,9 +32,7 @@ class CDManager:
     @classmethod
     def multi_select(cls, parent=None):
         default_dir = FSGSDirectories.get_cdroms_dir()
-        dialog = LauncherFilePicker(
-            parent, gettext("Select Multiple CD-ROMs"), "cd", multiple=True
-        )
+        dialog = LauncherFilePicker(parent, gettext("Select Multiple CD-ROMs"), "cd", multiple=True)
 
         if not dialog.show_modal():
             return

@@ -1,8 +1,8 @@
 import warnings
 
 import fsui.qt
-from fsui.qt.widget import Widget
 from fsui.qt import QParent, QPushButton, QSignal
+from fsui.qt.widget import Widget
 
 
 class ImageButton(Widget):

@@ -30,9 +30,7 @@ FETCH_TIMEOUT = (10.0, 30.0)
 FETCH_CHUNK_SIZE = 64 * 1024
 
 
-def fetch(
-    url: str, file: BinaryIO, progress: Callable[[int, Optional[int]], None]
-) -> None:
+def fetch(url: str, file: BinaryIO, progress: Callable[[int, Optional[int]], None]) -> None:
     """Downloads url into file, as fsgameutil's Fetch does: follows
     redirects (also to another host), calls progress(done, total) before the
     first piece and after each (total None without Content-Length), raises
@@ -40,9 +38,7 @@ def fetch(
     ValueError when fewer bytes come than Content-Length says. An exception
     from progress (a cancel) ends the download and is passed on."""
     headers = {"Accept-Encoding": "identity"}
-    with http_get(
-        url, stream=True, timeout=FETCH_TIMEOUT, headers=headers
-    ) as response:
+    with http_get(url, stream=True, timeout=FETCH_TIMEOUT, headers=headers) as response:
         if response.status_code == 404:
             raise FetchNotFound(f"404 Not Found: {response.url}")
         response.raise_for_status()
@@ -67,9 +63,7 @@ def whdload_support_fetch() -> Optional[Callable[..., None]]:
 class Downloader(object):
     @classmethod
     def check_terms_accepted(cls, download_file, download_terms):
-        print(
-            "[DOWNLOADER] check_terms_accepted", download_file, download_terms
-        )
+        print("[DOWNLOADER] check_terms_accepted", download_file, download_terms)
         uuid = str(uuid5(NAMESPACE_URL, download_file + download_terms))
         path = cls.get_cache_path(uuid)
         print("[DOWNLOADER] check_terms_accepted", path)
@@ -207,9 +201,7 @@ class Downloader(object):
 
     @classmethod
     def get_cache_path(cls, sha1_or_uuid):
-        path = os.path.join(
-            FSGSDirectories.get_cache_dir(), "Downloads", sha1_or_uuid[:3]
-        )
+        path = os.path.join(FSGSDirectories.get_cache_dir(), "Downloads", sha1_or_uuid[:3])
         if not os.path.exists(path):
             os.makedirs(path)
         return os.path.join(path, sha1_or_uuid)

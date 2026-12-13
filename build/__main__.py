@@ -9,23 +9,23 @@ from pathlib import Path
 from build import version as build_version
 from build.lib import (
     arch_name,
-    macos,
-    os_name,
-    run,
-    windows,
-    # rmtree_if_exists,
-    getPackageInformation,
+    buildDmg,
     getAppleCodesignIdentity,
     getAppleId,
     getApplePassword,
     getAppleTeamId,
     getBundlePath,
     getCodesignKeychainArgs,
-    buildDmg,
-    signDmg,
+    # rmtree_if_exists,
+    getPackageInformation,
+    macos,
     notarizeApp,
     notarizeDmg,
+    os_name,
+    run,
     shell,
+    signDmg,
+    windows,
 )
 
 # Written for the build (build/version.py) and removed after it, so that a
@@ -198,9 +198,7 @@ def build():
     if windows:
         args.extend(["--icon", "../../../icon/fs-uae-launcher.ico"])
     if macos:
-        args.extend(
-            ["--osx-bundle-identifier", "no.fengestad.fs-uae-launcher"]
-        )
+        args.extend(["--osx-bundle-identifier", "no.fengestad.fs-uae-launcher"])
     args.extend(["--hidden-import", "launcher.build_info"])
     args.append(script_name)
     write_build_info()
@@ -383,15 +381,13 @@ def macos_signing() -> bool:
     mode = os.environ.get("FSUAE_MACOS_SIGNING", "") or "auto"
     if mode not in ("required", "auto", "off"):
         print(
-            "Error: FSUAE_MACOS_SIGNING must be auto, required or off, "
-            f"not {mode}",
+            f"Error: FSUAE_MACOS_SIGNING must be auto, required or off, not {mode}",
             file=sys.stderr,
         )
         sys.exit(1)
     if mode == "off":
         print(
-            "WARNING: the macOS app and .dmg are not signed or notarized "
-            "(FSUAE_MACOS_SIGNING=off)"
+            "WARNING: the macOS app and .dmg are not signed or notarized (FSUAE_MACOS_SIGNING=off)"
         )
         return False
     missing = [
@@ -421,9 +417,7 @@ def macos_signing() -> bool:
         ).stdout
         if f'"{identity}"' not in identities:
             where = f" {keychain}" if keychain else ""
-            missing.append(
-                f'the signing identity "{identity}" in the keychain{where}'
-            )
+            missing.append(f'the signing identity "{identity}" in the keychain{where}')
     if not missing:
         return True
     if mode == "required":
@@ -433,10 +427,7 @@ def macos_signing() -> bool:
             file=sys.stderr,
         )
         sys.exit(1)
-    message = (
-        "The macOS app and .dmg are not signed or notarized; missing: "
-        + ", ".join(missing)
-    )
+    message = "The macOS app and .dmg are not signed or notarized; missing: " + ", ".join(missing)
     print(f"WARNING: {message}")
     # Also an annotation on the workflow run.
     if os.environ.get("GITHUB_ACTIONS") == "true":
@@ -473,9 +464,7 @@ def notarize():
         os.remove("build/_build/notarize.zip")
     # zip = "../../../notarize.zip"
     zip = "notarize.zip"
-    shell(
-        f'cd {bundleParentDir} && ditto -c -k --keepParent "{bundleName}" "{zip}"'
-    )
+    shell(f'cd {bundleParentDir} && ditto -c -k --keepParent "{bundleName}" "{zip}"')
     notarizeApp("build/_build/notarize.zip", bundleId)
     # if bundlePath.endswith(".framework"):
     #     print(

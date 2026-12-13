@@ -10,7 +10,7 @@ from arcade.ui.event import Event
 from arcade.ui.gl_widget import GLWidget
 from fsbc.settings import Settings
 from fsbc.system import macosx
-from fsui.qt import QKeyEvent, Qt, QWidget, init_qt, qvalue, qflags
+from fsui.qt import QKeyEvent, Qt, QWidget, init_qt, qflags, qvalue
 
 CURSOR_SHOW_DURATION = 5.0
 
@@ -244,9 +244,7 @@ class QtWindow(QWidget):
             # if "--show-cursor" not in sys.argv:
             # self.gl_widget.setCursor(Qt.CursorShape.BlankCursor)
             self.set_blank_cursor()
-            self.gl_widget.setGeometry(
-                0, 0, self.size().width(), self.size().height()
-            )
+            self.gl_widget.setGeometry(0, 0, self.size().width(), self.size().height())
             self.gl_widget.show()
         return False
 
@@ -300,42 +298,30 @@ class QtWindow(QWidget):
             # at startup.
             self.first_motion_event = False
             return
-        InputHandler.add_event(
-            Event.create_mouse_event(event, (self.width(), self.height()))
-        )
+        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
         self.ensure_cursor_visible()
 
     def mousePressEvent(self, event):
         if self.show_cursor_until is None:
             # Ignore clicks when cursor is hidden
             return
-        InputHandler.add_event(
-            Event.create_mouse_event(event, (self.width(), self.height()))
-        )
+        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
         self.ensure_cursor_visible()
 
     def mouseReleaseEvent(self, event):
         if self.show_cursor_until is None:
             # Ignore clicks when cursor is hidden
             return
-        InputHandler.add_event(
-            Event.create_mouse_event(event, (self.width(), self.height()))
-        )
+        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
         self.ensure_cursor_visible()
 
     def keyPressEvent(self, event):
         def modifier():
             if macosx:
                 # This should correspond to the Cmd key(s) on OS X
-                return (
-                    qflags(event.modifiers())
-                    & qvalue(Qt.KeyboardModifier.ControlModifier)
-                )
+                return qflags(event.modifiers()) & qvalue(Qt.KeyboardModifier.ControlModifier)
             else:
-                return (
-                    qflags(event.modifiers())
-                    & qvalue(Qt.KeyboardModifier.AltModifier)
-                )
+                return qflags(event.modifiers()) & qvalue(Qt.KeyboardModifier.AltModifier)
 
         assert isinstance(event, QKeyEvent)
         # print(event.isAutoRepeat(), event.type())
@@ -365,9 +351,7 @@ class QtWindow(QWidget):
         InputHandler.add_event(Event.create_key_event(event))
 
 
-TEXT_WHITE_LIST = (
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,- "
-)
+TEXT_WHITE_LIST = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,- "
 
 
 def set_black_background(widget):

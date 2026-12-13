@@ -1,4 +1,5 @@
 from fsui.qt import Qt
+
 from .FileDialog import FileDialog
 
 

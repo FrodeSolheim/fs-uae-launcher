@@ -81,30 +81,20 @@ def create_option_group(
             margin_right=label_spacing,
         )
     elif use_label:
-        group.layout.add(
-            fsui.Label(group, option_text + ":"), margin_right=label_spacing
-        )
+        group.layout.add(fsui.Label(group, option_text + ":"), margin_right=label_spacing)
 
     choice_values = []
 
     if option_type == "boolean":
         group.layout.add_spacer(0, expand=True)
-        group.layout.add(
-            BooleanChoiceControl(
-                group, options, key, use_checkbox=use_checkbox
-            )
-        )
+        group.layout.add(BooleanChoiceControl(group, options, key, use_checkbox=use_checkbox))
 
     elif option_type == "choice":
         group.layout.add_spacer(0, expand=True)
         choices = option["values"]
         # if use_checkbox:
         #     choices,insert(("", gettext("Auto")))
-        group.layout.add(
-            ChoiceControl(
-                group, options, key, choices, use_checkbox=use_checkbox
-            )
-        )
+        group.layout.add(ChoiceControl(group, options, key, choices, use_checkbox=use_checkbox))
 
     elif option_type == "string":
 
@@ -118,16 +108,10 @@ def create_option_group(
         text_field.on_changed = on_changed
         group.layout.add(text_field, expand=True)
 
-    elif (
-        option["type"].lower() == "integer"
-        and "min" in option
-        and "max" in option
-    ):
+    elif option["type"].lower() == "integer" and "min" in option and "max" in option:
         assert use_checkbox
 
-        spin_ctrl = SpinValueControl(
-            group, options, key, option["min"], option["max"]
-        )
+        spin_ctrl = SpinValueControl(group, options, key, option["min"], option["max"])
 
         # current = LauncherConfig.get(key)
         # current_int = int(option["default"])
@@ -301,9 +285,7 @@ class ChoiceControl(fsui.Choice):
                     self.remove_invalid_item()
                 break
         else:
-            print(
-                "WARNING: Could not find value", repr(value), "key =", self.key
-            )
+            print("WARNING: Could not find value", repr(value), "key =", self.key)
             self.set_invalid_item(value)
 
     def set_invalid_item(self, value):
@@ -350,9 +332,7 @@ class BooleanChoiceControl(ChoiceControl):
         choices = [("1", gettext("Enabled")), ("0", gettext("Disabled"))]
         # if not use_checkbox:
         #     choices.insert(0, ("", gettext("Auto")))
-        super().__init__(
-            parent, options, key, choices, use_checkbox=use_checkbox
-        )
+        super().__init__(parent, options, key, choices, use_checkbox=use_checkbox)
 
 
 class SpinValueControl(fsui.SpinCtrl):

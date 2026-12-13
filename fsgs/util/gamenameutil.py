@@ -435,9 +435,7 @@ class GameNameUtil(object):
                 combinations = [sub_words]
                 if len(sub_words) > 0:
                     for i in range(1, len(sub_words)):
-                        combinations.extend(
-                            itertools.combinations(sub_words, i)
-                        )
+                        combinations.extend(itertools.combinations(sub_words, i))
                 print("- combinations:")
                 for combination in combinations:
                     print(" ", combination)
@@ -474,9 +472,7 @@ class GameNameUtil(object):
             return ""
 
         stripped_name = QUOTED_TERMS_RE.sub(callback, name)
-        result = cls.extract_index_terms(
-            stripped_name, include_combinations=False, expand=False
-        )
+        result = cls.extract_index_terms(stripped_name, include_combinations=False, expand=False)
         for term in quoted_terms:
             result.add(term)
         return result
@@ -608,9 +604,7 @@ class TestGameNameUtil(unittest.TestCase):
         self.assertEquals(variant, "")
 
     def test_tosec_name(self):
-        full_name = (
-            "Lotus Turbo Challenge 2 (1991)(Gremlin)[cr CPY][t +4 Goonies].adf"
-        )
+        full_name = "Lotus Turbo Challenge 2 (1991)(Gremlin)[cr CPY][t +4 Goonies].adf"
         name, variant = GameNameUtil.extract_names(full_name)
         self.assertEquals(name, "Lotus Turbo Challenge 2")
         self.assertEquals(variant, "1991, Gremlin, cr CPY, t +4 Goonies")
@@ -634,9 +628,7 @@ class TestGameNameUtil(unittest.TestCase):
         self.assertEquals(variant, "r59, 1986, Infocom")
 
     def test_leather_goddesses_of_phobos(self):
-        full_name = (
-            "Hitchhiker's Guide to the Galaxy, The r58 (1986)(Infocom).adf"
-        )
+        full_name = "Hitchhiker's Guide to the Galaxy, The r58 (1986)(Infocom).adf"
         name, variant = GameNameUtil.extract_names(full_name)
         self.assertEquals(name, "Hitchhiker's Guide to the Galaxy, The")
         self.assertEquals(variant, "r58, 1986, Infocom")
@@ -729,16 +721,16 @@ class TestGameNameUtil(unittest.TestCase):
 
     def test_search_bump_n_burn_3(self):
         self.assertTrue(
-            GameNameUtil.extract_index_terms(
-                "Lotus Turbo Challenge 2"
-            ).issuperset(GameNameUtil.extract_search_terms("Lotus II"))
+            GameNameUtil.extract_index_terms("Lotus Turbo Challenge 2").issuperset(
+                GameNameUtil.extract_search_terms("Lotus II")
+            )
         )
 
     def test_search_sensible_1(self):
         self.assertTrue(
-            GameNameUtil.extract_index_terms(
-                "Sensible Soccer '95/'96"
-            ).issuperset(GameNameUtil.extract_search_terms("soccer 95/96"))
+            GameNameUtil.extract_index_terms("Sensible Soccer '95/'96").issuperset(
+                GameNameUtil.extract_search_terms("soccer 95/96")
+            )
         )
 
     def test_search_fa_18(self):
@@ -771,9 +763,9 @@ class TestGameNameUtil(unittest.TestCase):
 
     def test_search_projectx_2(self):
         self.assertTrue(
-            GameNameUtil.extract_index_terms(
-                "Project-X Special Edition"
-            ).issuperset(GameNameUtil.extract_search_terms("projectx se"))
+            GameNameUtil.extract_index_terms("Project-X Special Edition").issuperset(
+                GameNameUtil.extract_search_terms("projectx se")
+            )
         )
 
     def test_search_yo_joe(self):

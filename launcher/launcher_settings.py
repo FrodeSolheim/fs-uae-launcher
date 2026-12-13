@@ -153,9 +153,7 @@ class LauncherSettings(object):
         if not value:
             value = get_user_name()
         # these are probably valid too: \`
-        valid_chars = (
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_[]{}|^"
-        )
+        valid_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_[]{}|^"
         extra_valid_chars = "0123456789-"
         nick = ""
         for c in value:

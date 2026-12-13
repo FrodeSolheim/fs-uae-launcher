@@ -1,8 +1,8 @@
 import fsui
 from fsui.qt.window import RealWindow
+
 from .application import Application
 from .theme import WorkspaceTheme
-
 
 TEXT_SPACING = 2
 
@@ -328,9 +328,7 @@ class WindowButton(fsui.Panel):
 
         if parent.background_color.to_hsl().l >= 0.6:
             # FIXME: static resources / share between instances
-            self.image = fsui.Image(
-                "pkg://workspace.ui/data/window-{}.png".format(name)
-            )
+            self.image = fsui.Image("pkg://workspace.ui/data/window-{}.png".format(name))
             self.image_hover = fsui.Image(
                 "pkg://workspace.ui/data/window-{}-hover.png".format(name)
             )
@@ -338,9 +336,7 @@ class WindowButton(fsui.Panel):
                 "pkg://workspace.ui/data/window-{}-pressed.png".format(name)
             )
         else:
-            self.image = fsui.Image(
-                "pkg://workspace.ui/data/window-{}-dark.png".format(name)
-            )
+            self.image = fsui.Image("pkg://workspace.ui/data/window-{}-dark.png".format(name))
             self.image_hover = fsui.Image(
                 "pkg://workspace.ui/data/window-{}-hover.png".format(name)
             )
@@ -453,8 +449,6 @@ class TitlePanel(fsui.Panel):
 class TitleSeparator(fsui.Panel):
     def __init__(self, parent):
         super().__init__(parent)
-        self.set_background_color(
-            WorkspaceTheme.instance().title_separator_color
-        )
+        self.set_background_color(WorkspaceTheme.instance().title_separator_color)
         self.set_min_height(2)
         self.set_min_width(100)

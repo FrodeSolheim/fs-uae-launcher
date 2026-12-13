@@ -79,9 +79,7 @@ class KickstartGroup(fsui.Panel):
 
     def initialize_from_config(self):
         self.on_config("kickstart_file", LauncherConfig.get("kickstart_file"))
-        self.on_config(
-            "kickstart_ext_file", LauncherConfig.get("kickstart_ext_file")
-        )
+        self.on_config("kickstart_ext_file", LauncherConfig.get("kickstart_ext_file"))
 
     def set_config_handlers(self):
         self.kickstart_type_choice.on_changed = self.on_kickstart_type_changed
@@ -103,9 +101,7 @@ class KickstartGroup(fsui.Panel):
                 return
             LauncherConfig.set("kickstart_file", "internal")
         else:
-            LauncherConfig.set(
-                "kickstart_file", LauncherConfig.get("x_kickstart_file")
-            )
+            LauncherConfig.set("kickstart_file", LauncherConfig.get("x_kickstart_file"))
         LauncherConfig.update_kickstart()
 
     def on_ext_rom_type_changed(self):
@@ -129,9 +125,7 @@ class KickstartGroup(fsui.Panel):
         else:
             title = gettext("Choose Kickstart ROM")
             key = "kickstart_file"
-        dialog = LauncherFilePicker(
-            self.get_window(), title, "rom", LauncherConfig.get(key)
-        )
+        dialog = LauncherFilePicker(self.get_window(), title, "rom", LauncherConfig.get(key))
         if not dialog.show_modal():
             return
         path = dialog.get_path()
@@ -200,29 +194,19 @@ class MemoryGroup(fsui.Panel):
         self.hori_counter = 0
         config_widget_factory = ConfigWidgetFactory()
         self.add_widget(config_widget_factory.create(self, Option.CHIP_MEMORY))
-        self.add_widget(
-            config_widget_factory.create(self, Option.MOTHERBOARD_RAM)
-        )
+        self.add_widget(config_widget_factory.create(self, Option.MOTHERBOARD_RAM))
         self.add_widget(config_widget_factory.create(self, Option.SLOW_MEMORY))
-        self.add_widget(
-            config_widget_factory.create(self, Option.ZORRO_III_MEMORY)
-        )
+        self.add_widget(config_widget_factory.create(self, Option.ZORRO_III_MEMORY))
         self.add_widget(config_widget_factory.create(self, Option.FAST_MEMORY))
-        self.add_widget(
-            config_widget_factory.create(self, Option.ACCELERATOR_MEMORY)
-        )
+        self.add_widget(config_widget_factory.create(self, Option.ACCELERATOR_MEMORY))
         self.add_widget(fsui.Label(self, ""))
-        self.add_widget(
-            config_widget_factory.create(self, Option.GRAPHICS_MEMORY)
-        )
+        self.add_widget(config_widget_factory.create(self, Option.GRAPHICS_MEMORY))
 
     def add_widget(self, widget):
         if self.hori_counter % 2 == 0:
             self.hori_layout = fsui.HorizontalLayout()
             self.layout.add(self.hori_layout, fill=True)
-        self.hori_layout.add(
-            widget, fill=True, expand=-1, margin=10, margin_bottom=0
-        )
+        self.hori_layout.add(widget, fill=True, expand=-1, margin=10, margin_bottom=0)
         if self.hori_counter % 2 == 0:
             self.hori_layout.add_spacer(10)
         self.hori_counter += 1

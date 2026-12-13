@@ -56,12 +56,8 @@ GAME_INFO_PANEL_MIN_WIDTH = 500
 SCREENSHOT_WIDTH = 212
 SCREENSHOT_SPACING = 20
 MARGIN = 20
-CONFIGURATIONS_PANEL_WIDTH_1 = (
-    SCREENSHOT_WIDTH * 2 + SCREENSHOT_SPACING * 1 + MARGIN
-)
-CONFIGURATIONS_PANEL_WIDTH_2 = (
-    SCREENSHOT_WIDTH * 3 + SCREENSHOT_SPACING * 2 + MARGIN
-)
+CONFIGURATIONS_PANEL_WIDTH_1 = SCREENSHOT_WIDTH * 2 + SCREENSHOT_SPACING * 1 + MARGIN
+CONFIGURATIONS_PANEL_WIDTH_2 = SCREENSHOT_WIDTH * 3 + SCREENSHOT_SPACING * 2 + MARGIN
 CONFIGURATIONS_PANEL_WIDTH_THRESHOLD_2 = 1600
 
 
@@ -136,9 +132,7 @@ class LauncherWindow(WindowWithTabs):
         self.main_layout.add(self.column_layout, fill=True, expand=True)
 
         # left border
-        self.create_column(
-            0, min_width=Skin.get_window_padding_left(), content=False
-        )
+        self.create_column(0, min_width=Skin.get_window_padding_left(), content=False)
         # left content
         # if fs_uae_launcher.ui.get_screen_size()[0] > 1024:
         #     left_width = 518
@@ -172,9 +166,7 @@ class LauncherWindow(WindowWithTabs):
         self.create_column(2, min_width=right_width, expand=True)
 
         # right border
-        self.create_column(
-            3, min_width=Skin.get_window_padding_right(), content=False
-        )
+        self.create_column(3, min_width=Skin.get_window_padding_right(), content=False)
 
         # if self.is_editor_enabled():
         #     from ..editor.EditorGroup import EditorGroup
@@ -199,9 +191,7 @@ class LauncherWindow(WindowWithTabs):
 
             self.game_info_panel = GameInfoPanel(self)
             self.game_info_panel.set_min_width(GAME_INFO_PANEL_MIN_WIDTH)
-            self.bottom_layout.add(
-                self.game_info_panel, fill=True, expand=True
-            )
+            self.bottom_layout.add(self.game_info_panel, fill=True, expand=True)
 
             bottom_panel = BottomPanel(self)
             bottom_panel.set_min_width(10)
@@ -295,9 +285,7 @@ class LauncherWindow(WindowWithTabs):
             # for Python 2.x..
             icon = check_icon(
                 os.path.expanduser(
-                    "~/.local/share/fs-uae-launcher".encode(
-                        sys.getfilesystemencoding()
-                    )
+                    "~/.local/share/fs-uae-launcher".encode(sys.getfilesystemencoding())
                 ).decode(sys.getfilesystemencoding())
             )
 
@@ -330,9 +318,7 @@ class LauncherWindow(WindowWithTabs):
             app_name = "OpenRetro Launcher"
         else:
             app_name = "FS-UAE Launcher"
-        title = "{} {} ({})".format(
-            app_name, Application.instance().version, login_info
-        )
+        title = "{} {} ({})".format(app_name, Application.instance().version, login_info)
         self.set_title(title)
 
     def on_setting(self, key, value):
@@ -351,25 +337,15 @@ class LauncherWindow(WindowWithTabs):
                 LauncherSettings.set("maximized", "0")
         if self.screenshots_panel is not None:
             available = width - 2 * 10 - self.game_info_panel.get_min_width()
-            num_screenshots = int(
-                (available - 22 + 22) / (Constants.SCREEN_SIZE[0] + 22)
-            )
+            num_screenshots = int((available - 22 + 22) / (Constants.SCREEN_SIZE[0] + 22))
             # print("Screenshots count:", num_screenshots)
-            screenshots_panel_width = (
-                (Constants.SCREEN_SIZE[0] + 22) * num_screenshots - 22 + 22
-            )
+            screenshots_panel_width = (Constants.SCREEN_SIZE[0] + 22) * num_screenshots - 22 + 22
             self.screenshots_panel.set_min_width(screenshots_panel_width)
         if width > CONFIGURATIONS_PANEL_WIDTH_THRESHOLD_2:
-            configurations_width = (
-                SCREENSHOT_WIDTH * 3 + SCREENSHOT_SPACING * 2 + MARGIN
-            )
-            self.configurations_panel.set_min_width(
-                CONFIGURATIONS_PANEL_WIDTH_2
-            )
+            configurations_width = SCREENSHOT_WIDTH * 3 + SCREENSHOT_SPACING * 2 + MARGIN
+            self.configurations_panel.set_min_width(CONFIGURATIONS_PANEL_WIDTH_2)
         else:
-            self.configurations_panel.set_min_width(
-                CONFIGURATIONS_PANEL_WIDTH_1
-            )
+            self.configurations_panel.set_min_width(CONFIGURATIONS_PANEL_WIDTH_1)
         super().on_resize()
 
     def is_editor_enabled(self):
@@ -394,9 +370,7 @@ class LauncherWindow(WindowWithTabs):
                 margin_right = 0
                 expand = True
             hor_layout = fsui.HorizontalLayout()
-            layout.add(
-                hor_layout, fill=True, expand=expand, margin_right=margin_right
-            )
+            layout.add(hor_layout, fill=True, expand=expand, margin_right=margin_right)
             # hor_layout.add(
             #     book, fill=True, expand=expand, margin_right=margin_right)
 
@@ -610,21 +584,15 @@ class LauncherWindow(WindowWithTabs):
             )
 
             # column - 1 is the group id of the tab group
-            self.select_tab(
-                default_page_index + default_tab_index_offset, column - 1
-            )
+            self.select_tab(default_page_index + default_tab_index_offset, column - 1)
         self.books[column].set_page(default_page_index)
 
     def create_menu(self):
         menu = fsui.PopupMenu()
 
         if LauncherSettings.get(Option.DATABASE_AUTH):
-            menu.add_item(
-                gettext("Update Game Database"), self.on_update_game_database
-            )
-        menu.add_item(
-            gettext("Update File Database"), self.on_update_file_database
-        )
+            menu.add_item(gettext("Update Game Database"), self.on_update_game_database)
+        menu.add_item(gettext("Update File Database"), self.on_update_file_database)
 
         menu.add_separator()
 
@@ -634,12 +602,8 @@ class LauncherWindow(WindowWithTabs):
             menu.add_item(gettext("Net Play"), self.on_net_play)
 
         menu.add_separator()
-        menu.add_item(
-            gettext("Import Kickstarts") + "...", self.on_import_kickstarts
-        )
-        menu.add_item(
-            gettext("Amiga Forever Import") + "...", self.on_import_kickstarts
-        )
+        menu.add_item(gettext("Import Kickstarts") + "...", self.on_import_kickstarts)
+        menu.add_item(gettext("Amiga Forever Import") + "...", self.on_import_kickstarts)
 
         menu.add_separator()
         self.add_user_menu_content(menu)
@@ -649,9 +613,7 @@ class LauncherWindow(WindowWithTabs):
         #         gettext("Kickstarts & ROMs"), self.on_import_kickstarts)
 
         if LauncherSettings.get(Option.LAUNCHER_SETUP_WIZARD_FEATURE):
-            menu.add_item(
-                gettext("Setup Wizard") + "...", self.on_setup_wizard
-            )
+            menu.add_item(gettext("Setup Wizard") + "...", self.on_setup_wizard)
 
         menu.add_preferences_item(gettext("Settings"), self.on_settings_button)
 
@@ -664,9 +626,7 @@ class LauncherWindow(WindowWithTabs):
             app_name = "OpenRetro Launcher"
         else:
             app_name = "FS-UAE Launcher"
-        menu.add_about_item(
-            gettext("About {name}").format(name=app_name), self.on_about
-        )
+        menu.add_about_item(gettext("About {name}").format(name=app_name), self.on_about)
 
         menu.add_separator()
         menu.add_about_item(gettext("Quit"), self.on_quit)
@@ -693,9 +653,7 @@ class LauncherWindow(WindowWithTabs):
             self.main_panel = instance
         return self._add_page(book, instance, icon_name, title, tooltip)
 
-    def add_scroll_page(
-        self, column, content_class, icon_name, title, tooltip=""
-    ):
+    def add_scroll_page(self, column, content_class, icon_name, title, tooltip=""):
         book = self.books[column]
         instance = ConfigScrollArea(book)
         content_instance = content_class(instance)
@@ -721,9 +679,7 @@ class LauncherWindow(WindowWithTabs):
         if Skin.use_unified_toolbar():
             self.popup_menu(self._menu, (0, -2))
         else:
-            self.menu_button.popup_menu(
-                self._menu, (0, self.menu_button.size()[1] - 2)
-            )
+            self.menu_button.popup_menu(self._menu, (0, self.menu_button.size()[1] - 2))
         if fsui.System.windows:
             self.main_menu_close_time = time.time()
         return self._menu

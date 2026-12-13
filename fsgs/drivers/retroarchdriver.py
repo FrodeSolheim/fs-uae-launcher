@@ -46,17 +46,13 @@ class RetroArchDriver(GameDriver):
             self.write_retroarch_input_config(f)
             self.write_retroarch_video_config(f)
 
-        self.emulator.args.append(
-            "--appendconfig=" + self.retroarch_config_file.path
-        )
+        self.emulator.args.append("--appendconfig=" + self.retroarch_config_file.path)
         if self.use_fullscreen():
             self.emulator.args.append("--fullscreen")
 
         libretro_core = self.find_libretro_core(self.libretro_core)
         if not libretro_core:
-            raise Exception(
-                "Could not find libretro core {0!r}".format(self.libretro_core)
-            )
+            raise Exception("Could not find libretro core {0!r}".format(self.libretro_core))
         self.emulator.args.extend(["-L", libretro_core])
 
         # Verbose logging
@@ -107,24 +103,12 @@ class RetroArchDriver(GameDriver):
         """
         joypad_autoconfig_dir = "~/.config/retroarch/autoconfig"
         """
-        f.write(
-            'screenshot_directory = "{}"\n'.format(
-                FSGSDirectories.screenshots_output_dir()
-            )
-        )
+        f.write('screenshot_directory = "{}"\n'.format(FSGSDirectories.screenshots_output_dir()))
         f.write('system_directory = "{}"\n'.format(self.system_dir.path))
         # noinspection SpellCheckingInspection
 
-        f.write(
-            'savefile_directory = "{}"\n'.format(
-                self.save_handler.emulator_save_dir()
-            )
-        )
-        f.write(
-            'savestate_directory = "{}"\n'.format(
-                self.save_handler.emulator_state_dir()
-            )
-        )
+        f.write('savefile_directory = "{}"\n'.format(self.save_handler.emulator_save_dir()))
+        f.write('savestate_directory = "{}"\n'.format(self.save_handler.emulator_state_dir()))
 
         # FIXME: Maybe enable autosave to save .srm while running the emulator
         # and not only on shutdown?
@@ -340,9 +324,7 @@ class RetroArchDriver(GameDriver):
 
         from fsui.qt import QImage, QPainter, QRect, QSize, Qt
 
-        image = QImage(
-            QSize(screen_width, screen_height), QImage.Format_RGBA8888
-        )
+        image = QImage(QSize(screen_width, screen_height), QImage.Format_RGBA8888)
         image.fill(Qt.transparent)
         # painter = image.paintEngine()
         painter = QPainter(image)

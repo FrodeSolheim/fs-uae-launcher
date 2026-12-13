@@ -39,9 +39,7 @@ class PackageInformation:
 
     @property
     def macos_bundle_id(self) -> str:
-        return self.values.get(
-            "PACKAGE_BUNDLE_ID", self.values.get("PACKAGE_MACOS_BUNDLE_ID", "")
-        )
+        return self.values.get("PACKAGE_BUNDLE_ID", self.values.get("PACKAGE_MACOS_BUNDLE_ID", ""))
 
     @property
     def display_name(self) -> str:
@@ -260,9 +258,9 @@ def shell(cmd: str, censor: bool = False) -> str:
         print("Running command (censored)")
     else:
         print(cmd)
-    return subprocess.run(
-        cmd, shell=True, check=True, stdout=subprocess.PIPE
-    ).stdout.decode("UTF-8")
+    return subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE).stdout.decode(
+        "UTF-8"
+    )
 
 
 def buildDmg():

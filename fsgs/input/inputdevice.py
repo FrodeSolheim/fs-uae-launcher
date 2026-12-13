@@ -90,18 +90,12 @@ class InputDevice(object):
                 break
 
         if version == 1:
-            method_name = "configure_for_" + platform.lower().replace(
-                " ", "_"
-            ).replace("-", "_")
+            method_name = "configure_for_" + platform.lower().replace(" ", "_").replace("-", "_")
             if hasattr(self, method_name):
                 getattr(self, method_name)(name, sclist=sclist)
             else:
-                print(
-                    "{0} does not support platform {1}".format(name, platform)
-                )
-                raise MissingPlatformSupportException(
-                    "No input device support for platform"
-                )
+                print("{0} does not support platform {1}".format(name, platform))
+                raise MissingPlatformSupportException("No input device support for platform")
         elif version == 2:
             old_name = self.name
             self.configure_version_2(multiple=multiple)
@@ -187,9 +181,7 @@ class InputDevice(object):
                     path = os.path.join(controllers_dir, file_name)
                     print(" -", path)
                     configs[name] = path
-        keyboards_dir = os.path.join(
-            FSGSDirectories.get_data_dir(), "Devs", "Keyboards"
-        )
+        keyboards_dir = os.path.join(FSGSDirectories.get_data_dir(), "Devs", "Keyboards")
         print("read configs from controllers_dir at", keyboards_dir)
         if os.path.exists(keyboards_dir):
             for file_name in os.listdir(keyboards_dir):
@@ -219,9 +211,7 @@ class InputDevice(object):
             # raise InputDeviceNotFoundException(
             #         "no config found for " + repr(self.sdl_name))
             if platform:
-                raise MissingPlatformSupportException(
-                    "no config found for " + repr(self.sdl_name)
-                )
+                raise MissingPlatformSupportException("no config found for " + repr(self.sdl_name))
             else:
                 return
         cp = ConfigParser()

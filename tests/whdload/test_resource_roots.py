@@ -23,12 +23,8 @@ class ResourceRootsTest(unittest.TestCase):
 
     def roots(self, plugin_path: list) -> list:
         with (
-            mock.patch.object(
-                FSGSDirectories, "get_base_dir", return_value=str(self.dir)
-            ),
-            mock.patch.object(
-                PluginManager, "plugin_path", return_value=plugin_path
-            ),
+            mock.patch.object(FSGSDirectories, "get_base_dir", return_value=str(self.dir)),
+            mock.patch.object(PluginManager, "plugin_path", return_value=plugin_path),
         ):
             return whdload.resource_roots()
 

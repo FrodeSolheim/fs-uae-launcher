@@ -119,9 +119,7 @@ class FileContext(BaseContext):
             def show_license_code():
                 try:
                     try:
-                        license_status["accepted"] = self.show_license_code(
-                            license_code
-                        )
+                        license_status["accepted"] = self.show_license_code(license_code)
                     except Exception:
                         traceback.print_exc()
                 finally:
@@ -137,11 +135,7 @@ class FileContext(BaseContext):
                     time.sleep(0.1)
                 if not license_status["accepted"]:
                     # FIXME: custom exception here
-                    raise Exception(
-                        'Usage terms "{0}" was not accepted'.format(
-                            license_code
-                        )
-                    )
+                    raise Exception('Usage terms "{0}" was not accepted'.format(license_code))
         path = Downloader.cache_file_from_url(url)
         return path + hash_part
 
@@ -169,9 +163,7 @@ class FileContext(BaseContext):
             if self.context.config.get("download_file"):
                 # we should be able to find all missing files after we have
                 # downloaded and extracted this archive
-                self.download_game_file_archive(
-                    self.context.config.get("download_file")
-                )
+                self.download_game_file_archive(self.context.config.get("download_file"))
                 # now try to re-open the file (should be found in the cache
                 return self._copy_game_file(src, dst)
             raise e
@@ -318,9 +310,7 @@ class FSGameSystemContext(object):
             # FIXME
             # path = os.path.join(
             #     FSGSDirectories.get_cache_dir(), "openretro.org")
-            path = os.path.join(
-                FSGSDirectories.databases_dir(), database_name + ".sqlite"
-            )
+            path = os.path.join(FSGSDirectories.databases_dir(), database_name + ".sqlite")
             if not os.path.exists(os.path.dirname(path)):
                 os.makedirs(os.path.dirname(path))
             # path = os.path.join(path, short_platform_id + ".sqlite")
@@ -365,12 +355,10 @@ class FSGameSystemContext(object):
         sortable_items = []
         for i, variant in enumerate(variants):
             game_database = self.game_database(variant["database"])
-            variant["like_rating"], variant["work_rating"] = (
-                game_database.get_ratings_for_game(variant["uuid"])
+            variant["like_rating"], variant["work_rating"] = game_database.get_ratings_for_game(
+                variant["uuid"]
             )
-            variant["personal_rating"], ignored = (
-                database.get_ratings_for_game(variant["uuid"])
-            )
+            variant["personal_rating"], ignored = database.get_ratings_for_game(variant["uuid"])
             # variant_uuid = variant["uuid"]
 
             name = variant["name"]
@@ -429,16 +417,12 @@ class FSGameSystemContext(object):
 
         database = Database.instance()
         try:
-            database_name = database.find_game_database_for_game_variant(
-                variant_uuid
-            )
+            database_name = database.find_game_database_for_game_variant(variant_uuid)
         except LookupError:
             return False
 
         try:
-            values = self.game.set_from_variant_uuid(
-                database_name, variant_uuid
-            )
+            values = self.game.set_from_variant_uuid(database_name, variant_uuid)
         except KeyError:
             # It is possible that the variant is found without game entry,
             # which raises a KeyError.
@@ -541,9 +525,7 @@ class GameContext(object):
         if parent_database_name:
             parent_database = self.fsgs.game_database(parent_database_name)
             try:
-                parent_doc = parent_database.get_game_values(
-                    game_uuid=doc.get("parent_uuid", "")
-                )
+                parent_doc = parent_database.get_game_values(game_uuid=doc.get("parent_uuid", ""))
             except LookupError:
                 raise IncompleteGameException(
                     "Could not find parent {0} of game {1}".format(

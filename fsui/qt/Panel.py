@@ -1,7 +1,8 @@
-import weakref
 import traceback
+import weakref
+
 from fsbc.util import unused
-from fsui.qt import Qt, QWidget, QPainter
+from fsui.qt import QPainter, Qt, QWidget
 from fsui.qt.helpers import QParent
 from fsui.qt.widget import Widget
 

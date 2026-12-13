@@ -105,18 +105,13 @@ def base_version(project_dir: Path) -> str:
     except OSError as e:
         raise VersionError(f"cannot read {path}: {e}") from e
     if re.fullmatch(r"\d+\.\d+\.\d+", text) is None:
-        raise VersionError(
-            f"{path} must have a version <major>.<minor>.<revision>, "
-            f"not {text!r}"
-        )
+        raise VersionError(f"{path} must have a version <major>.<minor>.<revision>, not {text!r}")
     return text
 
 
 def dist_version(project_dir: Path) -> str:
     version = base_version(project_dir)
-    tags = git(
-        project_dir, "tag", "--points-at", "HEAD", "--list", TAG_PATTERN
-    ).split()
+    tags = git(project_dir, "tag", "--points-at", "HEAD", "--list", TAG_PATTERN).split()
     tagged = f"v{version}" in tags
     if tags and not tagged:
         raise VersionError(
@@ -129,9 +124,7 @@ def dist_version(project_dir: Path) -> str:
     # commit is a new commit), and the hash with 10 digits or more, so that
     # a fresh clone, where git may pick another default length, names the
     # same commit the same way.
-    timestamp, commit_hash = git(
-        project_dir, "log", "-1", "--abbrev=10", "--format=%ct %h"
-    ).split()
+    timestamp, commit_hash = git(project_dir, "log", "-1", "--abbrev=10", "--format=%ct %h").split()
     date = datetime.fromtimestamp(int(timestamp), timezone.utc)
     return f"{version}-dev.{date:%Y%m%dT%H%M}+g{commit_hash}"
 
@@ -152,9 +145,7 @@ def _checked_identity(name: str, value: str) -> str:
 
 def build_origin() -> str:
     value = os.environ.get("FSUAE_LAUNCHER_BUILD_ORIGIN", "")
-    return _checked_identity(
-        "FSUAE_LAUNCHER_BUILD_ORIGIN", value or DEFAULT_ORIGIN
-    )
+    return _checked_identity("FSUAE_LAUNCHER_BUILD_ORIGIN", value or DEFAULT_ORIGIN)
 
 
 def _operating_system() -> str:
@@ -184,9 +175,7 @@ def build_environment() -> str:
         image_os = os.environ.get("ImageOS", "")
         image_version = os.environ.get("ImageVersion", "")
         if image_os:
-            parts.append(
-                f"GitHub Actions runner image {image_os} {image_version}"
-            )
+            parts.append(f"GitHub Actions runner image {image_os} {image_version}")
         # Leaves out anything unexpected rather than fail on it.
         value = re.sub(rf"[^{IDENTITY_CHARS}]", "", "; ".join(parts))
         value = value.strip()[:200] or "unknown"
@@ -202,9 +191,7 @@ def build_date() -> str:
     return f"{date:%Y-%m-%d %H:%M:%S} UTC"
 
 
-def build_info(
-    project_dir: Path, version: str = "", source: bool = False
-) -> dict[str, str]:
+def build_info(project_dir: Path, version: str = "", source: bool = False) -> dict[str, str]:
     """The version and identity of a build of the checkout, as
     launcher/build_info.py has them. The version is the dist version unless
     given. For a source tarball (source), the origin is "Unofficial build"
@@ -251,8 +238,7 @@ def main() -> int:
     parser.add_argument(
         "--version",
         default="",
-        help="with --write-build-info: the version (default: the dist "
-        "version)",
+        help="with --write-build-info: the version (default: the dist version)",
     )
     parser.add_argument(
         "--source",

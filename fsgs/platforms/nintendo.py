@@ -140,12 +140,8 @@ class NintendoMednafenDriver(MednafenDriver):
         super().prepare()
         pfx = self.mednafen_system_prefix()
 
-        self.emulator.args.extend(
-            ["-{}.input.port1".format(pfx), self.ports[0].type]
-        )
-        self.emulator.args.extend(
-            ["-{}.input.port2".format(pfx), self.ports[1].type]
-        )
+        self.emulator.args.extend(["-{}.input.port1".format(pfx), self.ports[0].type])
+        self.emulator.args.extend(["-{}.input.port2".format(pfx), self.ports[1].type])
 
         if self.helper.model() == NES_MODEL_PAL:
             self.set_model_name("Nintendo (PAL)")
@@ -398,8 +394,6 @@ class NintendoHelper:
                     break
                 f.write(data)
                 sha1_obj.update(data)
-        new_path = os.path.join(
-            os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext
-        )
+        new_path = os.path.join(os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext)
         os.rename(path, new_path)
         return new_path

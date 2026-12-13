@@ -1,6 +1,5 @@
 from .spacer import Spacer
 
-
 DEBUG = 0
 
 
@@ -301,12 +300,7 @@ class LinearLayout(Layout):
                     pass
                 else:
                     position[1] += round(
-                        (
-                            fill_size[1]
-                            - child.margin_top
-                            - child.margin_bottom
-                            - size[1]
-                        )
+                        (fill_size[1] - child.margin_top - child.margin_bottom - size[1])
                         * child.valign
                     )
 

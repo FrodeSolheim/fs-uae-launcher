@@ -27,9 +27,7 @@ class AboutDialog(fsui.Window):
         )
         self.layout.add(self.icon_header, fill=True, margin_bottom=20)
 
-        self.text_area = fsui.TextArea(
-            self, about_message, read_only=True, font_family="monospace"
-        )
+        self.text_area = fsui.TextArea(self, about_message, read_only=True, font_family="monospace")
         self.text_area.scroll_to_start()
         self.text_area.set_min_width(760)
         self.text_area.set_min_height(340)

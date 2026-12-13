@@ -80,9 +80,7 @@ class Signal:
 
             # Signal.signal_listeners.setdefault(
             #     self.signal, []).append(ref(listener))
-            Signal.signal_listeners.setdefault(self.signal, []).append(
-                listener
-            )
+            Signal.signal_listeners.setdefault(self.signal, []).append(listener)
 
             # Signal.listeners.setdefault(listener, []).append(self.signal)
 
@@ -92,10 +90,7 @@ class Signal:
             listeners = Signal.signal_listeners[self.signal]
             # print("removing listener", listener)
             for i, v in enumerate(listeners):
-                if (
-                    v.function == listener.function
-                    and v.instance == listener.instance
-                ):
+                if v.function == listener.function and v.instance == listener.instance:
                     del listeners[i]
                     break
 

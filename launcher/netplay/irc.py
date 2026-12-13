@@ -115,9 +115,7 @@ class IRC:
 
     def irc_main(self):
         def func():
-            self.message(
-                "connecting to {0}...".format(self.get_irc_server_host())
-            )
+            self.message("connecting to {0}...".format(self.get_irc_server_host()))
 
         call_after(func)
 
@@ -272,9 +270,7 @@ class IRC:
 
     def command_slap(self, args):
         if len(args) == 1:
-            message = "slaps {0} around a bit with a large trout".format(
-                args[0]
-            )
+            message = "slaps {0} around a bit with a large trout".format(args[0])
             self.channel(self.active_channel_name).action(message)
         else:
             self.warning("usage: /slap <nick>")
@@ -377,9 +373,7 @@ class IRC:
         else:
             channel = self.filter_nick(sender)
         self.channel(channel).on_privmsg(nick, message)
-        IRCBroadcaster.broadcast(
-            "privmsg", {"channel": channel, "message": message, "nick": nick}
-        )
+        IRCBroadcaster.broadcast("privmsg", {"channel": channel, "message": message, "nick": nick})
 
     def irc_notice(self, sender, destination, message):
         if sender:
@@ -391,9 +385,7 @@ class IRC:
         else:
             channel = self.active_channel_name
         self.channel(channel).on_notice(nick, message)
-        IRCBroadcaster.broadcast(
-            "notice", {"channel": channel, "message": message, "nick": nick}
-        )
+        IRCBroadcaster.broadcast("notice", {"channel": channel, "message": message, "nick": nick})
 
     def irc_kick(self, kicker, channel, who, why):
         self.channel(channel).on_kick(self.filter_nick(kicker), who, why)
@@ -431,9 +423,7 @@ class IRC:
         if self.is_channel(destination):
             self.channel(destination).on_mode(self.filter_nick(who), args)
         else:
-            self.message(
-                "{0} set mode {1} {2}".format(who, destination, " ".join(args))
-            )
+            self.message("{0} set mode {1} {2}".format(who, destination, " ".join(args)))
 
     def irc_quit(self, who, reason):
         for name in self.channels:

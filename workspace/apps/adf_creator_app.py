@@ -2,13 +2,14 @@ import os
 import shutil
 import traceback
 import zlib
-from fsbc.resources import Resources
+
 import fsui
+from fsbc.resources import Resources
 from fsgs.FSGSDirectories import FSGSDirectories
+from fsui.extra.iconheader import IconHeader
 
 # from workspace.shell import SimpleApplication
 from launcher.res import gettext
-from fsui.extra.iconheader import IconHeader
 from workspace.ui.theme import WorkspaceTheme
 
 
@@ -47,12 +48,8 @@ class ADFCreatorWindow(fsui.Window):
         self.list_view.set_min_width(560)
         self.list_view.set_min_height(60)
         icon = fsui.Image("workspace:res/16x16/floppy.png")
-        self.list_view.add_item(
-            gettext("ADF - Standard Floppy Disk Image"), icon
-        )
-        self.list_view.add_item(
-            gettext("ADF - Extended Floppy Disk Image (MFM Encoded)"), icon
-        )
+        self.list_view.add_item(gettext("ADF - Standard Floppy Disk Image"), icon)
+        self.list_view.add_item(gettext("ADF - Extended Floppy Disk Image (MFM Encoded)"), icon)
         layout.add(self.list_view, expand=True, fill=True)
         # self.list_view.on_select_item = self.on_select_item
         self.list_view.item_selected.connect(self.on_item_selected)
@@ -142,9 +139,7 @@ class ADFCreatorWindow(fsui.Window):
     def on_browse_clicked(self):
         # if hasattr(self, "dialog"):
         #    return
-        self.dialog = fsui.DirDialog(
-            None, gettext("Select Destination Directory")
-        )
+        self.dialog = fsui.DirDialog(None, gettext("Select Destination Directory"))
         self.dialog.accepted.connect(self.on_dialog_accepted)
         # self.dialog.destroyed.connect(self.on_dialog_destroyed)
         # self.dialog.finished.connect(self.on_dialog_finished)
@@ -193,9 +188,7 @@ class ADFCreatorWindow(fsui.Window):
         disk_type = self.list_view.get_index()
         path = self.dir_field.get_text().strip()
         if not os.path.isdir(path):
-            return self.show_error(
-                gettext("Specified directory does not exist")
-            )
+            return self.show_error(gettext("Specified directory does not exist"))
         name = self.name_field.get_text().strip()
         ext = ".adf"
         if not name.lower().endswith(ext):

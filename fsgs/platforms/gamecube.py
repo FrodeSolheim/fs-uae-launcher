@@ -93,9 +93,7 @@ class GameCubeDriver(DolphinDriver):
             # FIXME: ADD MODIFIER?
         }
         temp_dir = self.temp_dir("dolphin")
-        input_config_file = os.path.join(
-            temp_dir.path, "user", "Config", "GCPadNew.ini"
-        )
+        input_config_file = os.path.join(temp_dir.path, "user", "Config", "GCPadNew.ini")
         f = open(input_config_file, "w")
         for i, port in enumerate(self.ports):
             if not port.device:

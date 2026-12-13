@@ -1,7 +1,9 @@
+from urllib.parse import unquote_plus
+
 import fsui.qt
 from fsui.qt import Qt
+
 from .widget_mixin import WidgetMixin
-from urllib.parse import unquote_plus
 
 
 class Label(fsui.qt.QLabel, WidgetMixin):
@@ -76,13 +78,10 @@ class MultiLineLabel(WidgetMixin):
             self.set_min_width(min_width)
 
         self._widget.setTextFormat(fsui.qt.Qt.TextFormat.RichText)
-        self._widget.setTextInteractionFlags(
-            fsui.qt.Qt.TextInteractionFlag.TextBrowserInteraction
-        )
+        self._widget.setTextInteractionFlags(fsui.qt.Qt.TextInteractionFlag.TextBrowserInteraction)
         self._widget.setOpenExternalLinks(True)
         self._widget.setAlignment(
-            fsui.qt.Qt.AlignmentFlag.AlignLeft
-            | fsui.qt.Qt.AlignmentFlag.AlignTop
+            fsui.qt.Qt.AlignmentFlag.AlignLeft | fsui.qt.Qt.AlignmentFlag.AlignTop
         )
 
     def set_text(self, label):

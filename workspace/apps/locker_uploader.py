@@ -5,10 +5,10 @@ from io import BytesIO as StringIO
 
 import fsui
 from fsbc.task import Task
-from fsgs.archive import Archive
-from fsgs.filedatabase import FileDatabase
 from fsgs.amiga.rommanager import ROMManager
+from fsgs.archive import Archive
 from fsgs.context import fsgs
+from fsgs.filedatabase import FileDatabase
 from fsgs.ogd.client import OGDClient
 from fsui.extra.iconheader import IconHeader
 from launcher.res import gettext
@@ -159,9 +159,7 @@ class LockerUploaderTask(Task):
 
             # self.progressed(gettext("Verifying {name}").format(
             #                 name=bytes_to_hex(sha1)))
-            self.progressed(
-                gettext("Uploading {name}").format(name=bytes_to_hex(sha1))
-            )
+            self.progressed(gettext("Uploading {name}").format(name=bytes_to_hex(sha1)))
             import hashlib
 
             new_hash = hashlib.sha1(data).hexdigest()
@@ -178,11 +176,7 @@ class LockerUploaderTask(Task):
                     raise e
                 except Exception:
                     traceback.print_exc()
-                    self.progressed(
-                        gettext("Re-trying in {0} seconds...").format(
-                            retry_seconds
-                        )
-                    )
+                    self.progressed(gettext("Re-trying in {0} seconds...").format(retry_seconds))
                     for _ in range(retry_seconds):
                         self.stop_check()
                         time.sleep(1.0)
@@ -212,9 +206,7 @@ class LockerUploaderTask(Task):
         retry_seconds = 1
         while True:
             try:
-                result = self.client.post(
-                    "/api/locker-upload-check", data=string_io.getvalue()
-                )
+                result = self.client.post("/api/locker-upload-check", data=string_io.getvalue())
             except OGDClient.ForbiddenError:
                 raise Task.Failure(
                     gettext(
@@ -227,11 +219,7 @@ class LockerUploaderTask(Task):
                 raise e
             except Exception:
                 traceback.print_exc()
-                self.progressed(
-                    gettext("Re-trying in {0} seconds...").format(
-                        retry_seconds
-                    )
-                )
+                self.progressed(gettext("Re-trying in {0} seconds...").format(retry_seconds))
                 for _ in range(retry_seconds):
                     self.stop_check()
                     time.sleep(1.0)

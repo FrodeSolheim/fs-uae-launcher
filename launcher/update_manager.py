@@ -46,9 +46,7 @@ class UpdateManager:
             platform = "linux"
         else:
             platform = "other"
-        url = "https://fs-uae.net/{0}/latest-{1}".format(
-            cls.series(), platform
-        )
+        url = "https://fs-uae.net/{0}/latest-{1}".format(cls.series(), platform)
         r = http_get(url)
         r.raise_for_status()
         version_str = r.text.strip()
@@ -58,9 +56,7 @@ class UpdateManager:
             # A development build (<version>-dev.<date>T<time>+g<hash>,
             # which compare_versions does not take) is older than the
             # release of its version.
-            result = compare_versions(
-                version_str, launcher.version.base_version()
-            )
+            result = compare_versions(version_str, launcher.version.base_version())
             if result == 0:
                 result = 1
         else:

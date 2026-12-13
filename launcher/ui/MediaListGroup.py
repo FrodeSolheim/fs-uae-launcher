@@ -39,12 +39,8 @@ class MediaListGroup(fsui.Group):
 
         hori_layout = fsui.HorizontalLayout()
         self.layout.add(hori_layout, expand=False, fill=True)
-        self.heading_label = fsui.HeadingLabel(
-            self, gettext("Media Swap List")
-        )
-        hori_layout.add(
-            self.heading_label, margin=10, margin_top=20, margin_bottom=20
-        )
+        self.heading_label = fsui.HeadingLabel(self, gettext("Media Swap List"))
+        hori_layout.add(self.heading_label, margin=10, margin_top=20, margin_bottom=20)
         hori_layout.add_spacer(0, expand=True)
 
         if not self.cd_mode:
@@ -78,9 +74,7 @@ class MediaListGroup(fsui.Group):
         else:
             self.default_icon = fsui.Image("launcher:res/floppy_16.png")
         # hori_layout.add(self.list_view, expand=True, fill=True, margin=10)
-        self.layout.add(
-            self.list_view, expand=True, fill=True, margin=10, margin_top=0
-        )
+        self.layout.add(self.list_view, expand=True, fill=True, margin=10, margin_top=0)
 
         # vert_layout = fsui.VerticalLayout()
         # hori_layout.add(vert_layout, fill=True)
@@ -189,9 +183,9 @@ class MediaListGroup(fsui.Group):
             path = Paths.contract_path(path, default_dir)
 
             dir_path, file = os.path.split(path)
-            if os.path.normcase(
-                os.path.normpath(dir_path)
-            ) == os.path.normcase(os.path.normpath(default_dir)):
+            if os.path.normcase(os.path.normpath(dir_path)) == os.path.normcase(
+                os.path.normpath(default_dir)
+            ):
                 path = file
 
             existing_items.append((path, sha1))
@@ -218,11 +212,7 @@ class MediaListGroup(fsui.Group):
 class SaveDiskCheckBox(fsui.CheckBox):
     def __init__(self, parent):
         super().__init__(parent, gettext("Include Save Disk"))
-        self.set_tooltip(
-            gettext(
-                "When checked, include a save disk in FS-UAE's floppy swap list"
-            )
-        )
+        self.set_tooltip(gettext("When checked, include a save disk in FS-UAE's floppy swap list"))
         ConfigBehavior(self, [Option.SAVE_DISK])
 
     def on_changed(self):

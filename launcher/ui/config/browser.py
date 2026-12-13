@@ -12,12 +12,8 @@ class ConfigBrowser(fsui.VerticalItemView):
         self.game_icon = fsui.Image("launcher:res/16x16/controller.png")
         self.config_icon = fsui.Image("launcher:res/fsuae_config_16.png")
 
-        self.manual_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_yellow.png"
-        )
-        self.auto_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_green.png"
-        )
+        self.manual_download_icon = fsui.Image("launcher:res/16x16/arrow_down_yellow.png")
+        self.auto_download_icon = fsui.Image("launcher:res/16x16/arrow_down_green.png")
         self.blank_icon = fsui.Image("launcher:res/16x16/blank.png")
         self.missing_color = fsui.Color(0xA8, 0xA8, 0xA8)
         self.platform_icons = {}

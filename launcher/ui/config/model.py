@@ -125,10 +125,7 @@ class Model:
         if True:
             if item.parent:
                 for i in range(len(self.items) - 1, -1, -1):
-                    if (
-                        self.items[0].parent == item.parent
-                        or self.items[0] == item.parent
-                    ):
+                    if self.items[0].parent == item.parent or self.items[0] == item.parent:
                         self.items.insert(i + 1, item)
                         break
                 else:
@@ -267,17 +264,13 @@ def create_model(c, show_all=False):
     # else:
     #     kickstart_item = Item("Default Kickstart [FIXME]")
     kickstart_item = Item(
-        "Kickstart {} Rev {}".format(
-            c.int_kickstart_version, c.int_kickstart_revision
-        )
+        "Kickstart {} Rev {}".format(c.int_kickstart_version, c.int_kickstart_revision)
     )
     model.add(kickstart_item)
 
     if c.int_kickstart_ext_sha1 == "5bef3d628ce59cc02a66e6e4ae0da48f60e78f7f":
         kickstart_ext_item = Item("CD32 Extended ROM")
-    elif (
-        c.int_kickstart_ext_sha1 == "7ba40ffa17e500ed9fed041f3424bd81d9c907be"
-    ):
+    elif c.int_kickstart_ext_sha1 == "7ba40ffa17e500ed9fed041f3424bd81d9c907be":
         kickstart_ext_item = Item("CDTV Extended ROM")
     else:
         kickstart_ext_item = InactiveItem("Extended ROM")
@@ -315,9 +308,7 @@ def create_model(c, show_all=False):
         # model.add(cpu_item)
 
         if c.int_cpuboardmem1_size:
-            size = "{0} MB".format(
-                int(c.int_cpuboardmem1_size) // (1024 * 1024)
-            )
+            size = "{0} MB".format(int(c.int_cpuboardmem1_size) // (1024 * 1024))
             item = Item("{0} RAM".format(size))
             item.represents = ["uae_cpuboard1mem_size"]
             accelerator_item.add(item)
@@ -486,9 +477,7 @@ def create_model(c, show_all=False):
     #         a2065_item.add(slirp_item)
 
     if c.uae_gfxcard_type:
-        graphics_card_item = Item(
-            "{} {} MB".format(c.int_graphics_card_name, c.uae_gfxcard_size)
-        )
+        graphics_card_item = Item("{} {} MB".format(c.int_graphics_card_name, c.uae_gfxcard_size))
         if flatten:
             if c.int_graphics_card_bus == "zorro-ii":
                 graphics_card_item.extra = "Zorro II"
@@ -551,9 +540,7 @@ def create_model(c, show_all=False):
         else:
             description = None
         if description:
-            drive_item = Item(
-                "{0} Floppy Drive [DF{1}]".format(description, i)
-            )
+            drive_item = Item("{0} Floppy Drive [DF{1}]".format(description, i))
         else:
             drive_item = InactiveItem("No Floppy Drive [DF{0}]".format(i))
         drive_item.represents = [

@@ -145,9 +145,7 @@ class SettingsDialog(PagedDialog):
                 NetplaySettingsPage,
                 fsui.Icon("netplay-settings", "pkg:workspace"),
             )
-        self.add_page(
-            "WHDLoad", WHDLoadSettingsPage, fsui.Icon("hd", "pkg:launcher")
-        )
+        self.add_page("WHDLoad", WHDLoadSettingsPage, fsui.Icon("hd", "pkg:launcher"))
         # self.add_page(
         #     gettext("Experimental Features"), ExperimentalFeaturesPage,
         #     fsui.Icon("settings", "pkg:workspace"))
@@ -166,9 +164,7 @@ class SettingsDialog(PagedDialog):
         # gettext("Synchronization")
         gettext("Advanced")
 
-        last_index = self.get_page_index_by_title(
-            LauncherSettings.get("last_settings_page")
-        )
+        last_index = self.get_page_index_by_title(LauncherSettings.get("last_settings_page"))
         index = last_index or index
         self.list_view.set_index(index)
 
@@ -176,9 +172,7 @@ class SettingsDialog(PagedDialog):
         defaults_button.activated.connect(self.__defaults_activated)
         self.button_layout.insert(0, defaults_button, fill=True)
 
-        defaults_label = fsui.Label(
-            self, gettext("Choices marked with (*) is the default setting")
-        )
+        defaults_label = fsui.Label(self, gettext("Choices marked with (*) is the default setting"))
         self.button_layout.insert(1, defaults_label, margin_left=20)
 
         self.set_size((940, 560))

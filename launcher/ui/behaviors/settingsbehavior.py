@@ -12,10 +12,7 @@ class SettingsBehavior:
         try:
             parent.destroyed.connect(self.on_parent_destroyed)
         except AttributeError:
-            print(
-                "WARNING: SettingsBehavior without remove_listener "
-                "implementation"
-            )
+            print("WARNING: SettingsBehavior without remove_listener implementation")
         for name in names:
             # Broadcast initial value
             self.on_setting(name, LauncherSettings.get(name))

@@ -24,9 +24,7 @@ class InputMapper(object):
         #     return
         if not self.device:
             return
-        config = self.device.configure(
-            self.port.mapping_name, multiple=self.multiple
-        )
+        config = self.device.configure(self.port.mapping_name, multiple=self.multiple)
         # print(config)
         print("mapping:", self.mapping)
         for native_button, game_button in config.items():

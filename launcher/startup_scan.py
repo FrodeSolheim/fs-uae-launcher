@@ -60,9 +60,7 @@ class StartupScan:
                 game_id = database.add_configuration(
                     path=path, name=scanner.create_configuration_name(name)
                 )
-                database.update_game_search_terms(
-                    game_id, scanner.create_search_terms(name)
-                )
+                database.update_game_search_terms(game_id, scanner.create_search_terms(name))
 
         for path, config_id in local_configs.items():
             if config_id is not None:

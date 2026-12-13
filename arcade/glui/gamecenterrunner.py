@@ -7,9 +7,7 @@ from fsui.qt import QCursor
 
 
 class GameCenterRunner(object):
-    def __init__(
-        self, controller=None, platform=None, name=None, config=None, **_
-    ):
+    def __init__(self, controller=None, platform=None, name=None, config=None, **_):
         self.controller = controller
         self.platform_name = platform
         self.game_name = name
@@ -21,9 +19,7 @@ class GameCenterRunner(object):
 
     def prepare(self):
         self.done = False
-        threading.Thread(
-            target=self._prepare_thread, name="GameRunnerPrepareThread"
-        ).start()
+        threading.Thread(target=self._prepare_thread, name="GameRunnerPrepareThread").start()
 
     def _prepare_thread(self):
         try:
@@ -91,9 +87,7 @@ class GameCenterRunner(object):
         # else:
         #     QCursor.setPos(cursor_x, cursor_y)
 
-        threading.Thread(
-            target=self._run_thread, name="GameRunnerRunThread"
-        ).start()
+        threading.Thread(target=self._run_thread, name="GameRunnerRunThread").start()
 
     def abort(self):
         self.controller.abort()

@@ -1,4 +1,5 @@
 import fsui
+
 from ..common.group import Group
 
 
@@ -6,9 +7,7 @@ class IconHeader(Group):
     ICON_LEFT = 0
     ICON_RIGHT = 1
 
-    def __init__(
-        self, parent, icon, title, subtitle="", icon_position=ICON_LEFT
-    ):
+    def __init__(self, parent, icon, title, subtitle="", icon_position=ICON_LEFT):
         Group.__init__(self, parent)
         self.layout = fsui.HorizontalLayout()
 
@@ -33,9 +32,7 @@ class NewIconHeader(Group):
     ICON_LEFT = 0
     ICON_RIGHT = 1
 
-    def __init__(
-        self, parent, icon, title, subtitle="", icon_position=ICON_RIGHT
-    ):
+    def __init__(self, parent, icon, title, subtitle="", icon_position=ICON_RIGHT):
         Group.__init__(self, parent)
         self.layout = fsui.HorizontalLayout()
 

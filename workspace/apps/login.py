@@ -1,11 +1,11 @@
-from fsgs.ogd.client import OGDClient
 import fsui
 from fsbc.application import app
-from launcher.ui.widgets import CloseButton
-from workspace.apps.refresh import RefreshWindow
+from fsgs.ogd.client import OGDClient
 
 # from workspace.shell import SimpleApplication
 from launcher.res import gettext
+from launcher.ui.widgets import CloseButton
+from workspace.apps.refresh import RefreshWindow
 from workspace.ui.theme import WorkspaceTheme
 
 
@@ -25,32 +25,20 @@ class LoginWindow(fsui.Window):
 
         heading_layout = fsui.HorizontalLayout()
         self.layout.add(heading_layout)
-        heading_layout.add(
-            fsui.ImageView(self, fsui.Image("workspace:res/48/password.png"))
-        )
+        heading_layout.add(fsui.ImageView(self, fsui.Image("workspace:res/48/password.png")))
         heading_layout.add_spacer(20)
         heading_layout_2 = fsui.VerticalLayout()
-        heading_layout.add(
-            heading_layout_2, expand=True, fill=False, valign=0.5
-        )
-        heading_layout_2.add(
-            fsui.HeadingLabel(
-                self, gettext("Log In to Your OpenRetro Account")
-            )
-        )
+        heading_layout.add(heading_layout_2, expand=True, fill=False, valign=0.5)
+        heading_layout_2.add(fsui.HeadingLabel(self, gettext("Log In to Your OpenRetro Account")))
         heading_layout_2.add_spacer(2)
         heading_layout_2.add(
             fsui.Label(
                 self,
-                gettext(
-                    "Logging in will enable the online game database and more"
-                ),
+                gettext("Logging in will enable the online game database and more"),
             )
         )
 
-        self.username_field = fsui.TextField(
-            self, app.settings["database_email"].strip()
-        )
+        self.username_field = fsui.TextField(self, app.settings["database_email"].strip())
         self.password_field = fsui.PasswordField(self)
         if self.username_field.get_text():
             self.password_field.focus()
@@ -136,8 +124,7 @@ class LoginWindow(fsui.Window):
         password = self.password_field.get_text().strip()
         self.login_button.enable(bool(email) and bool(password))
         self.reset_label.set_url(
-            "https://openretro.org/user/reset?referrer=fs-uae-launcher"
-            "&email={0}".format(email)
+            "https://openretro.org/user/reset?referrer=fs-uae-launcher&email={0}".format(email)
         )
 
     def on_username_activated(self):

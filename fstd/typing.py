@@ -139,10 +139,7 @@ class TypingMeta(type):
 
     def __new__(cls, name, bases, namespace, *, _root=False):
         if not _root:
-            raise TypeError(
-                "Cannot subclass %s"
-                % (", ".join(map(_type_repr, bases)) or "()")
-            )
+            raise TypeError("Cannot subclass %s" % (", ".join(map(_type_repr, bases)) or "()"))
         return super().__new__(cls, name, bases, namespace)
 
     def __init__(self, *args, **kwds):
@@ -180,11 +177,7 @@ class _TypingBase(metaclass=TypingMeta, _root=True):
         This only exists to give a better error message in case
         someone tries to subclass a special typing object (not a good idea).
         """
-        if (
-            len(args) == 3
-            and isinstance(args[0], str)
-            and isinstance(args[1], tuple)
-        ):
+        if len(args) == 3 and isinstance(args[0], str) and isinstance(args[1], tuple):
             # Close enough.
             raise TypeError("Cannot subclass %r" % cls)
         return super().__new__(cls)
@@ -237,15 +230,11 @@ class _ForwardRef(_TypingBase, _root=True):
     def __init__(self, arg):
         super().__init__(arg)
         if not isinstance(arg, str):
-            raise TypeError(
-                "Forward reference must be a string -- got %r" % (arg,)
-            )
+            raise TypeError("Forward reference must be a string -- got %r" % (arg,))
         try:
             code = compile(arg, "<string>", "eval")
         except SyntaxError:
-            raise SyntaxError(
-                "Forward reference must be an expression -- got %r" % (arg,)
-            )
+            raise SyntaxError("Forward reference must be an expression -- got %r" % (arg,))
         self.__forward_arg__ = arg
         self.__forward_code__ = code
         self.__forward_evaluated__ = False
@@ -327,14 +316,11 @@ class _TypeAlias(_TypingBase, _root=True):
         if self.type_var.__constraints__ and isinstance(parameter, type):
             if not issubclass(parameter, self.type_var.__constraints__):
                 raise TypeError(
-                    "%s is not a valid substitution for %s."
-                    % (parameter, self.type_var)
+                    "%s is not a valid substitution for %s." % (parameter, self.type_var)
                 )
         if isinstance(parameter, TypeVar) and parameter is not self.type_var:
             raise TypeError("%s cannot be re-parameterized." % self)
-        return self.__class__(
-            self.name, parameter, self.impl_type, self.type_checker
-        )
+        return self.__class__(self.name, parameter, self.impl_type, self.type_checker)
 
     def __eq__(self, other):
         if not isinstance(other, _TypeAlias):
@@ -346,16 +332,12 @@ class _TypeAlias(_TypingBase, _root=True):
 
     def __instancecheck__(self, obj):
         if not isinstance(self.type_var, TypeVar):
-            raise TypeError(
-                "Parameterized type aliases cannot be used with isinstance()."
-            )
+            raise TypeError("Parameterized type aliases cannot be used with isinstance().")
         return isinstance(obj, self.impl_type)
 
     def __subclasscheck__(self, cls):
         if not isinstance(self.type_var, TypeVar):
-            raise TypeError(
-                "Parameterized type aliases cannot be used with issubclass()."
-            )
+            raise TypeError("Parameterized type aliases cannot be used with issubclass().")
         return issubclass(cls, self.impl_type)
 
 
@@ -603,9 +585,7 @@ def _replace_arg(arg, tvars, args):
 
     if tvars is None:
         tvars = []
-    if hasattr(arg, "_subs_tree") and isinstance(
-        arg, (GenericMeta, _TypingBase)
-    ):
+    if hasattr(arg, "_subs_tree") and isinstance(arg, (GenericMeta, _TypingBase)):
         return arg._subs_tree(tvars, args)
     if isinstance(arg, TypeVar):
         for i, tvar in enumerate(tvars):
@@ -652,9 +632,7 @@ def _subs_tree(cls, tvars=None, args=None):
     for ocls in orig_chain:
         new_tree_args = []
         for arg in ocls.__args__:
-            new_tree_args.append(
-                _replace_arg(arg, ocls.__parameters__, tree_args)
-            )
+            new_tree_args.append(_replace_arg(arg, ocls.__parameters__, tree_args))
         tree_args = new_tree_args
     return tree_args
 
@@ -812,9 +790,7 @@ class _Union(_FinalTypingBase, _root=True):
     def _eval_type(self, globalns, localns):
         if self.__args__ is None:
             return self
-        ev_args = tuple(
-            _eval_type(t, globalns, localns) for t in self.__args__
-        )
+        ev_args = tuple(_eval_type(t, globalns, localns) for t in self.__args__)
         ev_origin = _eval_type(self.__origin__, globalns, localns)
         if ev_args == self.__args__ and ev_origin == self.__origin__:
             # Everything is already evaluated.
@@ -1012,14 +988,9 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
             for base in bases:
                 if base is Generic:
                     raise TypeError("Cannot inherit from plain Generic")
-                if (
-                    isinstance(base, GenericMeta)
-                    and base.__origin__ is Generic
-                ):
+                if isinstance(base, GenericMeta) and base.__origin__ is Generic:
                     if gvars is not None:
-                        raise TypeError(
-                            "Cannot inherit from Generic[...] multiple types."
-                        )
+                        raise TypeError("Cannot inherit from Generic[...] multiple types.")
                     gvars = base.__parameters__
             if gvars is None:
                 gvars = tvars
@@ -1031,24 +1002,16 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
                         "Some type variables (%s) "
                         "are not listed in Generic[%s]"
                         % (
-                            ", ".join(
-                                str(t) for t in tvars if t not in gvarset
-                            ),
+                            ", ".join(str(t) for t in tvars if t not in gvarset),
                             ", ".join(str(g) for g in gvars),
                         )
                     )
                 tvars = gvars
 
         initial_bases = bases
-        if (
-            extra is not None
-            and type(extra) is abc.ABCMeta
-            and extra not in bases
-        ):
+        if extra is not None and type(extra) is abc.ABCMeta and extra not in bases:
             bases = (extra,) + bases
-        bases = tuple(
-            b._gorg if isinstance(b, GenericMeta) else b for b in bases
-        )
+        bases = tuple(b._gorg if isinstance(b, GenericMeta) else b for b in bases)
 
         # remove bare Generic from bases if there are other generic bases
         if any(isinstance(b, GenericMeta) and b is not Generic for b in bases):
@@ -1061,17 +1024,12 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
             }
         )
         self = super().__new__(cls, name, bases, namespace, _root=True)
-        super(GenericMeta, self).__setattr__(
-            "_gorg", self if not origin else origin._gorg
-        )
+        super(GenericMeta, self).__setattr__("_gorg", self if not origin else origin._gorg)
         self.__parameters__ = tvars
         # Be prepared that GenericMeta will be subclassed by TupleMeta
         # and CallableMeta, those two allow ..., (), or [] in __args___.
         self.__args__ = (
-            tuple(
-                ... if a is _TypingEllipsis else () if a is _TypingEmpty else a
-                for a in args
-            )
+            tuple(... if a is _TypingEllipsis else () if a is _TypingEmpty else a for a in args)
             if args
             else None
         )
@@ -1102,9 +1060,7 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
         if origin and hasattr(origin, "__qualname__"):  # Fix for Python 3.2.
             self.__qualname__ = origin.__qualname__
         self.__tree_hash__ = (
-            hash(self._subs_tree())
-            if origin
-            else super(GenericMeta, self).__hash__()
+            hash(self._subs_tree()) if origin else super(GenericMeta, self).__hash__()
         )
         return self
 
@@ -1145,11 +1101,7 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
             _get_type_vars(self.__parameters__, tvars)
 
     def _eval_type(self, globalns, localns):
-        ev_origin = (
-            self.__origin__._eval_type(globalns, localns)
-            if self.__origin__
-            else None
-        )
+        ev_origin = self.__origin__._eval_type(globalns, localns) if self.__origin__ else None
         ev_args = (
             tuple(_eval_type(a, globalns, localns) for a in self.__args__)
             if self.__args__
@@ -1205,21 +1157,15 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
         if not isinstance(params, tuple):
             params = (params,)
         if not params and self._gorg is not Tuple:
-            raise TypeError(
-                "Parameter list to %s[...] cannot be empty" % _qualname(self)
-            )
+            raise TypeError("Parameter list to %s[...] cannot be empty" % _qualname(self))
         msg = "Parameters to generic types must be types."
         params = tuple(_type_check(p, msg) for p in params)
         if self is Generic:
             # Generic can only be subscripted with unique type variables.
             if not all(isinstance(p, TypeVar) for p in params):
-                raise TypeError(
-                    "Parameters to Generic[...] must all be type variables"
-                )
+                raise TypeError("Parameters to Generic[...] must all be type variables")
             if len(set(params)) != len(params):
-                raise TypeError(
-                    "Parameters to Generic[...] must all be unique"
-                )
+                raise TypeError("Parameters to Generic[...] must all be unique")
             tvars = params
             args = params
         elif self in (Tuple, Callable):
@@ -1231,9 +1177,7 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
             args = params
         elif self.__origin__ in (Generic, _Protocol):
             # Can't subscript Generic[...] or _Protocol[...].
-            raise TypeError(
-                "Cannot subscript already-subscripted %s" % repr(self)
-            )
+            raise TypeError("Cannot subscript already-subscripted %s" % repr(self))
         else:
             # Subscripting a regular Generic subclass.
             _check_generic(self, params)
@@ -1259,14 +1203,11 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
                 "functools",
             ]:
                 raise TypeError(
-                    "Parameterized generics cannot be used with class "
-                    "or instance checks"
+                    "Parameterized generics cannot be used with class or instance checks"
                 )
             return False
         if self is Generic:
-            raise TypeError(
-                "Class %r cannot be used with class or instance checks" % self
-            )
+            raise TypeError("Class %r cannot be used with class or instance checks" % self)
         return super().__subclasscheck__(cls)
 
     def __instancecheck__(self, instance):
@@ -1283,8 +1224,7 @@ class GenericMeta(TypingMeta, abc.ABCMeta):
             attr.startswith("__")
             and attr.endswith("__")
             or attr.startswith("_abc_")
-            or self._gorg
-            is None  # The class is not fully created, see #typing/506
+            or self._gorg is None  # The class is not fully created, see #typing/506
         ):
             super(GenericMeta, self).__setattr__(attr, value)
         else:
@@ -1299,19 +1239,13 @@ def _generic_new(base_cls, cls, *args, **kwds):
     # Assure type is erased on instantiation,
     # but attempt to store it in __orig_class__
     if cls.__origin__ is None:
-        if (
-            base_cls.__new__ is object.__new__
-            and cls.__init__ is not object.__init__
-        ):
+        if base_cls.__new__ is object.__new__ and cls.__init__ is not object.__init__:
             return base_cls.__new__(cls)
         else:
             return base_cls.__new__(cls, *args, **kwds)
     else:
         origin = cls._gorg
-        if (
-            base_cls.__new__ is object.__new__
-            and cls.__init__ is not object.__init__
-        ):
+        if base_cls.__new__ is object.__new__ and cls.__init__ is not object.__init__:
             obj = base_cls.__new__(origin)
         else:
             obj = base_cls.__new__(origin, *args, **kwds)
@@ -1349,8 +1283,7 @@ class Generic(metaclass=GenericMeta):
     def __new__(cls, *args, **kwds):
         if cls._gorg is Generic:
             raise TypeError(
-                "Type Generic cannot be instantiated; "
-                "it can be used only as a base class"
+                "Type Generic cannot be instantiated; it can be used only as a base class"
             )
         return _generic_new(cls.__next_in_mro__, cls, *args, **kwds)
 
@@ -1390,16 +1323,12 @@ class TupleMeta(GenericMeta):
     def __instancecheck__(self, obj):
         if self.__args__ is None:
             return isinstance(obj, tuple)
-        raise TypeError(
-            "Parameterized Tuple cannot be used with isinstance()."
-        )
+        raise TypeError("Parameterized Tuple cannot be used with isinstance().")
 
     def __subclasscheck__(self, cls):
         if self.__args__ is None:
             return issubclass(cls, tuple)
-        raise TypeError(
-            "Parameterized Tuple cannot be used with issubclass()."
-        )
+        raise TypeError("Parameterized Tuple cannot be used with issubclass().")
 
 
 class Tuple(tuple, extra=tuple, metaclass=TupleMeta):
@@ -1416,9 +1345,7 @@ class Tuple(tuple, extra=tuple, metaclass=TupleMeta):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is Tuple:
-            raise TypeError(
-                "Type Tuple cannot be instantiated; use tuple() instead"
-            )
+            raise TypeError("Type Tuple cannot be instantiated; use tuple() instead")
         return _generic_new(tuple, cls, *args, **kwds)
 
 
@@ -1456,17 +1383,14 @@ class CallableMeta(GenericMeta):
         if self.__origin__ is not None or self._gorg is not Callable:
             return super().__getitem__(parameters)
         if not isinstance(parameters, tuple) or len(parameters) != 2:
-            raise TypeError(
-                "Callable must be used as Callable[[arg, ...], result]."
-            )
+            raise TypeError("Callable must be used as Callable[[arg, ...], result].")
         args, result = parameters
         if args is Ellipsis:
             parameters = (Ellipsis, result)
         else:
             if not isinstance(args, list):
                 raise TypeError(
-                    "Callable[args, result]: args must be a list."
-                    " Got %.100r." % (args,)
+                    "Callable[args, result]: args must be a list. Got %.100r." % (args,)
                 )
             parameters = (tuple(args), result)
         return self.__getitem_inner__(parameters)
@@ -1500,8 +1424,7 @@ class Callable(extra=collections_abc.Callable, metaclass=CallableMeta):
     def __new__(cls, *args, **kwds):
         if cls._gorg is Callable:
             raise TypeError(
-                "Type Callable cannot be instantiated; "
-                "use a non-abstract subclass instead"
+                "Type Callable cannot be instantiated; use a non-abstract subclass instead"
             )
         return _generic_new(cls.__next_in_mro__, cls, *args, **kwds)
 
@@ -1538,9 +1461,7 @@ class _ClassVar(_FinalTypingBase, _root=True):
                 ),
                 _root=True,
             )
-        raise TypeError(
-            "{} cannot be further subscripted".format(cls.__name__[1:])
-        )
+        raise TypeError("{} cannot be further subscripted".format(cls.__name__[1:]))
 
     def _eval_type(self, globalns, localns):
         new_tp = _eval_type(self.__type__, globalns, localns)
@@ -1676,9 +1597,7 @@ def get_type_hints(obj, globalns=None, localns=None):
         if isinstance(obj, _allowed_types):
             return {}
         else:
-            raise TypeError(
-                "{!r} is not a module, class, method, or function.".format(obj)
-            )
+            raise TypeError("{!r} is not a module, class, method, or function.".format(obj))
     defaults = _get_defaults(obj)
     hints = dict(hints)
     for name, value in hints.items():
@@ -1891,9 +1810,7 @@ if hasattr(collections_abc, "AsyncIterable"):
     class AsyncIterable(Generic[T_co], extra=collections_abc.AsyncIterable):
         __slots__ = ()
 
-    class AsyncIterator(
-        AsyncIterable[T_co], extra=collections_abc.AsyncIterator
-    ):
+    class AsyncIterator(AsyncIterable[T_co], extra=collections_abc.AsyncIterator):
         __slots__ = ()
 
     __all__.append("AsyncIterable")
@@ -2002,9 +1919,7 @@ if hasattr(collections_abc, "Collection"):
 
 else:
 
-    class AbstractSet(
-        Sized, Iterable[T_co], Container[T_co], extra=collections_abc.Set
-    ):
+    class AbstractSet(Sized, Iterable[T_co], Container[T_co], extra=collections_abc.Set):
         __slots__ = ()
 
 
@@ -2015,9 +1930,7 @@ class MutableSet(AbstractSet[T], extra=collections_abc.MutableSet):
 # NOTE: It is only covariant in the value type.
 if hasattr(collections_abc, "Collection"):
 
-    class Mapping(
-        Collection[KT], Generic[KT, VT_co], extra=collections_abc.Mapping
-    ):
+    class Mapping(Collection[KT], Generic[KT, VT_co], extra=collections_abc.Mapping):
         __slots__ = ()
 
 
@@ -2040,9 +1953,7 @@ class MutableMapping(Mapping[KT, VT], extra=collections_abc.MutableMapping):
 if hasattr(collections_abc, "Reversible"):
     if hasattr(collections_abc, "Collection"):
 
-        class Sequence(
-            Reversible[T_co], Collection[T_co], extra=collections_abc.Sequence
-        ):
+        class Sequence(Reversible[T_co], Collection[T_co], extra=collections_abc.Sequence):
             __slots__ = ()
 
     else:
@@ -2058,9 +1969,7 @@ if hasattr(collections_abc, "Reversible"):
 
 else:
 
-    class Sequence(
-        Sized, Iterable[T_co], Container[T_co], extra=collections_abc.Sequence
-    ):
+    class Sequence(Sized, Iterable[T_co], Container[T_co], extra=collections_abc.Sequence):
         __slots__ = ()
 
 
@@ -2077,9 +1986,7 @@ class List(list, MutableSequence[T], extra=list):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is List:
-            raise TypeError(
-                "Type List cannot be instantiated; use list() instead"
-            )
+            raise TypeError("Type List cannot be instantiated; use list() instead")
         return _generic_new(list, cls, *args, **kwds)
 
 
@@ -2097,9 +2004,7 @@ class Set(set, MutableSet[T], extra=set):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is Set:
-            raise TypeError(
-                "Type Set cannot be instantiated; use set() instead"
-            )
+            raise TypeError("Type Set cannot be instantiated; use set() instead")
         return _generic_new(set, cls, *args, **kwds)
 
 
@@ -2108,10 +2013,7 @@ class FrozenSet(frozenset, AbstractSet[T_co], extra=frozenset):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is FrozenSet:
-            raise TypeError(
-                "Type FrozenSet cannot be instantiated; "
-                "use frozenset() instead"
-            )
+            raise TypeError("Type FrozenSet cannot be instantiated; use frozenset() instead")
         return _generic_new(frozenset, cls, *args, **kwds)
 
 
@@ -2119,9 +2021,7 @@ class MappingView(Sized, Iterable[T_co], extra=collections_abc.MappingView):
     __slots__ = ()
 
 
-class KeysView(
-    MappingView[KT], AbstractSet[KT], extra=collections_abc.KeysView
-):
+class KeysView(MappingView[KT], AbstractSet[KT], extra=collections_abc.KeysView):
     __slots__ = ()
 
 
@@ -2140,9 +2040,7 @@ class ValuesView(MappingView[VT_co], extra=collections_abc.ValuesView):
 
 if hasattr(contextlib, "AbstractContextManager"):
 
-    class ContextManager(
-        Generic[T_co], extra=contextlib.AbstractContextManager
-    ):
+    class ContextManager(Generic[T_co], extra=contextlib.AbstractContextManager):
         __slots__ = ()
 
 
@@ -2175,9 +2073,7 @@ else:
 
 if hasattr(contextlib, "AbstractAsyncContextManager"):
 
-    class AsyncContextManager(
-        Generic[T_co], extra=contextlib.AbstractAsyncContextManager
-    ):
+    class AsyncContextManager(Generic[T_co], extra=contextlib.AbstractAsyncContextManager):
         __slots__ = ()
 
     __all__.append("AsyncContextManager")
@@ -2214,9 +2110,7 @@ class Dict(dict, MutableMapping[KT, VT], extra=dict):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is Dict:
-            raise TypeError(
-                "Type Dict cannot be instantiated; use dict() instead"
-            )
+            raise TypeError("Type Dict cannot be instantiated; use dict() instead")
         return _generic_new(dict, cls, *args, **kwds)
 
 
@@ -2273,10 +2167,7 @@ class Generator(Iterator[T_co], Generic[T_co, T_contra, V_co], extra=_G_base):
 
     def __new__(cls, *args, **kwds):
         if cls._gorg is Generator:
-            raise TypeError(
-                "Type Generator cannot be instantiated; "
-                "create a subclass instead"
-            )
+            raise TypeError("Type Generator cannot be instantiated; create a subclass instead")
         return _generic_new(_G_base, cls, *args, **kwds)
 
 
@@ -2325,20 +2216,14 @@ class Type(Generic[CT_co], extra=type):
 
 
 def _make_nmtuple(name, types):
-    msg = (
-        "NamedTuple('Name', [(f0, t0), (f1, t1), ...]); each t must be a type"
-    )
+    msg = "NamedTuple('Name', [(f0, t0), (f1, t1), ...]); each t must be a type"
     types = [(n, _type_check(t, msg)) for n, t in types]
     nm_tpl = collections.namedtuple(name, [n for n, t in types])
     # Prior to PEP 526, only _field_types attribute was assigned.
     # Now, both __annotations__ and _field_types are used to maintain compatibility.
-    nm_tpl.__annotations__ = nm_tpl._field_types = collections.OrderedDict(
-        types
-    )
+    nm_tpl.__annotations__ = nm_tpl._field_types = collections.OrderedDict(types)
     try:
-        nm_tpl.__module__ = sys._getframe(2).f_globals.get(
-            "__name__", "__main__"
-        )
+        nm_tpl.__module__ = sys._getframe(2).f_globals.get("__name__", "__main__")
     except (AttributeError, ValueError):
         pass
     return nm_tpl
@@ -2369,9 +2254,7 @@ class NamedTupleMeta(type):
         if ns.get("_root", False):
             return super().__new__(cls, typename, bases, ns)
         if not _PY36:
-            raise TypeError(
-                "Class syntax for NamedTuple is only supported in Python 3.6+"
-            )
+            raise TypeError("Class syntax for NamedTuple is only supported in Python 3.6+")
         types = ns.get("__annotations__", {})
         nm_tpl = _make_nmtuple(typename, types.items())
         defaults = []
@@ -2395,9 +2278,7 @@ class NamedTupleMeta(type):
         # update from user namespace without overriding special namedtuple attributes
         for key in ns:
             if key in _prohibited:
-                raise AttributeError(
-                    "Cannot overwrite NamedTuple attribute " + key
-                )
+                raise AttributeError("Cannot overwrite NamedTuple attribute " + key)
             elif key not in _special and key not in nm_tpl._fields:
                 setattr(nm_tpl, key, ns[key])
         return nm_tpl
@@ -2434,16 +2315,12 @@ class NamedTuple(metaclass=NamedTupleMeta):
 
     def __new__(self, typename, fields=None, **kwargs):
         if kwargs and not _PY36:
-            raise TypeError(
-                "Keyword syntax for NamedTuple is only supported"
-                " in Python 3.6+"
-            )
+            raise TypeError("Keyword syntax for NamedTuple is only supported in Python 3.6+")
         if fields is None:
             fields = kwargs.items()
         elif kwargs:
             raise TypeError(
-                "Either list of fields or keywords"
-                " can be provided to NamedTuple, not both"
+                "Either list of fields or keywords can be provided to NamedTuple, not both"
             )
         return _make_nmtuple(typename, fields)
 
@@ -2636,12 +2513,8 @@ io.__name__ = __name__ + ".io"
 sys.modules[io.__name__] = io
 
 
-Pattern = _TypeAlias(
-    "Pattern", AnyStr, type(stdlib_re.compile("")), lambda p: p.pattern
-)
-Match = _TypeAlias(
-    "Match", AnyStr, type(stdlib_re.match("", "")), lambda m: m.re.pattern
-)
+Pattern = _TypeAlias("Pattern", AnyStr, type(stdlib_re.compile("")), lambda p: p.pattern)
+Match = _TypeAlias("Match", AnyStr, type(stdlib_re.match("", "")), lambda m: m.re.pattern)
 
 
 class re:

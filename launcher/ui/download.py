@@ -37,10 +37,7 @@ class DownloadGameWindow(fsui.Window):
 
         label = fsui.HeadingLabel(
             self,
-            gettext(
-                "Please open the following web page and download the "
-                "game from there:"
-            ),
+            gettext("Please open the following web page and download the game from there:"),
         )
         label.set_min_width(500)
         self.layout.add(label)
@@ -48,11 +45,7 @@ class DownloadGameWindow(fsui.Window):
         hori_layout = fsui.HorizontalLayout()
         self.layout.add(hori_layout, fill=True, margin_top=10)
 
-        hori_layout.add(
-            fsui.ImageView(
-                self, fsui.Image("launcher:res/16x16/world_link.png")
-            )
-        )
+        hori_layout.add(fsui.ImageView(self, fsui.Image("launcher:res/16x16/world_link.png")))
 
         label = fsui.URLLabel(self, self.download_page, self.download_page)
         hori_layout.add(label, margin_left=6)
@@ -65,8 +58,9 @@ class DownloadGameWindow(fsui.Window):
         label = fsui.HeadingLabel(
             self,
             gettext(
-                "Download to the following directory, and then "
-                "click '{0}':".format(gettext("Scan Downloads"))
+                "Download to the following directory, and then click '{0}':".format(
+                    gettext("Scan Downloads")
+                )
             ),
         )
         label.set_min_width(500)
@@ -75,9 +69,7 @@ class DownloadGameWindow(fsui.Window):
         hori_layout = fsui.HorizontalLayout()
         self.layout.add(hori_layout, fill=True, margin_top=10)
 
-        hori_layout.add(
-            fsui.ImageView(self, fsui.Image("launcher:res/16x16/folder.png"))
-        )
+        hori_layout.add(fsui.ImageView(self, fsui.Image("launcher:res/16x16/folder.png")))
 
         label = fsui.Label(self, FSGSDirectories.ensure_downloads_dir())
         hori_layout.add(label, margin_left=6)
@@ -166,9 +158,7 @@ class RescanTask(Task):
         )
         scanner.scan()
 
-        scanner = GameScanner(
-            context, None, on_status=self.on_status, stop_check=self.stop_check
-        )
+        scanner = GameScanner(context, None, on_status=self.on_status, stop_check=self.stop_check)
         scanner.scan(database)
 
         # FIXME: review what signals should be sent when a scan is performed
@@ -195,10 +185,7 @@ class DownloadTermsDialog(fsui.LegacyDialog):
             self,
             fsui.Icon("web-browser", "pkg:workspace"),
             gettext("Terms of Download"),
-            gettext(
-                "This game can be automatically downloaded if you "
-                "accept the terms"
-            ),
+            gettext("This game can be automatically downloaded if you accept the terms"),
         )
         self.layout.add(self.icon_header, fill=True, margin_bottom=20)
 

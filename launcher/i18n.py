@@ -45,9 +45,7 @@ def initialize_locale(language=None):
         os.path.join(fsboot.executable_dir(), "..", "share"),
     ]
     if sys.platform == "darwin":
-        dirs.insert(
-            0, os.path.join(fsboot.executable_dir(), "..", "Resources")
-        )
+        dirs.insert(0, os.path.join(fsboot.executable_dir(), "..", "Resources"))
 
     locale_base = None
     for dir_ in dirs:
@@ -59,26 +57,16 @@ def initialize_locale(language=None):
         break
     if not locale_base and getattr(sys, "frozen", False):
         if not locale_base:
-            p = os.path.abspath(
-                os.path.join(fsboot.executable_dir(), "..", "..", "Locale")
-            )
+            p = os.path.abspath(os.path.join(fsboot.executable_dir(), "..", "..", "Locale"))
             if os.path.exists(p):
                 locale_base = p
         if not locale_base:
-            p = os.path.abspath(
-                os.path.join(
-                    fsboot.executable_dir(), "..", "..", "Data", "Locale"
-                )
-            )
+            p = os.path.abspath(os.path.join(fsboot.executable_dir(), "..", "..", "Data", "Locale"))
             if os.path.exists(p):
                 locale_base = p
         if sys.platform == "darwin":
             # .app/Contents/Resources/Locale
-            p = os.path.abspath(
-                os.path.join(
-                    fsboot.executable_dir(), "..", "Resources", "Locale"
-                )
-            )
+            p = os.path.abspath(os.path.join(fsboot.executable_dir(), "..", "Resources", "Locale"))
             if os.path.exists(p):
                 locale_base = p
 
@@ -95,9 +83,7 @@ def initialize_locale(language=None):
             locale_base,
         )
         try:
-            mo_path = gettext_module.find(
-                "fs-uae-launcher", locale_base, [loc]
-            )
+            mo_path = gettext_module.find("fs-uae-launcher", locale_base, [loc])
         except Exception as e:
             # a bug in openSUSE 12.2's gettext.py can cause an exception
             # in gettext.find (checking len of None).
@@ -106,9 +92,7 @@ def initialize_locale(language=None):
         print("[I18N]  No locale directory found")
     print("[I18N] Path to mo file:", mo_path)
 
-    translations = gettext_module.translation(
-        "fs-uae-launcher", locale_base, [loc], fallback=True
-    )
+    translations = gettext_module.translation("fs-uae-launcher", locale_base, [loc], fallback=True)
     print("[I18N] Translations object:", translations)
 
 

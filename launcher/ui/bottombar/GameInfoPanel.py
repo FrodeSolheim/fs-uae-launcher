@@ -37,9 +37,7 @@ class GameInfoPanel(BottomPanel):
         self.default_image = fsui.Image("launcher:res/cover.png")
         # self.default_image.resize(Constants.COVER_SIZE)
         self.cover_overlay = fsui.Image("launcher:res/cover_overlay.png")
-        self.cover_overlay_square = fsui.Image(
-            "launcher:res/cover_overlay_square.png"
-        )
+        self.cover_overlay_square = fsui.Image("launcher:res/cover_overlay_square.png")
 
         if not self.cover_on_right:
             self.layout.add_spacer(Constants.COVER_SIZE[0])
@@ -257,7 +255,5 @@ class GameInfoPanel(BottomPanel):
             )
             dc.draw_text(self.sub_title, text_x + 6, y + (h - th) // 2)
         else:
-            dc.draw_rectangle(
-                text_x - 18, y, size[0] - text_x + 18, h, background
-            )
+            dc.draw_rectangle(text_x - 18, y, size[0] - text_x + 18, h, background)
             dc.draw_text(self.sub_title, text_x, y + (h - th) // 2)

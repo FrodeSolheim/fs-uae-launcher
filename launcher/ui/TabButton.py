@@ -53,13 +53,7 @@ class TabButton(fsui.Panel):
         size = self.size()
         x = (
             self.left_padding
-            + (
-                size[0]
-                - self.left_padding
-                - self.right_padding
-                - self.icon.size[0]
-            )
-            // 2
+            + (size[0] - self.left_padding - self.right_padding - self.icon.size[0]) // 2
         )
         # subtracting two because of bottom border
         y = (size[1] - 2 - self.icon.size[1]) // 2

@@ -194,9 +194,7 @@ class Application(object):
             data_dirs.append(data_dir)
 
         # Development mode
-        data_dir = os.path.join(
-            self.executable_dir(), "share", "fs-uae-launcher", "resources"
-        )
+        data_dir = os.path.join(self.executable_dir(), "share", "fs-uae-launcher", "resources")
         if os.path.exists(data_dir):
             data_dirs.append(data_dir)
 

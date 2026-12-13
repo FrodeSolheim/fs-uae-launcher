@@ -11,10 +11,7 @@ class AdvancedSettingsPage(SettingsPage):
         super().__init__(parent)
         icon = fsui.Icon("settings", "pkg:workspace")
         title = gettext("Advanced")
-        subtitle = gettext(
-            "Specify global options and settings which does "
-            "not have UI controls"
-        )
+        subtitle = gettext("Specify global options and settings which does not have UI controls")
         self.add_header(icon, title, subtitle)
 
         label = fsui.MultiLineLabel(
@@ -86,11 +83,7 @@ class AdvancedSettingsPage(SettingsPage):
                 )
             value = app.settings[key]
             if LauncherConfig.get(key):
-                text += (
-                    "\n# {0} is overridden by current configuration\n".format(
-                        key
-                    )
-                )
+                text += "\n# {0} is overridden by current configuration\n".format(key)
             text += "{0} = {1}\n".format(key, value)
             if LauncherConfig.get(key):
                 text += "\n"

@@ -1,6 +1,7 @@
-from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from OpenGL import GL as gl
 from OpenGL.GLU import gluPerspective
+
+from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.text import TextRenderer
 
 DISPLAY_FPS = False
@@ -192,11 +193,7 @@ class Render(object):
         if self.perspective == PERSPECTIVE_ORTHO:
             return
         self.display_aspect = 16 / 9.0
-        self.ortho_pscalex = (
-            2.0
-            / self.display_width
-            * (self.display_width / self.display_height)
-        )
+        self.ortho_pscalex = 2.0 / self.display_width * (self.display_width / self.display_height)
         self.ortho_pscaley = 2.0 / self.display_height
         gl.glMatrixMode(gl.GL_PROJECTION)
         gl.glLoadIdentity()
@@ -270,12 +267,8 @@ class Render(object):
                 gl.GL_UNSIGNED_BYTE,
                 txtdata,
             )
-            gl.glTexParameteri(
-                gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR
-            )
-            gl.glTexParameteri(
-                gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR
-            )
+            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR)
         tw, th = (
             txtsize[0] * self.ortho_pscalex,
             txtsize[1] * self.ortho_pscaley,

@@ -31,8 +31,6 @@ class Request:
                     setattr(self.params, key, value)
 
         query_string = environ.get("QUERY_STRING", "")
-        items = parse_qsl(
-            query_string, keep_blank_values=False, strict_parsing=False
-        )
+        items = parse_qsl(query_string, keep_blank_values=False, strict_parsing=False)
         for item in items:
             setattr(self.params, item[0], item[1])

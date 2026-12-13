@@ -156,8 +156,6 @@ class MasterSystemHelper:
                     break
                 f.write(data)
                 sha1_obj.update(data)
-        new_path = os.path.join(
-            os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext
-        )
+        new_path = os.path.join(os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext)
         os.rename(path, new_path)
         return new_path

@@ -72,9 +72,7 @@ def importable_modules() -> List[str]:
         if parts[-1] == "__init__":
             parts.pop()
         module = ".".join(parts)
-        if not any(
-            module == m or module.startswith(m + ".") for m in NOT_IMPORTED
-        ):
+        if not any(module == m or module.startswith(m + ".") for m in NOT_IMPORTED):
             modules.append(module)
     return modules
 

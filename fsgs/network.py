@@ -15,9 +15,7 @@ from fsgs.FSGSDirectories import FSGSDirectories
 @lru_cache()
 def default_openretro_server_from_file():
     server = None
-    p = os.path.join(
-        FSGSDirectories.get_data_dir(), "Settings", "database-server"
-    )
+    p = os.path.join(FSGSDirectories.get_data_dir(), "Settings", "database-server")
     if os.path.exists(p):
         with open(p, "r", encoding="UTF-8") as f:
             server = f.read().strip()
@@ -72,9 +70,7 @@ ARCH_NAMES = {
 }
 
 
-def platform_comment(
-    system: str = sys.platform, machine: Optional[str] = None
-) -> str:
+def platform_comment(system: str = sys.platform, machine: Optional[str] = None) -> str:
     """The user agent's comment: the operating system and the architecture,
     such as "Linux; x86-64"."""
     if machine is None:

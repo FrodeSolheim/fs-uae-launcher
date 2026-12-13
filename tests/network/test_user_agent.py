@@ -61,9 +61,7 @@ class Server:
 class UserAgentTest(unittest.TestCase):
     def setUp(self) -> None:
         environ = {
-            name: value
-            for name, value in os.environ.items()
-            if name.lower() not in PROXY_VARIABLES
+            name: value for name, value in os.environ.items() if name.lower() not in PROXY_VARIABLES
         }
         patcher = mock.patch.dict(os.environ, environ, clear=True)
         patcher.start()
@@ -86,9 +84,7 @@ class UserAgentTest(unittest.TestCase):
             self.assertEqual(headers["User-Agent"], network.user_agent())
 
     def test_the_callers_headers_are_kept(self) -> None:
-        network.http_get(
-            self.server.url + "/a", headers={"Accept-Encoding": "identity"}
-        )
+        network.http_get(self.server.url + "/a", headers={"Accept-Encoding": "identity"})
         [headers] = self.server.headers
         self.assertEqual(headers["Accept-Encoding"], "identity")
         self.assertEqual(headers["User-Agent"], network.user_agent())
@@ -103,9 +99,7 @@ class UserAgentTest(unittest.TestCase):
             ("darwin", "x86_64", "macOS; x86-64"),
         ]:
             with self.subTest(system=system, machine=machine):
-                self.assertEqual(
-                    network.platform_comment(system, machine), comment
-                )
+                self.assertEqual(network.platform_comment(system, machine), comment)
 
     def test_another_architecture_is_given_as_it_is(self) -> None:
         comment = network.platform_comment
@@ -138,9 +132,7 @@ class NoBareRequestsTest(unittest.TestCase):
             for number, line in enumerate(text.splitlines(), 1):
                 if BARE_REQUEST.search(line):
                     found.append(f"{name}:{number}: {line.strip()}")
-        self.assertEqual(
-            found, [], "use fsgs.network's http_get or http_post instead"
-        )
+        self.assertEqual(found, [], "use fsgs.network's http_get or http_post instead")
 
 
 if __name__ == "__main__":

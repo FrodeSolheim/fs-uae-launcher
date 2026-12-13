@@ -78,23 +78,17 @@ class GitHub:
     def run(self, *args: str, missing_ok: bool = False) -> str | None:
         """Runs gh and returns its output, or None for "404 Not Found" when
         missing_ok is set."""
-        result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True, check=False
-        )
+        result = subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
         if result.returncode != 0:
             if missing_ok and "(HTTP 404)" in result.stderr:
                 return None
-            raise DevReleaseError(
-                f"gh {' '.join(args[:4])} failed: {result.stderr.strip()}"
-            )
+            raise DevReleaseError(f"gh {' '.join(args[:4])} failed: {result.stderr.strip()}")
         return result.stdout
 
     def get(self, endpoint: str, missing_ok: bool = False) -> Any:
         """Gets repos/<repo>/<endpoint> from the REST API (None if it is
         not found and missing_ok is set)."""
-        output = self.run(
-            "api", f"repos/{self.repo}/{endpoint}", missing_ok=missing_ok
-        )
+        output = self.run("api", f"repos/{self.repo}/{endpoint}", missing_ok=missing_ok)
         return None if output is None else json.loads(output)
 
     def change(
@@ -133,28 +127,17 @@ def check_files(directory: Path) -> list[Path]:
             continue
         digest, _, name = line.partition("  ")
         listed[name] = digest
-    present = {path.name for path in directory.iterdir() if path.is_file()} - {
-        CHECKSUMS
-    }
+    present = {path.name for path in directory.iterdir() if path.is_file()} - {CHECKSUMS}
     if set(listed) != present:
-        raise DevReleaseError(
-            f"the files in {directory} are not the ones {CHECKSUMS} lists"
-        )
+        raise DevReleaseError(f"the files in {directory} are not the ones {CHECKSUMS} lists")
     for name, digest in listed.items():
         if sha256(directory / name) != digest:
-            raise DevReleaseError(
-                f"{name} in {directory} does not match {CHECKSUMS}"
-            )
+            raise DevReleaseError(f"{name} in {directory} does not match {CHECKSUMS}")
     return [*(directory / name for name in sorted(present)), checksums]
 
 
 def git_succeeds(*args: str) -> bool:
-    return (
-        subprocess.run(
-            ["git", *args], capture_output=True, check=False
-        ).returncode
-        == 0
-    )
+    return subprocess.run(["git", *args], capture_output=True, check=False).returncode == 0
 
 
 def tag_is_newer(commit: str, tag_commit: str) -> bool:
@@ -163,9 +146,7 @@ def tag_is_newer(commit: str, tag_commit: str) -> bool:
     be newer (it would have been pushed after the checkout was made)."""
     if not git_succeeds("cat-file", "-e", f"{tag_commit}^{{commit}}"):
         return True
-    return commit != tag_commit and git_succeeds(
-        "merge-base", "--is-ancestor", commit, tag_commit
-    )
+    return commit != tag_commit and git_succeeds("merge-base", "--is-ancestor", commit, tag_commit)
 
 
 def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
@@ -184,9 +165,7 @@ def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
     return version, notes
 
 
-def replace_files(
-    github: GitHub, commit: str, version: str, directory: Path
-) -> str:
+def replace_files(github: GitHub, commit: str, version: str, directory: Path) -> str:
     """Replaces the files of the dev pre-release with those in the
     directory, and returns what was done."""
     files = check_files(directory)
@@ -225,14 +204,11 @@ def replace_files(
         github.upload(DEV_TAG, incoming)
 
     assets = {
-        asset["name"]: asset["id"]
-        for asset in github.get(f"releases/{release_id}")["assets"]
+        asset["name"]: asset["id"] for asset in github.get(f"releases/{release_id}")["assets"]
     }
     missing = [path.name for path in incoming if path.name not in assets]
     if missing:
-        raise DevReleaseError(
-            f"the release does not have the uploaded {', '.join(missing)}"
-        )
+        raise DevReleaseError(f"the release does not have the uploaded {', '.join(missing)}")
     for path in files:
         if path.name in assets:
             github.change("DELETE", f"releases/assets/{assets.pop(path.name)}")
@@ -245,9 +221,7 @@ def replace_files(
     for asset_id in assets.values():
         github.change("DELETE", f"releases/assets/{asset_id}")
 
-    github.change(
-        "PATCH", f"git/refs/tags/{DEV_TAG}", {"sha": commit, "force": True}
-    )
+    github.change("PATCH", f"git/refs/tags/{DEV_TAG}", {"sha": commit, "force": True})
     github.change(
         "PATCH",
         f"releases/{release_id}",
@@ -259,35 +233,21 @@ def replace_files(
             "make_latest": "false",
         },
     )
-    return (
-        f"The {DEV_TAG} pre-release now has the files of {version} ({commit})."
-    )
+    return f"The {DEV_TAG} pre-release now has the files of {version} ({commit})."
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--commit", required=True, help="the commit the files were made from"
-    )
-    parser.add_argument(
-        "--version", required=True, help="the version (version.py)"
-    )
-    parser.add_argument(
-        "directory", type=Path, help="the files, with SHA256SUMS"
-    )
+    parser.add_argument("--commit", required=True, help="the commit the files were made from")
+    parser.add_argument("--version", required=True, help="the version (version.py)")
+    parser.add_argument("directory", type=Path, help="the files, with SHA256SUMS")
     args = parser.parse_args()
     repo = os.environ.get("GH_REPO")
     if not repo:
-        print(
-            "Error: GH_REPO (<owner>/<repository>) is not set", file=sys.stderr
-        )
+        print("Error: GH_REPO (<owner>/<repository>) is not set", file=sys.stderr)
         return 2
     try:
-        print(
-            replace_files(
-                GitHub(repo), args.commit, args.version, args.directory
-            )
-        )
+        print(replace_files(GitHub(repo), args.commit, args.version, args.directory))
     except DevReleaseError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1

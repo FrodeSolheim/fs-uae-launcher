@@ -19,9 +19,7 @@ _FOLDERID_PROFILE = "5e6c858f-0e22-4760-9afe-ea3317b67173"
 
 # For str.translate(): ASCII letters to lower case and nothing else, unlike
 # str.lower().
-_ASCII_LOWER = str.maketrans(
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
-)
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 
 def is_separator(c: str, windows: bool = _WINDOWS) -> bool:
@@ -171,6 +169,4 @@ def get_default_screenshots_dir(
 ) -> str | None:
     """The default screenshots directory from the real environment (see
     get_pictures_dir() for environ), not created."""
-    return get_default_screenshots_dir_for(
-        get_pictures_dir(environ), get_home_dir(environ)
-    )
+    return get_default_screenshots_dir_for(get_pictures_dir(environ), get_home_dir(environ))

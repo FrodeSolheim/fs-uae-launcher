@@ -254,9 +254,7 @@ url_map = [
     URLMapping("GET", "/platforms", get_platforms_handler),
     # URLMapping("GET", "/sessions", get_sessions_handler),
     URLMapping("GET", "/sessions/{session_id}", get_session_handler),
-    URLMapping(
-        "POST", "/sessions/{session_id}/init", post_session_init_handler
-    ),
+    URLMapping("POST", "/sessions/{session_id}/init", post_session_init_handler),
     URLMapping(
         "POST",
         "/sessions/{session_id}/instances",

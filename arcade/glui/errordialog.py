@@ -1,9 +1,9 @@
 import sys
 import time
 
-from arcade.glui.dialog import Dialog
 from OpenGL import GL as gl
 
+from arcade.glui.dialog import Dialog
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.resources import resources
@@ -44,9 +44,7 @@ class ErrorDialog(Dialog):
             self.splitted = self.splitted[:-1]
 
         self.background_color = (0.0, 0.0, 0.0, 1.0)
-        liberation_mono_bold = resources.resource_filename(
-            "LiberationMono-Regular.ttf"
-        )
+        liberation_mono_bold = resources.resource_filename("LiberationMono-Regular.ttf")
         self.detail_font = pygame.font.Font(
             liberation_mono_bold, int(0.021 * Render.get().display_height)
         )
@@ -113,7 +111,5 @@ class ErrorDialog(Dialog):
             if i == MAX_LINE:
                 break
             s = (MAX_LINE - i) / MAX_LINE
-            tw, th = Render.get().text(
-                line, self.detail_font, x, y, color=(s, s, s, 1.0)
-            )
+            tw, th = Render.get().text(line, self.detail_font, x, y, color=(s, s, s, 1.0))
             y += th

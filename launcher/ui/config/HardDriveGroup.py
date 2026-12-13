@@ -74,9 +74,7 @@ class HardDriveGroup(fsui.Panel):
         self.eject_button.enable(bool(value))
 
     def on_eject_button(self):
-        LauncherConfig.set_multiple(
-            [(self.config_key, ""), (self.config_key_sha1, "")]
-        )
+        LauncherConfig.set_multiple([(self.config_key, ""), (self.config_key_sha1, "")])
 
     def on_browse_folder_button(self):
         self.browse(dir_mode=True)
@@ -131,8 +129,6 @@ class HardDriveGroup(fsui.Panel):
             #         traceback.print_exc()
             # values.append(("x_whdload_args", whdload_args))
             values.extend(
-                whdload.generate_config_for_archive(
-                    full_path, model_config=False
-                ).items()
+                whdload.generate_config_for_archive(full_path, model_config=False).items()
             )
         LauncherConfig.set_multiple(values)
