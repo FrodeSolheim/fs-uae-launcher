@@ -5,6 +5,9 @@ version := $(strip $(shell python3 build/version.py 2> /dev/null || cat VERSION.
 # For Debian and RPM packages, ~ for -, so that a development version sorts
 # before its release.
 package_version = $(subst -,~,$(version))
+# The GitHub release with the source tarball: the dev pre-release for a
+# development version.
+release_tag = $(if $(findstring -,$(version)),dev,v$(version))
 build_dir := "."
 dist_name = fs-uae-launcher-$(version)
 dist_dir := $(build_dir)/$(dist_name)
@@ -215,6 +218,8 @@ distdir:
 	sed -i.bak -e "1s/([^)]*)/($(package_version)-0)/" \
 		$(dist_dir)/debian/changelog
 	sed -i.bak -e "s/^%define fsbuild_version .*/%define fsbuild_version $(package_version)/" \
+		-e "s/^%define fsbuild_unmangled_version .*/%define fsbuild_unmangled_version $(version)/" \
+		-e "s/^%define fsbuild_release_tag .*/%define fsbuild_release_tag $(release_tag)/" \
 		$(dist_dir)/fs-uae-launcher.spec
 	rm -f $(dist_dir)/debian/changelog.bak $(dist_dir)/fs-uae-launcher.spec.bak
 

@@ -174,7 +174,66 @@ pushes, pull requests, tags and manual runs.
   whose builds fail leaves the previous build there, and a build of an
   earlier push that finishes later does not replace a newer one. Since the
   tag moves, `git fetch --tags` in a clone with an older `dev` tag needs
-  `--force`.
+  `--force`. It also has the source tarball and the OBS files (below), and
+  then has the OBS package `home:FrodeSolheim:dev/fs-uae-launcher` fetch
+  them.
+
+## OBS packages
+
+The Debian and RPM packages on the openSUSE Build Service are built from the
+source tarball of a GitHub release (or of the `dev` pre-release), which OBS
+fetches itself: no OBS credentials are kept on GitHub, and the packages are
+built from the published tarball, byte for byte.
+
+Each GitHub release, and the `dev` pre-release, has the source tarball and
+three small files that `build/obs/obs-files.sh` makes from it (the `obs` job
+of the dist workflow):
+
+- `fs-uae-launcher.spec`, the tarball's spec, whose `Source0` is the URL of
+  the tarball in the same release (`make dist` writes the release's tag,
+  `v<version>` or `dev`).
+- `fs-uae-launcher.dsc`, for OBS's debtransform, which makes the Debian
+  source package when OBS builds: `DEBTRANSFORM-TAR` names the source
+  tarball and `DEBTRANSFORM-FILES-TAR` the `debian` folder.
+- `fs-uae-launcher-debian.tar.xz`, the tarball's `debian` folder.
+
+The OBS package has a `_service` file whose source services fetch the three
+files (`download_url`) and then the tarball that the spec names
+(`download_files`). OBS keeps what they fetched in the package, and builds and
+rebuilds from it. For `home:FrodeSolheim:dev`:
+
+```xml
+<services>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/fs-uae-launcher.spec</param>
+  </service>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/fs-uae-launcher.dsc</param>
+  </service>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/fs-uae-launcher-debian.tar.xz</param>
+  </service>
+  <service name="download_files"/>
+</services>
+```
+
+The `dev-release` job runs the services after replacing the files of the
+`dev` pre-release, with a token that can only do that, in the secret
+`OBS_DEV_TOKEN` (without it, the job warns and leaves the OBS package as it
+is). To set it up, once, in a checkout of the OBS package
+(`osc checkout home:FrodeSolheim:dev/fs-uae-launcher`):
+
+```sh
+# The _service above, in place of the package's other files.
+osc rm $(ls | grep -v '^_service$')
+osc add _service
+osc commit -m "Sources from the dev pre-release on GitHub"
+osc token --create --operation runservice home:FrodeSolheim:dev fs-uae-launcher
+```
+
+and put the token's string in the repository's secret `OBS_DEV_TOKEN`
+(Settings, Secrets and variables, Actions). `osc token --trigger <string>`
+runs the services by hand.
 
 ## Python and the dependencies
 
@@ -213,8 +272,8 @@ and Linux the builds run on. Qt 6.9 needs macOS 12 and glibc 2.28 (x86-64),
 3. The dist workflow builds the tag. A tag that is not `v<version>` for
    `VERSION.FS` fails the builds. When every build and the source tarball
    are done, the `release` job makes a **draft** GitHub Release of the tag
-   with the archives, the source tarball and `SHA256SUMS`
-   (`build/release_files.py`, `build/draft-release`). Its title is
+   with the archives, the source tarball, the OBS files (see OBS packages)
+   and `SHA256SUMS` (`build/release_files.py`, `build/draft-release`). Its title is
    `FS-UAE Launcher 3.3.0`, and its notes link to the version's section of
    `CHANGELOG.md` (to the whole file if it has no `## 3.3.0` heading).
    Nothing is published automatically; running the workflow again for the

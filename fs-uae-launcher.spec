@@ -13,11 +13,15 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
+# make dist writes the package version (with ~ for -), the version and the GitHub release the
+# source tarball is in (v<version>, or dev for a development build).
 %define fsbuild_version 3.3.0
+%define fsbuild_unmangled_version 3.3.0
+%define fsbuild_release_tag v3.3.0
 
 %define name fs-uae-launcher
 %define version %{fsbuild_version}
-%define unmangled_version %{fsbuild_version}
+%define unmangled_version %{fsbuild_unmangled_version}
 %define release 1%{?dist}
 
 Summary: Graphical configuration frontend and launcher for FS-UAE
@@ -25,7 +29,8 @@ Name: %{name}
 Version: %{version}
 Release: %{release}
 URL: http://fs-uae.net/
-Source0: %{name}_%{unmangled_version}.orig.tar.xz
+# The URL is for OBS's download_files service (see build/obs/obs-files.sh).
+Source0: https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/%{fsbuild_release_tag}/%{name}-%{unmangled_version}.tar.xz
 License: GPL-2.0+
 Group: Applications/Emulators
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot

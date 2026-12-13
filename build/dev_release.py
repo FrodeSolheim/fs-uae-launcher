@@ -159,8 +159,11 @@ def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
         "under the same names, so links to them always give the latest "
         "build. The files can be checked with `sha256sum -c SHA256SUMS`; "
         "its first line names the version.\n\n"
-        'There is no source tarball; the "Source code" archives of this '
-        "pre-release are of the commit."
+        f"The source tarball is fs-uae-launcher-{version}.tar.xz (the "
+        '"Source code" archives are of the commit, without the files make '
+        "dist adds). fs-uae-launcher.spec, fs-uae-launcher.dsc and "
+        "fs-uae-launcher-debian.tar.xz are for the OBS packages in "
+        "home:FrodeSolheim:dev."
     )
     return version, notes
 

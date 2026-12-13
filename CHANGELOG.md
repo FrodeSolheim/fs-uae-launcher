@@ -17,6 +17,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 
 ### Changed
+- The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and fs-uae-launcher-debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.
 - The Linux packages depend on fs-uae-3 3.3 (FS-UAE 3.3, the OBS package that installs FS-UAE 3 as fs-uae-3) instead of fs-uae, which will later be FS-UAE 5.
 - The base directory is called the data folder, as in FS-UAE 5, in the user interface and the documentation. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
