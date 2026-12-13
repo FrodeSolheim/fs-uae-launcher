@@ -56,13 +56,13 @@ select = [
     # import sorting
     "I",
 ]
-# Rules with findings in the existing code, not fixed yet: remove a rule when
-# its findings are fixed; the list only shrinks.
-ignore = [
-    "E402",
-    "F403", "F405",
-]
 
 [tool.ruff.lint.per-file-ignores]
+# Modules that re-export another module's names.
+"arcade/glui/pyopengl.py" = ["F403"]
+"arcade/gnome3.py" = ["F403"]
+"fsbc/desktop.py" = ["F403"]
+"fsui/qt/__init__.py" = ["F403"]
+"workspace/shell/__init__.py" = ["F403"]
 # Long lines in embedded AmigaDOS scripts.
 "fsgs/amiga/workbenchdata.py" = ["E501"]

@@ -6,7 +6,7 @@ import sys
 from fsbc.system import macosx, windows
 
 # noinspection PyUnresolvedReferences
-from fsbc.user import get_data_dir
+from fsbc.user import get_data_dir, get_home_dir
 
 # noinspection PyUnresolvedReferences
 from .util import memoize
@@ -129,11 +129,3 @@ def unicode_safe(obj, encoding="ASCII"):
 def normalize_path(path):
     path = os.path.normcase(os.path.normpath(path))
     return unicode_path(path)
-
-
-# noinspection PyUnresolvedReferences
-from .user import get_home_dir
-
-# noinspection PyUnresolvedReferences
-# noinspection PyUnresolvedReferences
-# noinspection PyUnresolvedReferences

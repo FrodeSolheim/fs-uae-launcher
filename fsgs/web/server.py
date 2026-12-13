@@ -5,7 +5,7 @@ DEFAULT_PORT = 25988
 DEFAULT_ADDRESS = "127.0.0.1"
 
 # Defines the routes.
-import fsgs.web.handlers  # noqa: F401
+import fsgs.web.handlers  # noqa: E402, F401
 
 # class FSGSWebServerHandler(http.server.BaseHTTPRequestHandler):
 #

@@ -1,3 +1,5 @@
+from ctypes import c_int
+
 # from sdl2/events.py
 
 SDL_FIRSTEVENT = 0
@@ -42,8 +44,6 @@ SDL_DROPFILE = 0x1000
 SDL_USEREVENT = 0x8000
 
 # from sdl2/scancode.py
-
-from ctypes import c_int
 
 # SDL_Scancode = c_int
 

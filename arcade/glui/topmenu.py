@@ -10,7 +10,7 @@ from arcade.glui.font import BitmapFont
 from arcade.glui.items import MenuItem, create_item_menu
 from arcade.glui.navigatable import Navigatable
 from arcade.glui.opengl import fs_emu_blending
-from arcade.glui.sdl import *
+from arcade.glui.sdl import SDL_Minimize
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.resources import gettext
