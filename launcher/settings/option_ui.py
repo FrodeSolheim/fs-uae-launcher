@@ -51,7 +51,7 @@ class OptionUI(object):
             choice_values.append(("0", gettext("Off")))
 
         elif option["type"].lower() == "choice":
-            for i, value in enumerate(option["values"]):
+            for _i, value in enumerate(option["values"]):
                 if option["default"] == value[0]:
                     default_desc = gettext(default_tmpl).format(gettext(value[1]))
                     break

@@ -262,9 +262,9 @@ def render_item_shadows(itemdata, front=False, back=True):
     gl.glBindTexture(gl.GL_TEXTURE_2D, Texture.shadow2)
 
     for (
-        type_,
-        menu,
-        item_index,
+        _type,
+        _menu,
+        _item_index,
         pos,
         rotation,
         scale,

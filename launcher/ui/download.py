@@ -243,7 +243,7 @@ class DownloadTermsTask(Task):
         self.data = None
 
     def run(self):
-        for i in range(3):
+        for _i in range(3):
             try:
                 r = http_get(self.url)
                 r.raise_for_status()

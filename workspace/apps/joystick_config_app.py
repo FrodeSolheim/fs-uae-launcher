@@ -213,7 +213,7 @@ class JoystickConfigWindow(fsui.Window):
     def on_timer_callback(self):
         if self.map_key_name:
             state = self.get_state()
-            for key, value in self.initial_state.items():
+            for key, _value in self.initial_state.items():
                 # we check initial state because some axes may have non-zero
                 # rest values... (i.e. full negative)
                 if state[key] and state[key] != self.initial_state[key]:

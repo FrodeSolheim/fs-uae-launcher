@@ -84,7 +84,7 @@ class ValueConfigLoader(object):
                 sort_list.append((key, key))
         sort_list.sort()
 
-        for dummy, key in sort_list:
+        for _dummy, key in sort_list:
             self.load_option(key, values[key])
 
         if self.viewport:

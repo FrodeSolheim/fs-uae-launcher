@@ -79,7 +79,7 @@ def add_package(package_name, package_dir_name):
         package_dir_path = package_dir_name + "/" + local_name
     package_dir[package_name] = package_dir_path
     package_data[package_name] = []
-    for dir_path, dir_names, file_names in os.walk(package_dir_path):
+    for dir_path, _dir_names, file_names in os.walk(package_dir_path):
         for name in file_names:
             n, ext = os.path.splitext(name)
             if ext in [".py", ".pyc", ".pyo", ".swp", "*.swo"]:
@@ -93,7 +93,7 @@ def add_packages():
     for name in sorted(packages):
         dir_name = package_map[name]
         add_package(name, dir_name)
-        for dir_path, dir_names, file_names in os.walk(package_dir[name]):
+        for dir_path, _dir_names, file_names in os.walk(package_dir[name]):
             for n in file_names:
                 if n != "__init__.py":
                     continue
@@ -163,7 +163,7 @@ if sys.argv[1] == "build_exe":
         dp = os.path.join(name, "res")
         # dp = os.path.join("share", tar_name, dp)
         # build_exe_options["include_files"].append((sp, dp))
-        for dir_path, dir_names, file_names in os.walk(sp):
+        for dir_path, _dir_names, file_names in os.walk(sp):
             for name in file_names:
                 p = os.path.join(dir_path, name)
                 rp = p[len(sp) + 1 :]

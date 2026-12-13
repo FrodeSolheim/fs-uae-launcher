@@ -39,7 +39,7 @@ class GameNameUtil(object):
         name = name.replace(">>>", " ")
         name = name.replace("<<<", " ")
         # FIXME: regular expression instead
-        for i in range(3):
+        for _i in range(3):
             name = name.replace("  ", " ")
         while name.endswith("."):
             name = name[:-1]

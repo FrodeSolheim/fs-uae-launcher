@@ -163,7 +163,7 @@ class ModelGroup(fsui.Group):
         self.sub_model_ids.clear()
         self.sub_model_titles.clear()
 
-        for i, config in enumerate(Amiga.models):
+        for _i, config in enumerate(Amiga.models):
             if config["id"] == model_id:
                 self.sub_model_ids.append("")
                 self.sub_model_titles.append(config["subtitle"])
@@ -196,7 +196,7 @@ class ModelGroup(fsui.Group):
         model_index = 0
         sub_model_index = 0
         self.sub_model_updating = True
-        for i, config in enumerate(Amiga.models_config):
+        for _i, config in enumerate(Amiga.models_config):
             if config == value:
                 # self.model_choice.set_index(i)
                 # find main model index

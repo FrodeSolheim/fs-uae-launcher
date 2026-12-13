@@ -125,7 +125,7 @@ class Config(ContextAware):
                 if not key.startswith("__implicit_"):
                     change("__changed", "1")
                     break
-            for priority, key in sorted(changed_keys):
+            for _priority, key in sorted(changed_keys):
                 # for listener in cls.config_listeners:
                 #     listener.on_config(key, cls.get(key))
 

@@ -107,7 +107,7 @@ class ArchiveUtil:
         file_sha1s = []
         file_list = []
 
-        for dummy, name, comment in names:
+        for _dummy, name, comment in names:
             _, ext = os.path.splitext(name)
             if ext:
                 self.extensions.add(ext.lower())

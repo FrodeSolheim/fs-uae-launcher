@@ -822,7 +822,7 @@ class LaunchHandler(object):
         slave_original_name = whdload_args.split(" ", 1)[0]
         slave = slave_original_name.lower()
         found_slave = False
-        for dir_path, dir_names, file_names in os.walk(dest_dir):
+        for dir_path, _dir_names, file_names in os.walk(dest_dir):
             for name in file_names:
                 if name.lower() == slave:
                     print("[WHDLOAD] Found", name)

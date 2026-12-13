@@ -45,7 +45,7 @@ class GameCubeDriver(DolphinDriver):
         # devices = self.context.input.get_devices(1, 4)
         # configure dolphin.ini
         device_count = 0
-        for i, port in enumerate(self.ports):
+        for _i, port in enumerate(self.ports):
             if port.device:
                 device_count += 1
         for i in range(device_count):

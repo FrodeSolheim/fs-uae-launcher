@@ -292,7 +292,7 @@ class PluginManager:
         self._plugins_map = {}
         self.load_plugins()
         for plugin in self._plugins:
-            for key, value in plugin.provides.items():
+            for key, _value in plugin.provides.items():
                 self._provides[key] = plugin
 
     def plugin(self, name):

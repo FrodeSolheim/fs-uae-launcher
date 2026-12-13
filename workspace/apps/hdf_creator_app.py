@@ -243,14 +243,14 @@ class HDFCreatorWindow(fsui.DialogWindow):
         print("create_hdf", f, size)
         assert size % (1024 * 1024) == 0
         block = b"\0" * 1024 * 1024
-        for i in range(size // (1024 * 1024)):
+        for _i in range(size // (1024 * 1024)):
             f.write(block)
 
     def create_rdb(self, f, size):
         print("create_rdb", f, size)
         assert size % (1024 * 1024) == 0
         block = b"\0" * 1024 * 1024
-        for i in range(size // (1024 * 1024)):
+        for _i in range(size // (1024 * 1024)):
             f.write(block)
         f.seek(0)
         f.write(b"rdsk")

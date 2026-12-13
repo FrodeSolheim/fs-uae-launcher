@@ -12,7 +12,7 @@ extensions = [".py"]
 
 temp = tempfile.NamedTemporaryFile(delete=False)
 for dir in dirs:
-    for dir_path, dir_names, file_names in os.walk(dir):
+    for dir_path, _dir_names, file_names in os.walk(dir):
         for file in file_names:
             name, ext = os.path.splitext(file)
             if ext not in extensions:

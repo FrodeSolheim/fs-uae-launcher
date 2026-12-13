@@ -38,7 +38,7 @@ class StartupScan:
         print("... database.find_local_configurations")
         local_configs = Database.get_instance().find_local_configurations()
         print("... walk configs_dir")
-        for dir_path, dir_names, file_names in os.walk(configs_dir):
+        for dir_path, _dir_names, file_names in os.walk(configs_dir):
             for file_name in file_names:
                 if not file_name.endswith(".fs-uae"):
                     continue
@@ -95,7 +95,7 @@ class StartupScan:
                 local_roms.update(file_database.find_local_roms(scan_dir))
             for scan_dir in scan_dirs:
                 print("... walk", scan_dir)
-                for dir_path, dir_names, file_names in os.walk(scan_dir):
+                for dir_path, _dir_names, file_names in os.walk(scan_dir):
                     for file_name in file_names:
                         if not file_name.lower().endswith(
                             ".rom"
@@ -134,7 +134,7 @@ class StartupScan:
     @staticmethod
     def scan_dir_for_kickstarts(scan_dir):
         file_database = FileDatabase.get_instance()
-        for dir_path, dir_names, file_names in os.walk(scan_dir):
+        for dir_path, _dir_names, file_names in os.walk(scan_dir):
             for file_name in file_names:
                 if not file_name.endswith(".rom"):
                     continue

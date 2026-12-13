@@ -129,7 +129,7 @@ class MediaListGroup(fsui.Group):
     def update_list(self):
         # items = []
         self.list_view.clear()
-        for path, sha1 in self.create_list():
+        for path, _sha1 in self.create_list():
             dir_path, name = os.path.split(path)
             if dir_path:
                 label = "{0} ({1})".format(name, dir_path)
@@ -178,7 +178,7 @@ class MediaListGroup(fsui.Group):
         print(paths)
 
         checksum_tool = ChecksumTool(self.get_window())
-        for i, path in enumerate(paths):
+        for _i, path in enumerate(paths):
             sha1 = checksum_tool.checksum(path)
             path = Paths.contract_path(path, default_dir)
 

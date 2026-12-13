@@ -219,7 +219,7 @@ class Client:
 
         def read_bytes(num):
             read_data = b""
-            for i in range(num):
+            for _i in range(num):
                 read_data = read_data + self.socket.recv(1)
             if not len(read_data) == num:
                 raise Exception("did not get {0} bytes".format(num))
@@ -657,7 +657,7 @@ class Game:
                 mem_check_data.append((client, client.mem_check[index]))
                 rnd_check_data.append((client, client.rnd_check[index]))
             check = mem_check_data[0][1]
-            for client, data in mem_check_data:
+            for _client, data in mem_check_data:
                 if check != data:
                     print("mem_check failed for frame", check_frame)
                     for c, d in mem_check_data:
@@ -667,7 +667,7 @@ class Game:
                         c.send_queued_messages()
                     raise Exception("mem check failed")
             check = rnd_check_data[0][1]
-            for client, data in rnd_check_data:
+            for _client, data in rnd_check_data:
                 if check != data:
                     print("rnd_check failed for frame", check_frame)
                     for c, d in rnd_check_data:

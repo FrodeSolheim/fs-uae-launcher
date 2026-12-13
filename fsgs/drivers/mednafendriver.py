@@ -91,7 +91,7 @@ class MednafenDriver(GameDriver):
 
             if self.options[Option.SBI_DATA]:
                 sbi_data = json.loads(self.options[Option.SBI_DATA])
-                for i, sbi_file in enumerate(sbi_data):
+                for _i, sbi_file in enumerate(sbi_data):
                     path = os.path.join(temp_dir, sbi_file["name"])
                     with open(path, "wb") as f:
                         f.write(b64decode(sbi_file["base64"]))

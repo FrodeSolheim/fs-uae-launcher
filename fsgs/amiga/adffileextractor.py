@@ -50,7 +50,7 @@ def adf_get_data_blocks(data, block, amount, ffs):
     if ffs:
         offset = 0  # For FFS disks there is no header in a data block
     filedata = b""
-    for i in range(amount):
+    for _i in range(amount):
         data_block_number = convert_big_endian(
             block[308 - c : 308 - c + AMIGA_ULONG_SIZE]
         )  # The data block numbers are stored from offset 308 backwards

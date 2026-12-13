@@ -557,7 +557,7 @@ class LauncherConfig(object):
         name = name.replace("/", "-")
         name = name.replace("\\", "-")
         name = name.replace('"', "'")
-        for i in range(3):
+        for _i in range(3):
             name = name.replace("  ", " ")
         while name.endswith("."):
             name = name[:-1]

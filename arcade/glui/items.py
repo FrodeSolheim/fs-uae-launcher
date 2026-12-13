@@ -327,7 +327,7 @@ class MenuItem(object):
             search=search, database_only=True, list_uuid=list_uuid
         ):
             item = GameItem(game)
-            for filter in filters:
+            for _filter in filters:
                 pass
                 # if not filter(game):
                 #     break
@@ -659,7 +659,7 @@ class PlatformMenuItem(MenuItem):
                     continue
                 item = PlatformItem(row[0])
                 items.append((item.sort_title, item))
-            for sort_title, item in sorted(items):
+            for _sort_title, item in sorted(items):
                 new_menu.append(item)
         return new_menu
 

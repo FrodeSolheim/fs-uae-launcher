@@ -140,7 +140,7 @@ class SaveHandler(object):
             print("[SAVES] Save dir does not exist, no need to clean up")
             return
         erase = True
-        for dir_path, dir_name, file_names in os.walk(save_dir):
+        for _dir_path, _dir_name, file_names in os.walk(save_dir):
             for file_name in file_names:
                 if file_name != "Save.ini":
                     erase = False
@@ -158,7 +158,7 @@ class SaveHandler(object):
     def cleanup_sub_dir(self, sub_dir):
         """Check if there are any files in this directory sub tree. If not,
         then remove the directory."""
-        for dir_path, dir_name, file_names in os.walk(sub_dir):
+        for _dir_path, _dir_name, file_names in os.walk(sub_dir):
             for _ in file_names:
                 # At least one file was found
                 return

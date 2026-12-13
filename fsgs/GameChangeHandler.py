@@ -20,7 +20,7 @@ class GameChangeHandler(object):
                 state_dir = state_dir[:-1]
             lstate_dir = len(state_dir)
             first_iteration = True
-            for dirpath, dir_names, file_names in os.walk(state_dir):
+            for dirpath, _dir_names, file_names in os.walk(state_dir):
                 for file_name in file_names:
                     ignore_file = False
                     if first_iteration:
@@ -96,7 +96,7 @@ class GameChangeHandler(object):
             path = path[:-1]
         lpath = len(path)
         files = {}
-        for dirpath, dirnames, filenames in os.walk(path):
+        for dirpath, _dirnames, filenames in os.walk(path):
             for filename in filenames:
                 filepath = os.path.join(dirpath, filename)
                 checksum = self.md5file(filepath)
