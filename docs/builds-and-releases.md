@@ -69,8 +69,9 @@ in its own installation (and in development mode first in the sibling
 project folders): on Linux in its own folder, where FS-UAE 3's
 Linux download puts them (`Libs/<triplet>`, the same triplet), and so also
 next to it in `/usr/bin` in a system install; on Windows in
-`Libs/x86_64-w64-mingw32`; on macOS in `FS-UAE.app` next to the launcher's
-app. In each place it looks for `fs-uae-3` before `fs-uae` (and
+`Libs/x86_64-w64-mingw32`; on macOS in `FS-UAE 3.app` next to the
+launcher's app, else in `FS-UAE.app` (FS-UAE 3's app before 3.3.0; FS-UAE
+5's is also `FS-UAE.app`). In each place it looks for `fs-uae-3` before `fs-uae` (and
 `fs-uae-device-helper-3` before `fs-uae-device-helper`), the names of an
 FS-UAE 3 that can be installed next to FS-UAE 5. FS-UAE 3 is not a plugin:
 the launcher does not look for it in the plugin folders (`plugins_dir`,

@@ -33,8 +33,9 @@ fs_uae_3_executables = {
     "fs-uae-device-helper": ["fs-uae-device-helper-3", "fs-uae-device-helper"],
 }
 
-# FS-UAE 3's app bundle on macOS.
-FS_UAE_3_NAME = "FS-UAE"
+# FS-UAE 3's app bundle on macOS, in the order looked for: FS-UAE 3.app
+# since 3.3.0 (FS-UAE 5's is FS-UAE.app), and FS-UAE.app before that.
+FS_UAE_3_APP_NAMES = ["FS-UAE 3", "FS-UAE"]
 
 # FS-UAE 3's project folders next to the launcher's in development mode,
 # where its build leaves the programs: fs-uae-3, and fs-uae checked out on
@@ -125,28 +126,33 @@ def find_executable_in_plugins_dir(name: str):
 
 def find_executable_in_own_installation(name: str):
     """Finds the executable in the launcher's own installation: on macOS in
-    the app bundle next to the launcher's (FS-UAE.app), on Windows in
-    Libs/x86_64-w64-mingw32 next to the launcher's Libs folder, and
-    elsewhere in the launcher's own folder (Libs/<triplet>, or /usr/bin in
-    a system install)."""
+    the app bundle next to the launcher's (FS-UAE 3.app, else FS-UAE.app),
+    on Windows in Libs/x86_64-w64-mingw32 next to the launcher's Libs
+    folder, and elsewhere in the launcher's own folder (Libs/<triplet>, or
+    /usr/bin in a system install)."""
     print("- Find executable in own installation")
     names = fs_uae_3_executables.get(name, [name])
     if System.macos and fsboot.is_frozen():
         if name in fs_uae_3_executables:
-            app_name = FS_UAE_3_NAME
+            app_names = FS_UAE_3_APP_NAMES
         else:
             app_name = known_executables.get(name)
-        if app_name is None:
-            return None
-        bin_dir = path.join(fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS")
+            if app_name is None:
+                return None
+            app_names = [app_name]
+        bin_dirs = [
+            path.join(fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS")
+            for app_name in app_names
+        ]
     elif System.windows:
-        bin_dir = path.join(fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET)
+        bin_dirs = [path.join(fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET)]
     else:
-        bin_dir = fsboot.executable_dir()
-    for exe_name in names:
-        exe_file = path.join(bin_dir, get_exe_name(exe_name))
-        if check_executable(exe_file):
-            return exe_file
+        bin_dirs = [fsboot.executable_dir()]
+    for bin_dir in bin_dirs:
+        for exe_name in names:
+            exe_file = path.join(bin_dir, get_exe_name(exe_name))
+            if check_executable(exe_file):
+                return exe_file
     return None
 
 
