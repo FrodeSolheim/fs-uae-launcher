@@ -14,6 +14,23 @@ from fsbc.util import Version
 from launcher.version import VERSION, base_version, is_development_version
 
 
+def find_settings_path(base_dir: str, legacy_dir: str) -> str:
+    """The settings file of the base directory base_dir (the data folder, as
+    FS-UAE 5 calls it), found as FS-UAE 5 finds it: Settings.ini at the top
+    if it exists, otherwise Settings.ini in legacy_dir (the Data folder,
+    where FS-UAE Launcher kept it before 3.3.0) if that exists, otherwise
+    Settings.ini at the top, created when it is first saved. Existing files
+    are not moved, so the launcher and FS-UAE 5 share one file whichever of
+    them made it."""
+    top = os.path.join(base_dir, "Settings.ini")
+    if os.path.exists(top):
+        return top
+    legacy = os.path.join(legacy_dir, "Settings.ini")
+    if os.path.exists(legacy):
+        return legacy
+    return top
+
+
 class Settings(object):
     _instance = None
 
@@ -108,7 +125,8 @@ class SettingsProvider:
         if not path:
             if verbose:
                 print("[SETTINGS] No settings path specified")
-            path = os.path.join(fsboot.base_dir(), "Data", "Settings.ini")
+            base_dir = fsboot.base_dir()
+            path = find_settings_path(base_dir, os.path.join(base_dir, "Data"))
             if verbose:
                 print("[SETTINGS] Using default", path)
         if os.path.exists(path):

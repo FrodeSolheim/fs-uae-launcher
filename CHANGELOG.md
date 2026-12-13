@@ -26,6 +26,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The log files are FS-UAE-Launcher.log.txt and FS-UAE-Arcade.log.txt (was fs-uae-launcher.log.txt and fs-uae-arcade.log.txt), named as FS-UAE's.
 - Taken screenshots go to FS-UAE in the Pictures folder by default (was Screenshots in the Documents folder), as FS-UAE's.
 - Settings.ini is saved by merging the changed settings into the file on disk, keeping what other programs wrote there, and is not written over when it cannot be read.
+- Settings.ini is found as FS-UAE 5 finds it: Settings.ini at the top of the base directory if it exists, otherwise Data/Settings.ini if that exists, otherwise a new Settings.ini at the top (was always Data/Settings.ini). An existing file is not moved, so FS-UAE Launcher and FS-UAE 5 share their settings in a folder they both use.
 - Updated the bundled Python packages (PyInstaller 6.22, Pillow 13, PyObjC 13.1 and others). PyQt6 stays at 6.9, so that macOS 12 and glibc 2.28 are still supported.
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.

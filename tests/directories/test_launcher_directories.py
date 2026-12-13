@@ -81,7 +81,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             "logs_dir": "Cache/Logs",
             "data_dir": "Data",
             "plugins_dir": "System",
-            "settings_file": "Data/Settings.ini",
+            "settings_file": "Settings.ini",
         }
         self.assertEqual(
             {key: dirs[key] for key in expected},
@@ -118,6 +118,25 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         self.assert_folders(dirs, base)
         self.assertTrue((base / "Kickstarts").is_dir())
         self.assertFalse((self.home / "FS-UAE").exists())
+
+    def test_settings_ini_in_data_still(self) -> None:
+        base = self.home / "FS-UAE"
+        (base / "Data").mkdir(parents=True)
+        (base / "Data/Settings.ini").write_text("[settings]\n", "UTF-8")
+
+        dirs = self.list_dirs()
+
+        self.assertEqual(dirs["settings_file"], str(base / "Data/Settings.ini"))
+
+    def test_settings_ini_at_the_top_before_data(self) -> None:
+        base = self.home / "FS-UAE"
+        (base / "Data").mkdir(parents=True)
+        (base / "Data/Settings.ini").write_text("[settings]\n", "UTF-8")
+        (base / "Settings.ini").write_text("[settings]\n", "UTF-8")
+
+        dirs = self.list_dirs()
+
+        self.assertEqual(dirs["settings_file"], str(base / "Settings.ini"))
 
     def test_home_fs_uae_before_documents(self) -> None:
         base = self.home / "FS-UAE"

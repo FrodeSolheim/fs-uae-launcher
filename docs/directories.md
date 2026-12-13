@@ -33,12 +33,19 @@ FS-UAE Launcher uses the first of these:
 | `Controllers` | Controller configurations |
 | `Themes` | Themes |
 | `Cache` | The cache, and log files in `Cache/Logs` |
-| `Data` | `Settings.ini`, the databases and the game images |
+| `Data` | The databases and the game images (and `Settings.ini` before 3.3.0) |
 | `System` | Plugins (also looked for in `Plugins` and `Data/Plugins`) |
 
 FS-UAE Launcher's own folders (`Covers`, `Titles`, `Screenshots`,
 `Downloads`) are in the base directory too, and so are `WHDLoad.key` and
-`WHDLoad.prefs`. FS-UAE 3 is not a plugin: it is looked for only in FS-UAE
+`WHDLoad.prefs`.
+
+The settings file is `Settings.ini` in the base directory, found as FS-UAE 5
+finds it: `Settings.ini` at the top if it exists, otherwise
+`Data/Settings.ini` (where it was before 3.3.0) if that exists, otherwise a
+new `Settings.ini` at the top. An existing file is not moved, so FS-UAE
+Launcher and FS-UAE 5 share one file in a folder they both use
+(`find_settings_path` in `fsbc/settings.py`). FS-UAE 3 is not a plugin: it is looked for only in FS-UAE
 Launcher's own installation (see `builds-and-releases.md`).
 
 A `[directories]` section in a `Portable.ini` in the base directory can
