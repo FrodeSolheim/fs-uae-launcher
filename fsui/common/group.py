@@ -9,8 +9,16 @@ class Group(object):
             self._window = parent._window
         self.position = (0, 0)
         self.__visible = True
-        # FIXME
-        # parent.destroyed.connect(self.on_destroy)
+        # A group has no Qt widget of its own: on_destroy runs when its container is destroyed.
+        # The connection holds the group weakly, so that it does not keep the group alive.
+        group = weakref.ref(self)
+
+        def container_destroyed(*_):
+            destroyed_group = group()
+            if destroyed_group is not None:
+                destroyed_group.on_destroy()
+
+        self.get_container().destroyed.connect(container_destroyed)
 
     @property
     def parent(self):
