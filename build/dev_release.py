@@ -162,7 +162,7 @@ def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
         f"The source tarball is fs-uae-launcher-{version}.tar.xz (the "
         '"Source code" archives are of the commit, without the files make '
         "dist adds). fs-uae-launcher.spec, fs-uae-launcher.dsc and "
-        "fs-uae-launcher-debian.tar.xz are for the OBS packages in "
+        "debian.tar.xz are for the OBS packages in "
         "home:FrodeSolheim:dev."
     )
     return version, notes

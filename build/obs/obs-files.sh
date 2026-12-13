@@ -14,7 +14,8 @@
 #   the source tarball and DEBTRANSFORM-FILES-TAR the debian folder, and debtransform makes the
 #   Debian source package from them when OBS builds (fs-uae-launcher_<package version>.orig.tar.gz
 #   and .debian.tar.gz).
-# - fs-uae-launcher-debian.tar.xz, the tarball's debian folder.
+# - debian.tar.xz, the tarball's debian folder. The name matters: OBS runs debtransform only when
+#   a source file's name starts with "debian.".
 #
 # The OBS package fetches the three files with its source services (download_url) and the tarball
 # named in the spec (download_files), when the dist workflow triggers them (see
@@ -54,20 +55,20 @@ awk '
     { skip = 0 }
     /^$/ && !done {
         print "DEBTRANSFORM-TAR: " tarball
-        print "DEBTRANSFORM-FILES-TAR: fs-uae-launcher-debian.tar.xz"
+        print "DEBTRANSFORM-FILES-TAR: debian.tar.xz"
         done = 1
     }
     { print }
     END {
         if (!done) {
             print "DEBTRANSFORM-TAR: " tarball
-            print "DEBTRANSFORM-FILES-TAR: fs-uae-launcher-debian.tar.xz"
+            print "DEBTRANSFORM-FILES-TAR: debian.tar.xz"
         }
     }
 ' tarball="$TARBALL_NAME" "fs-uae-launcher_$PACKAGE_VERSION-0.dsc" \
     > "$OUTPUT_DIR/fs-uae-launcher.dsc"
 
-(cd "$SOURCE_DIR" && tar cfJ "$OUTPUT_DIR/fs-uae-launcher-debian.tar.xz" debian)
+(cd "$SOURCE_DIR" && tar cfJ "$OUTPUT_DIR/debian.tar.xz" debian)
 cp "$SOURCE_DIR/fs-uae-launcher.spec" "$OUTPUT_DIR/fs-uae-launcher.spec"
-echo "Made fs-uae-launcher.spec, fs-uae-launcher.dsc and fs-uae-launcher-debian.tar.xz for" \
+echo "Made fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz for" \
     "$TARBALL_NAME ($PACKAGE_VERSION) in $OUTPUT_DIR"

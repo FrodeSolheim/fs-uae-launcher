@@ -195,7 +195,8 @@ of the dist workflow):
 - `fs-uae-launcher.dsc`, for OBS's debtransform, which makes the Debian
   source package when OBS builds: `DEBTRANSFORM-TAR` names the source
   tarball and `DEBTRANSFORM-FILES-TAR` the `debian` folder.
-- `fs-uae-launcher-debian.tar.xz`, the tarball's `debian` folder.
+- `debian.tar.xz`, the tarball's `debian` folder. The name matters: OBS
+  runs debtransform only when a source file's name starts with `debian.`.
 
 The OBS package has a `_service` file whose source services fetch the three
 files (`download_url`) and then the tarball that the spec names
@@ -211,7 +212,7 @@ rebuilds from it. For `home:FrodeSolheim:dev`:
     <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/fs-uae-launcher.dsc</param>
   </service>
   <service name="download_url">
-    <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/fs-uae-launcher-debian.tar.xz</param>
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-launcher/releases/download/dev/debian.tar.xz</param>
   </service>
   <service name="download_files"/>
 </services>

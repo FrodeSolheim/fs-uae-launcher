@@ -14,7 +14,7 @@ for the artifact. The release files are:
 - the source tarball, fs-uae-launcher-<version>.tar.xz, from the artifact
   named "source";
 - the files the OBS packages are built from besides the source tarball,
-  fs-uae-launcher.spec, fs-uae-launcher.dsc and fs-uae-launcher-debian.tar.xz,
+  fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz,
   from the artifact named "obs" (build/obs/obs-files.sh).
 
 They are copied to the output directory (which must not exist or be empty),
@@ -56,7 +56,7 @@ PLATFORMS = [
 ]
 SOURCE_ARTIFACT = "source"
 OBS_ARTIFACT = "obs"
-OBS_FILES = ["fs-uae-launcher.spec", "fs-uae-launcher.dsc", "fs-uae-launcher-debian.tar.xz"]
+OBS_FILES = ["fs-uae-launcher.spec", "fs-uae-launcher.dsc", "debian.tar.xz"]
 CHECKSUMS = "SHA256SUMS"
 # What the archives of the dev pre-release have in their names instead of
 # the version.
