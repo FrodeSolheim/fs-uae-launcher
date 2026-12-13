@@ -107,11 +107,11 @@ class FSUAE(object):
         height = LauncherConfig.get("window_height") or LauncherSettings.get("window_height")
         try:
             width = int(width)
-        except:
+        except Exception:
             width = 960
         try:
             height = int(height)
-        except:
+        except Exception:
             height = 540
         from launcher.ui.launcherwindow import LauncherWindow
 

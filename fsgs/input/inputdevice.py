@@ -200,7 +200,7 @@ class InputDevice(object):
         print(config_name in configs)
         try:
             path = configs[config_name]
-        except KeyError:
+        except KeyError as e:
             # traceback.print_stack()
             print(
                 "no config file found for",
@@ -211,7 +211,9 @@ class InputDevice(object):
             # raise InputDeviceNotFoundException(
             #         "no config found for " + repr(self.sdl_name))
             if platform:
-                raise MissingPlatformSupportException("no config found for " + repr(self.sdl_name))
+                raise MissingPlatformSupportException(
+                    "no config found for " + repr(self.sdl_name)
+                ) from e
             else:
                 return
         cp = ConfigParser()

@@ -107,8 +107,8 @@ def stream_from_zip(path, name):
     try:
         zf = zipfile.ZipFile(workspace.path.host(path))
         return zf.open(name, "r")
-    except (FileNotFoundError, IsADirectoryError, KeyError):
-        raise LookupError(name)
+    except (FileNotFoundError, IsADirectoryError, KeyError) as e:
+        raise LookupError(name) from e
 
 
 def icon_from_zip(path, icon_name):

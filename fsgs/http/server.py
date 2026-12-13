@@ -172,8 +172,8 @@ def get_instance_handler(request, session_id, instance_id):
     configure_session(request, session_id)
     try:
         instance = instances[instance_id]
-    except KeyError:
-        raise ClientError("Instance not found", code=404)
+    except KeyError as e:
+        raise ClientError("Instance not found", code=404) from e
     return {"instance_id": instance.uuid, "state": instance.state}
 
 
@@ -181,8 +181,8 @@ def put_instance_handler(request, session_id, instance_id):
     configure_session(request, session_id)
     try:
         instance = instances[instance_id]
-    except KeyError:
-        raise ClientError("Instance not found", code=404)
+    except KeyError as e:
+        raise ClientError("Instance not found", code=404) from e
     if request.params.state:
         ins = instance
         old = instance.state
@@ -202,8 +202,8 @@ def delete_instance_handler(request, session_id, instance_id):
     configure_session(request, session_id)
     try:
         instance = instances[instance_id]
-    except KeyError:
-        raise ClientError("Instance not found", code=404)
+    except KeyError as e:
+        raise ClientError("Instance not found", code=404) from e
     if instance.state != instance.STATE_FINALIZED:
         raise ClientError("Excepted FINALIZED state")
     instance.destroy()

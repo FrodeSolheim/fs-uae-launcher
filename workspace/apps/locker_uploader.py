@@ -207,14 +207,14 @@ class LockerUploaderTask(Task):
         while True:
             try:
                 result = self.client.post("/api/locker-upload-check", data=string_io.getvalue())
-            except OGDClient.ForbiddenError:
+            except OGDClient.ForbiddenError as e:
                 raise Task.Failure(
                     gettext(
                         "OpenRetro Locker is not enabled for your user. "
                         "It may be available only to a few select beta "
                         "users."
                     )
-                )
+                ) from e
             except OGDClient.NonRetryableHTTPError as e:
                 raise e
             except Exception:

@@ -525,12 +525,12 @@ class GameContext(object):
             parent_database = self.fsgs.game_database(parent_database_name)
             try:
                 parent_doc = parent_database.get_game_values(game_uuid=doc.get("parent_uuid", ""))
-            except LookupError:
+            except LookupError as e:
                 raise IncompleteGameException(
                     "Could not find parent {0} of game {1}".format(
                         doc.get("parent_uuid", ""), doc.get("game_uuid")
                     )
-                )
+                ) from e
             parent_doc.update(doc)
             doc = parent_doc
         return doc

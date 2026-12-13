@@ -215,7 +215,7 @@ class MameDriver(GameDriver):
         try:
             # self.args.extend(["-rompath", self.bios_dir()])
             rom_path = rom_path + ";" + self.mame_get_bios_dir()
-        except:
+        except Exception:
             pass
         # rom_path = rom_path + ";" + os.path.dirname(self.get_game_file())
 

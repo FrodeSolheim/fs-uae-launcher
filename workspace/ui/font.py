@@ -16,5 +16,5 @@ class Font(fsui.Font):
         path = os.path.join(fsboot.base_dir(), "Workspace", "Fonts", name)
         try:
             return open(path, "rb")
-        except FileNotFoundError:
-            raise NotImplementedError()
+        except FileNotFoundError as e:
+            raise NotImplementedError() from e

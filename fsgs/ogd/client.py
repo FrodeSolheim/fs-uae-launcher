@@ -154,8 +154,8 @@ class LoginTask(Task):
                 Settings.instance()["device_id"],
                 get_device_name(),
             )
-        except UnauthorizedError:
-            raise Task.Failure("Wrong e-mail address or password")
+        except UnauthorizedError as e:
+            raise Task.Failure("Wrong e-mail address or password") from e
 
         Settings.instance()["database_username"] = result["username"]
         Settings.instance()["database_email"] = result["email"]

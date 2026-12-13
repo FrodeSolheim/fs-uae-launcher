@@ -19,7 +19,7 @@ class ROMManager(object):
             return
         try:
             st = os.stat(path)
-        except:
+        except Exception:
             log_function("Error stat-ing file {0}".format(repr(path)))
             return
         size = st.st_size
@@ -54,8 +54,8 @@ class ROMManager(object):
         key_archive = Archive(key_path)
         try:
             f2 = key_archive.open(key_path)
-        except Exception:
-            raise Exception("did not find rom.key to decrypt ROM with")
+        except Exception as e:
+            raise Exception("did not find rom.key to decrypt ROM with") from e
         print("using key file", key_path)
         # if not os.path.exists(key_file):
         #     raise Exception("did not find rom.key to decrypt ROM with")

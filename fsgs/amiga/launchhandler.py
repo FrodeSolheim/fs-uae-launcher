@@ -266,10 +266,10 @@ class LaunchHandler(object):
                     stream = self.fsgs.file.open(src)
                     if stream is None:
                         raise FileNotFoundError(src)
-                except FileNotFoundError:
+                except FileNotFoundError as e:
                     raise TaskFailure(
                         gettext("Cannot find required ROM file: {name}".format(name=repr(org_src)))
-                    )
+                    ) from e
             with open(dest, "wb") as f:
                 if stream:
                     print("[ROM] From stream => {}".format(dest))
@@ -981,7 +981,7 @@ class LaunchHandler(object):
         except _Cancelled:
             return False
         except (whdloadsupport.WHDLoadSupportError, ValueError) as e:
-            raise TaskFailure(str(e))
+            raise TaskFailure(str(e)) from e
         for rel_path, data in files.items():
             path = os.path.join(dest_dir, *rel_path.split("/"))
             os.makedirs(os.path.dirname(path), exist_ok=True)

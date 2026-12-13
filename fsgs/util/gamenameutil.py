@@ -427,7 +427,7 @@ class GameNameUtil(object):
             try:
                 add_words = normalize_words[word]
                 print(" - replacement", word, "=>", add_words)
-            except:
+            except Exception:
                 add_words = [word]
 
             for add_word in add_words:
