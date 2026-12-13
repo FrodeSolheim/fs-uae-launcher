@@ -17,7 +17,6 @@ from fsgs.Database import Database
 
 # from numpy import array, float32
 from fsgs.platform import PlatformHandler
-from fsgs.util.gamenameutil import GameNameUtil
 
 from .errordialog import show_exception
 from .font import BitmapFont
@@ -1167,8 +1166,6 @@ class GameItem(MenuItem):
 
     @memoize
     def get_image_path(self):
-        cmp_name = GameNameUtil.create_cmpname(self.name)
-
         # FIXME: FIXME: DISABLED TEMPORARILY
         # FIXME: USING 512-size only for now
 

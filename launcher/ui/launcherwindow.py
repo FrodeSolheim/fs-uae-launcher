@@ -342,7 +342,6 @@ class LauncherWindow(WindowWithTabs):
             screenshots_panel_width = (Constants.SCREEN_SIZE[0] + 22) * num_screenshots - 22 + 22
             self.screenshots_panel.set_min_width(screenshots_panel_width)
         if width > CONFIGURATIONS_PANEL_WIDTH_THRESHOLD_2:
-            configurations_width = SCREENSHOT_WIDTH * 3 + SCREENSHOT_SPACING * 2 + MARGIN
             self.configurations_panel.set_min_width(CONFIGURATIONS_PANEL_WIDTH_2)
         else:
             self.configurations_panel.set_min_width(CONFIGURATIONS_PANEL_WIDTH_1)

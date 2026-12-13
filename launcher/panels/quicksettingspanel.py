@@ -112,12 +112,9 @@ class QuickSettingsPanel(fsui.Panel):
         quick_settings = fsgc.settings[Option.QUICK_SETTINGS_OPTIONS]
         for option in quick_settings.split(","):
             option = option.strip().lower()
-            if "[" in option:
-                # For future use of e.g.:
-                # option1[platform1,platform2],option2[platform,...]
-                option, platforms = option.split("[", 1)
-            else:
-                platforms = []
+            # For future use of e.g.:
+            # option1[platform1,platform2],option2[platform,...]
+            option = option.split("[", 1)[0]
             if option in options:
                 try:
                     self.add_option(option)

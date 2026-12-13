@@ -150,7 +150,6 @@ class MednafenDriver(GameDriver):
         return None, None
 
     def mednafen_configure(self, f):
-        pfx = self.mednafen_system_prefix()
         self.configure_audio(f)
         self.configure_input(f)
         self.configure_video(f)

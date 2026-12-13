@@ -388,7 +388,7 @@ class ADFFile(object):
 
         for i, bn in enumerate(file_blocks_2):
             self.block_usage[bn].append(
-                "data block #{0} for file {1}".format(i + 1, file_info.path, bn)
+                "data block #{0} for file {1}".format(i + 1, file_info.path)
             )
 
     def _parse_directory(self, path: str, block_number: int) -> None:

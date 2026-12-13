@@ -82,7 +82,6 @@ class MameDriver(GameDriver):
         self.mame_prepare()
 
     def create_mame_layout(self):
-        paths = self.emulator_skin_paths()
         artwork = os.path.join(self.cwd.path, "artwork", self.romset)
         if not os.path.exists(artwork):
             os.makedirs(artwork)
@@ -287,7 +286,7 @@ class MameDriver(GameDriver):
             # Data/MAME/Cheat/cheat.7z not found, trying plugin instead.
             cheats_file_path = self.cheats_file("MAME/cheat.7z")
         if cheats_file_path:
-            print("[MAME] Using cheats file:".format(cheats_file_path))
+            print("[MAME] Using cheats file:", cheats_file_path)
             self.emulator.args.extend(["-cheatpath", cheats_file_path[:-3]])  # Stripping .7z
             self.emulator.args.extend(["-cheat"])
         else:

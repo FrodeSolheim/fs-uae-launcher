@@ -34,7 +34,7 @@ def workspace_open(path, args=None):
 
     if path in ["C:Python", "Python"]:
         print(sys.executable)
-        p = subprocess.Popen([sys.executable, "run.py", "Python"] + args)
+        subprocess.Popen([sys.executable, "run.py", "Python"] + args)
     elif path in ["C:FS-UAE", "FS-UAE", "SYS:System/FS-UAE"]:
         # FIXME: Spawn via "FS-UAE Launcher" instead, respecting Launcher
         # settings, etc.
