@@ -19,7 +19,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
 - WHDLoad games run with WHDLoad 19.2 (was 18.5) unless their configuration chooses another version.
-- lhafile 0.4.1 (was 0.3.1): names in .lha archives have / between directories on Windows too.
+- lhafile 0.4.1 (was 0.3.1): names in .lha archives have / between directories on Windows too. The Linux packages need python3-lhafile 0.4.1 or newer, and Python 3.10 or newer.
 - Every HTTP request (openretro.org, downloads, update check, net play, FS-UAE Arcade's images) sends the user agent FS-UAE-Launcher/<version> (<operating system>; <architecture>), such as FS-UAE-Launcher/3.3.0 (Linux; x86-64), the same form as FS-UAE 5's (was python-requests/<version>).
 - The Linux and Windows downloads are laid out like FS-UAE 5's: start Launcher (Linux) or Launcher.exe (Windows) at the top of the folder. The program and its libraries are in `Libs/<triplet>`: `Libs/x86_64-linux-gnu`, `Libs/aarch64-linux-gnu` or `Libs/x86_64-pc-windows-msvc` (was `<os>/<arch>`, for example Windows/x86-64), with PyInstaller's libraries in `_internal`. As FS-UAE 5's, the archives have no top folder.
 - FS-UAE is no longer a plugin: the launcher finds FS-UAE 3 only in its own installation. Unpack the FS-UAE 3 download of the same version into the launcher's folder (Linux and Windows; it is then in the launcher's `Libs/<triplet>` on Linux, `Libs/x86_64-w64-mingw32` on Windows), or put FS-UAE.app next to the launcher's app (macOS); a system install finds it next to the launcher in /usr/bin. fs-uae-3 is found before fs-uae. FS-UAE 3 in the Plugins or System folder, or in an FS-UAE folder next to the launcher's, is not found any more.

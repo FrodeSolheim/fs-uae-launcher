@@ -34,10 +34,11 @@ BuildArch: noarch
 Vendor: Frode Solheim <frode@solheim.dev>
 Requires: fs-uae
 Requires: python3-qt5
-Requires: python3-lhafile
+Requires: python3-lhafile >= 0.4.1
 Requires: python3-requests
 Requires: python3-setuptools
-BuildRequires: python3-devel
+BuildRequires: python3-devel >= 3.10
+BuildRequires: python3-lhafile >= 0.4.1
 BuildRequires: python3-setuptools
 
 %if 0%{?suse_version}

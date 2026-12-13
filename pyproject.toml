@@ -3,7 +3,8 @@ name = "fs-uae-launcher-3"
 version = "3.3.0"
 description = "FS-UAE Launcher"
 readme = "README.md"
-requires-python = ">=3.12"
+# The oldest Python the Linux packages run on: Ubuntu 22.04's (docs/compiling.md).
+requires-python = ">=3.10"
 dependencies = [
     "lhafile>=0.4.1",
     "macholib>=1.16.3",
@@ -34,7 +35,7 @@ dev = [
 line-length = 79
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py310"
 # fsgameutil is a copy of FS-UAE's (fsgameutil/SOURCE), formatted there.
 exclude = [".venv", "attic", "amitools", "fsgameutil", "oyoyo"]
 line-length = 79

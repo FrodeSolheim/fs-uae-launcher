@@ -13,6 +13,24 @@ be incorporated into this document include:
 - PyOpenGL is now an external dependency (for FS-UAE Arcade).
 - Pyinstaller is now used to bundle together the app (instead of cx_Freeze).
 
+## Python version and tests
+
+The launcher runs on Python 3.10 or newer: the Linux packages (OBS) use the
+distribution's own Python, and the oldest they are built for is Ubuntu 22.04's
+3.10 (Debian 12 has 3.11). The downloads bundle a newer Python
+(`.python-version`). So the code must not use anything newer than 3.10, also
+in `fsgameutil` (a copy of FS-UAE's, which is checked for 3.10 there). Raise
+the minimum (`requires-python` and ruff's `target-version` in `pyproject.toml`,
+`debian/control`, `fs-uae-launcher.spec`, `.github/workflows/tests.yml`) when
+Ubuntu 22.04 leaves the OBS builds.
+
+`tests/run.py` compiles every Python file and runs the unit tests; the tests
+workflow runs it on Python 3.10 and on the downloads' Python:
+
+    uv run --locked python tests/run.py
+    UV_PYTHON=3.10 UV_PROJECT_ENVIRONMENT=.venv-3.10 \
+        uv run --locked python tests/run.py
+
 ## Running without installing
 
 You can run fs-uae launcher from the source directory as long as the
