@@ -24,8 +24,15 @@ the minimum (`requires-python` and ruff's `target-version` in `pyproject.toml`,
 `debian/control`, `fs-uae-launcher.spec`, `.github/workflows/tests.yml`) when
 Ubuntu 22.04 leaves the OBS builds.
 
-`tests/run.py` compiles every Python file and runs the unit tests; the tests
-workflow runs it on Python 3.10 and on the downloads' Python:
+The code is formatted and checked with ruff, the same version and settings as
+FS-UAE's (`pyproject.toml`); the tests workflow checks it too:
+
+    uv run ruff format
+    uv run ruff check
+
+`tests/run.py` compiles every Python file, imports every module and runs the
+unit tests; the tests workflow runs it on Python 3.10 and on the downloads'
+Python:
 
     uv run --locked python tests/run.py
     UV_PYTHON=3.10 UV_PROJECT_ENVIRONMENT=.venv-3.10 \
