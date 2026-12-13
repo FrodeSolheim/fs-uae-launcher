@@ -26,8 +26,8 @@ def os_x_set_system_ui_mode(mode, option):
 
     bundle = NSBundle.bundleWithPath_("/System/Library/Frameworks/Carbon.framework")
     objc.loadBundleFunctions(bundle, globals(), (("SetSystemUIMode", b"III", ""),))
-    # noinspection PyUnresolvedReferences
-    SetSystemUIMode(mode, option)
+    # Put in globals() by loadBundleFunctions.
+    SetSystemUIMode(mode, option)  # noqa: F821
 
 
 def main():
