@@ -1,9 +1,8 @@
-from typing import Tuple
 import warnings
+from typing import Tuple
 
 from fsui.common.layout import Layout
-from fsui.qt import QPoint
-from fsui.qt import Qt, QObject, QFontMetrics, QWidget, QPalette
+from fsui.qt import QFontMetrics, QObject, QPalette, QPoint, Qt, QWidget
 from fsui.qt.Color import Color
 from fsui.qt.DrawingContext import Font
 from fsui.qt.signal import Signal
@@ -166,7 +165,7 @@ class Widget(QObject):
         return self._window()
 
     def get_window(self):
-        warnings.warn("use window property instead", DeprecationWarning)
+        warnings.warn("use window property instead", DeprecationWarning, stacklevel=2)
         # noinspection PyCallingNonCallable
         return self._window()
 

@@ -6,8 +6,8 @@ from fsgs.input.keyboard import Keyboard
 
 class InputMapper(object):
     def __init__(self, port, mapping, multiple=True):
-        self.port = port  # type: Port
-        self.device = port.device  # type: Device
+        self.port: Port = port
+        self.device: Device = port.device
         self.mapping = mapping
         self.multiple = multiple
         print(
@@ -24,9 +24,7 @@ class InputMapper(object):
         #     return
         if not self.device:
             return
-        config = self.device.configure(
-            self.port.mapping_name, multiple=self.multiple
-        )
+        config = self.device.configure(self.port.mapping_name, multiple=self.multiple)
         # print(config)
         print("mapping:", self.mapping)
         for native_button, game_button in config.items():

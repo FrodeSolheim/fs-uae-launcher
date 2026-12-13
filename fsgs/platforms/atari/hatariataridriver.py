@@ -99,18 +99,14 @@ class HatariAtariDriver(GameDriver):
             original_floppies.append(self.config["floppy_drive_0"])
         floppies = []
         for p in original_floppies:
-            dest_path = os.path.join(
-                self.floppies_dir.path, os.path.basename(p)
-            )
+            dest_path = os.path.join(self.floppies_dir.path, os.path.basename(p))
             self.files.add(dest_path, source=p)
             floppies.append(dest_path)
         self.floppies = floppies
 
     def prepare_tos(self):
         tos_file = self.helper.tos_file()
-        self.files.add(
-            self.tos_file.path, sha1=tos_file.sha1, description=tos_file.name
-        )
+        self.files.add(self.tos_file.path, sha1=tos_file.sha1, description=tos_file.name)
 
     def write_config_file(self, f):
         f.write("[Screen]\n")
@@ -148,13 +144,9 @@ class HatariAtariDriver(GameDriver):
         num_floppy_drives = 2
         inserted_floppies = self.floppies[:num_floppy_drives]
         if len(inserted_floppies) > 0:
-            f.write(
-                "szDiskAFileName = {path}\n".format(path=inserted_floppies[0])
-            )
+            f.write("szDiskAFileName = {path}\n".format(path=inserted_floppies[0]))
         if len(inserted_floppies) > 1:
-            f.write(
-                "szDiskBFileName = {path}\n".format(path=inserted_floppies[1])
-            )
+            f.write("szDiskBFileName = {path}\n".format(path=inserted_floppies[1]))
 
         f.write("[ROM]\n")
         f.write("szTosImageFileName = {}\n".format(self.tos_file.path))
@@ -226,9 +218,7 @@ class HatariAtariDriver(GameDriver):
         orig_scale_y = orig_scale_x
         print("org_scale = ", orig_scale_x, orig_scale_y)
         offset_x = -(sx + (sw / 2.0) - ATARI_WIDTH / 2.0) / (ATARI_WIDTH / 2.0)
-        offset_y = -(sy + (sh / 2.0) - ATARI_HEIGHT / 2.0) / (
-            ATARI_HEIGHT / 2.0
-        )
+        offset_y = -(sy + (sh / 2.0) - ATARI_HEIGHT / 2.0) / (ATARI_HEIGHT / 2.0)
         hz = scale_x / orig_scale_x
         vz = scale_y / orig_scale_y
         print("horizontal zoom:", hz / 100000000.0)

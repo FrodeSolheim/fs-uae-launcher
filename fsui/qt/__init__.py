@@ -1,19 +1,21 @@
-import traceback
 import queue
+import traceback
 
-from fsui.res import gettext
-from fsui.qt.qt import (
-    init_qt,
-    QGuiApplication,
-    QEvent,
-    QObject,
-    QCoreApplication,
-    QTimer,
-    QMessageBox,
-    QCursor,
-    open_folder as open_folder,
-)
 from fsui.qt.qt import *
+from fsui.qt.qt import (
+    QCoreApplication,
+    QCursor,
+    QEvent,
+    QGuiApplication,
+    QMessageBox,
+    QObject,
+    QTimer,
+    init_qt,
+)
+from fsui.res import gettext
+
+# isort: split
+# fsui.qt.helpers imports QWidget from this module, so after fsui.qt.qt's names.
 from fsui.qt.helpers import QParent
 
 

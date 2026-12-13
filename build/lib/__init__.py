@@ -39,9 +39,7 @@ class PackageInformation:
 
     @property
     def macos_bundle_id(self) -> str:
-        return self.values.get(
-            "PACKAGE_BUNDLE_ID", self.values.get("PACKAGE_MACOS_BUNDLE_ID", "")
-        )
+        return self.values.get("PACKAGE_BUNDLE_ID", self.values.get("PACKAGE_MACOS_BUNDLE_ID", ""))
 
     @property
     def display_name(self) -> str:
@@ -64,8 +62,8 @@ class PackageInformation:
 
     @property
     def version(self) -> str:
-        """The version of the build (build/version.py), such as 3.2.36, or
-        3.2.36-dev.20261126T1656+gb96cb28950 for a development build."""
+        """The version of the build (build/version.py), such as 3.3.0, or
+        3.3.0-dev.20261126T1656+gb96cb28950 for a development build."""
         if self._version is None:
             from build import version as build_version
 
@@ -260,9 +258,9 @@ def shell(cmd: str, censor: bool = False) -> str:
         print("Running command (censored)")
     else:
         print(cmd)
-    return subprocess.run(
-        cmd, shell=True, check=True, stdout=subprocess.PIPE
-    ).stdout.decode("UTF-8")
+    return subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE).stdout.decode(
+        "UTF-8"
+    )
 
 
 def buildDmg():

@@ -36,9 +36,7 @@ class LanguageSettingsPage(SettingsPage):
         )
         self.layout.add(fsui.MultiLineLabel(self, information, 640))
 
-        label = fsui.Label(
-            self, "You can help translate FS-UAE on crowdin.net:"
-        )
+        label = fsui.Label(self, "You can help translate FS-UAE on crowdin.net:")
         self.layout.add(label, margin_top=20)
         label = fsui.URLLabel(
             self,
@@ -59,9 +57,7 @@ class LanguageSettingChoice(fsui.Choice):
         for label, language_key, icon_name in LANGUAGE_ITEMS:
             self.add_item(
                 label,
-                fsui.Image(
-                    "workspace:res/16x16/flag-{0}.png".format(icon_name)
-                ),
+                fsui.Image("workspace:res/16x16/flag-{0}.png".format(icon_name)),
             )
             if language_key == selected_language:
                 selected_index = k

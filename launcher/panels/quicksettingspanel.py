@@ -112,12 +112,9 @@ class QuickSettingsPanel(fsui.Panel):
         quick_settings = fsgc.settings[Option.QUICK_SETTINGS_OPTIONS]
         for option in quick_settings.split(","):
             option = option.strip().lower()
-            if "[" in option:
-                # For future use of e.g.:
-                # option1[platform1,platform2],option2[platform,...]
-                option, platforms = option.split("[", 1)
-            else:
-                platforms = []
+            # For future use of e.g.:
+            # option1[platform1,platform2],option2[platform,...]
+            option = option.split("[", 1)[0]
             if option in options:
                 try:
                     self.add_option(option)
@@ -130,9 +127,7 @@ class QuickSettingsPanel(fsui.Panel):
         hori_layout = fsui.HorizontalLayout()
         hori_layout.add_spacer(expand=True)
         self.platform_settings_button = fsui.Button(self, "Platform Settings")
-        self.platform_settings_button.activated.connect(
-            self.on_platform_settings_button
-        )
+        self.platform_settings_button.activated.connect(self.on_platform_settings_button)
         hori_layout.add(self.platform_settings_button, margin=10)
         self.layout.add(hori_layout, fill=True)
 
@@ -145,9 +140,7 @@ class QuickSettingsPanel(fsui.Panel):
         hori_layout.add(self.monitor_button, fill=True, margin_right=10)
         if False:
             self.fullscreen_mode_button = FullscreenModeButton(self)
-            hori_layout.add(
-                self.fullscreen_mode_button, fill=True, margin_right=10
-            )
+            hori_layout.add(self.fullscreen_mode_button, fill=True, margin_right=10)
         self.layout.add_spacer(10)
 
         ConfigBehavior(self, [Option.PLATFORM])
@@ -157,9 +150,7 @@ class QuickSettingsPanel(fsui.Panel):
         panel = fsui.Panel(self)
         panel.layout = fsui.VerticalLayout()
         panel.layout.add(
-            OptionUI.create_group(
-                panel, option, text, thin=True, help_button=False
-            ),
+            OptionUI.create_group(panel, option, text, thin=True, help_button=False),
             fill=True,
         )
         self.layout.add(panel, fill=True, margin=10)

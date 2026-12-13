@@ -12,13 +12,9 @@ TIMER_INTERVAL = 100
 class ScanDialog(fsui.Window):
     @classmethod
     def refresh_game_database(cls, window):
-        return cls(
-            window, minimal=True, interactive=False, scan_for_files=False
-        )
+        return cls(window, minimal=True, interactive=False, scan_for_files=False)
 
-    def __init__(
-        self, parent, minimal=False, interactive=True, scan_for_files=True
-    ):
+    def __init__(self, parent, minimal=False, interactive=True, scan_for_files=True):
         super().__init__(parent, gettext("Update File Database"))
         buttons, layout = fsui.DialogButtons.create_with_layout(self)
         buttons.create_close_button()
@@ -57,9 +53,7 @@ class ScanDialog(fsui.Window):
 
         # hor_layout.add_spacer(10, expand=True)
         if interactive:
-            self.scan_button = buttons.add_button(
-                fsui.Button(buttons, gettext("Scan"))
-            )
+            self.scan_button = buttons.add_button(fsui.Button(buttons, gettext("Scan")))
             # self.scan_button = fsui.Button(self, _("Scan"))
             # hor_layout.add(self.scan_button)
             # hor_layout.add_spacer(10)
@@ -69,9 +63,7 @@ class ScanDialog(fsui.Window):
 
         # self.stop_button = fsui.Button(self, _("Abort"))
         # hor_layout.add(self.stop_button)
-        self.stop_button = buttons.add_button(
-            fsui.Button(buttons, gettext("Stop"))
-        )
+        self.stop_button = buttons.add_button(fsui.Button(buttons, gettext("Stop")))
         self.stop_button.activated.connect(self.on_stop_button)
 
         # layout.add_spacer(10)
@@ -120,14 +112,10 @@ class ScanDialog(fsui.Window):
                         self.end_modal(True)
                         return
                     self.set_scan_title(gettext("Scan complete"))
-                    self.set_scan_status(
-                        gettext("Click 'Scan' button if you want to re-scan")
-                    )
+                    self.set_scan_status(gettext("Click 'Scan' button if you want to re-scan"))
             else:
                 self.set_scan_title(gettext("No scan in progress"))
-                self.set_scan_status(
-                    gettext("Click 'Scan' button to start scan")
-                )
+                self.set_scan_status(gettext("Click 'Scan' button to start scan"))
             if self.scan_button is not None:
                 self.scan_button.enable()
             self.stop_button.disable()
@@ -206,9 +194,7 @@ class ScanKickstartGroup(fsui.Group):
         fsui.Group.__init__(self, parent)
 
         self.layout = fsui.VerticalLayout()
-        label = fsui.HeadingLabel(
-            self, gettext("Available Kickstart Versions")
-        )
+        label = fsui.HeadingLabel(self, gettext("Available Kickstart Versions"))
         self.layout.add(label, margin_bottom=10)
 
         icon_layout = fsui.HorizontalLayout()
@@ -226,10 +212,7 @@ class ScanKickstartGroup(fsui.Group):
 
         label = fsui.Label(
             self,
-            gettext(
-                "You should have kickstart files for "
-                "each Amiga model you want to use:"
-            ),
+            gettext("You should have kickstart files for each Amiga model you want to use:"),
         )
         vert_layout.add(label, margin_bottom=0)
 

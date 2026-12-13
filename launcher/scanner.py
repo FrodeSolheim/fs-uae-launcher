@@ -110,9 +110,7 @@ class Scanner:
             )
             scanner.update_game_database()
 
-        scanner = GameScanner(
-            None, cls.paths, on_status=cls.on_status, stop_check=cls.stop_check
-        )
+        scanner = GameScanner(None, cls.paths, on_status=cls.on_status, stop_check=cls.stop_check)
         scanner.scan(database)
 
     @classmethod

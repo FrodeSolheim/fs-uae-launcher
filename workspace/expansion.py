@@ -1,7 +1,7 @@
-import os
-import sys
-import platform
 import functools
+import os
+import platform
+import sys
 
 from fsgs.plugins.pluginmanager import PluginManager
 
@@ -45,7 +45,6 @@ class Expansion:
     def find(cls, name):
         return find(name)
 
-    @functools.lru_cache()
     def executable(self, name):
         path = self.path
         path = os.path.join(path, os_name(), cpu_name())

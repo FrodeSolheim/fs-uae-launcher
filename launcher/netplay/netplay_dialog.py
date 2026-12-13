@@ -12,9 +12,7 @@ class NetplayDialog(fsui.Window):
         return fsui.open_window_instance(cls, parent)
 
     def __init__(self, parent=None):
-        super().__init__(
-            parent, "{} - FS-UAE Launcher".format(gettext("Net Play"))
-        )
+        super().__init__(parent, "{} - FS-UAE Launcher".format(gettext("Net Play")))
         self.layout = fsui.VerticalLayout()
         self.panel = NetplayPanel(self, header=False)
         self.layout.add(self.panel, expand=True, fill=True)

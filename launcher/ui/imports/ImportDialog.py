@@ -30,9 +30,7 @@ class ImportDialog(fsui.Window):
         self.text_area.set_min_height(300)
         self.layout.add(self.text_area)
 
-        self.close_button = CloseButton.add_to_layout(
-            self, self.layout, margin_top=20
-        )
+        self.close_button = CloseButton.add_to_layout(self, self.layout, margin_top=20)
         if self.close_button:
             self.close_button.disable()
 

@@ -34,9 +34,7 @@ class ScanPathsGroup(fsui.Group):
         vlayout.add_spacer(10)
 
         self.remove_button = IconButton(self, "remove_button.png")
-        self.remove_button.set_tooltip(
-            gettext("Remove Directory from Search Path")
-        )
+        self.remove_button.set_tooltip(gettext("Remove Directory from Search Path"))
         self.remove_button.disable()
         self.remove_button.activated.connect(self.on_remove_button)
         vlayout.add(self.remove_button)
@@ -84,9 +82,11 @@ class ScanPathsGroup(fsui.Group):
         # startup) and disappear (on scan).
         if FSGSDirectories.get_configurations_dir() not in paths:
             paths.append(FSGSDirectories.get_configurations_dir())
-        # Likewise, we force the Kickstarts directory to always be scanned.
-        if FSGSDirectories.get_kickstarts_dir() not in paths:
-            paths.append(FSGSDirectories.get_kickstarts_dir())
+        # Likewise, we force the Kickstarts directory (and ROMs, when it
+        # exists) to always be scanned.
+        for path in FSGSDirectories.get_kickstarts_dirs():
+            if path not in paths:
+                paths.append(path)
         return paths
 
     def on_add_button(self):

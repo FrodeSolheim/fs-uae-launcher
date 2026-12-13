@@ -53,7 +53,7 @@ def _enable_thread_exception_handler():
         self = threading.current_thread()
         try:
             self._run_()
-        except:
+        except BaseException:
             _handle_exception(*sys.exc_info())
 
     def set_ident(self):
@@ -78,17 +78,15 @@ def _handle_exception(exc_type, exc_value, exc_traceback):
     filename, line, function, dummy = tb.pop()
     try:
         filename = filename.decode(sys.getfilesystemencoding())
-    except:
+    except Exception:
         pass
     try:
         filename = str(filename)
-    except:
+    except Exception:
         pass
     filename = os.path.basename(filename)
     thread = threading.currentThread()
-    error_id = "{0}:{1}:{2}:{3}".format(
-        exc_type.__name__, filename, function, line
-    )
+    error_id = "{0}:{1}:{2}:{3}".format(exc_type.__name__, filename, function, line)
 
     # QtGui.QMessageBox.critical(None, "Error",
     # description = "<html>A critical error has occurred.<br/> "
@@ -99,9 +97,7 @@ def _handle_exception(exc_type, exc_value, exc_traceback):
     #                            + "</html>")
     #
 
-    backtrace_string = "".join(
-        traceback.format_exception(exc_type, exc_value, exc_traceback)
-    )
+    backtrace_string = "".join(traceback.format_exception(exc_type, exc_value, exc_traceback))
 
     message = "\nUnhandled exception detected in thread {0}:\n  {1}\n".format(
         thread.getName(), error_id
@@ -152,7 +148,6 @@ def _thread_bootstrap_2_7(self):
         _limbo,
         _profile_hook,
         _sys,
-        _trace_hook,
     )
 
     try:
@@ -192,5 +187,5 @@ def _thread_bootstrap_2_7(self):
                 # We don't call self.__delete() because it also
                 # grabs _active_limbo_lock.
                 del _active[_get_ident()]
-            except:
+            except Exception:
                 pass

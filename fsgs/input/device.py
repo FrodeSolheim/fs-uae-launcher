@@ -89,11 +89,7 @@ class Device(object):
             )
             config = device.get_config()
         except Exception as e:
-            print(
-                "error initializing device {0} for {1}".format(
-                    self.name, system
-                )
-            )
+            print("error initializing device {0} for {1}".format(self.name, system))
             print(repr(e))
             # return {}
             raise e

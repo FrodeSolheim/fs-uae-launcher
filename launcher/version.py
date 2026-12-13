@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 from typing import List
 
-# The version the build was made for, such as 3.2.36 for a release, or
-# 3.2.36-dev.20261126T1656+gb96cb28950 for a development build.
+# The version the build was made for, such as 3.3.0 for a release, or
+# 3.3.0-dev.20261126T1656+gb96cb28950 for a development build.
 VERSION = "0.0.0"
 # The whole hash of the commit the build was made from.
 COMMIT = "unknown"
@@ -48,9 +48,7 @@ def _version_from_source() -> None:
     if not os.path.exists(script):
         return
     try:
-        spec = importlib.util.spec_from_file_location(
-            "_fs_uae_launcher_build_version", script
-        )
+        spec = importlib.util.spec_from_file_location("_fs_uae_launcher_build_version", script)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -83,7 +81,7 @@ def is_development_version(version: str = "") -> bool:
 
 def base_version(version: str = "") -> str:
     """The version (by default VERSION) without the pre-release part and the
-    build metadata: 3.2.36 for 3.2.36-dev.20261126T1656+gb96cb28950."""
+    build metadata: 3.3.0 for 3.3.0-dev.20261126T1656+gb96cb28950."""
     return (version or VERSION).split("+", 1)[0].split("-", 1)[0]
 
 

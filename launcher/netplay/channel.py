@@ -32,9 +32,7 @@ class Channel:
         line = message + "\n"
         self.lines.append(line)
         self.colors.append(color)
-        IRCBroadcaster.broadcast(
-            "message", {"channel": self.name, "message": line, "color": color}
-        )
+        IRCBroadcaster.broadcast("message", {"channel": self.name, "message": line, "color": color})
 
     def info(self, message):
         return self.message(message, color=IRCColor.INFO)
@@ -136,9 +134,7 @@ class Channel:
             self.irc.set_active_channel_name(self.name)
             IRCBroadcaster.broadcast("joined", {"channel": self.name})
         else:
-            self.message(
-                "* {0} joined ({1}) ".format(nick, self.name), IRCColor.JOIN
-            )
+            self.message("* {0} joined ({1}) ".format(nick, self.name), IRCColor.JOIN)
             if nick in self.nicks:
                 print("Channel.joined - warning, nick already in list", nick)
             else:
@@ -156,9 +152,7 @@ class Channel:
             self.handle_leave_channel()
 
     def on_topic(self, who, topic):
-        self.message(
-            "* {0} changed topic to:\n{1} ".format(who, topic), IRCColor.TOPIC
-        )
+        self.message("* {0} changed topic to:\n{1} ".format(who, topic), IRCColor.TOPIC)
 
     def on_mode(self, who, args):
         if args[0] == "+o":
@@ -210,15 +204,11 @@ class Channel:
             self.message("* you left " + self.name, IRCColor.PART)
             self.handle_leave_channel()
         else:
-            self.message(
-                "* {0} left {1}".format(nick, self.name), IRCColor.PART
-            )
+            self.message("* {0} left {1}".format(nick, self.name), IRCColor.PART)
             self.remove_nick(nick)
         IRCBroadcaster.broadcast("nick_list", {"channel": self.name})
 
     def on_quit(self, nick, reason):
         if nick in self.nicks or self.name == nick or not self.name:
-            self.message(
-                "* {0} quit ({1}) ".format(nick, reason), IRCColor.PART
-            )
+            self.message("* {0} quit ({1}) ".format(nick, reason), IRCColor.PART)
         self.remove_nick(nick)

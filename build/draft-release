@@ -12,8 +12,10 @@
 #
 # - No release for the tag yet: makes a draft release of the tag (which must
 #   exist on GitHub),
-#   titled "FS-UAE Launcher <version>", with short notes that point at
-#   ChangeLog.
+#   titled "FS-UAE Launcher <version>", with short notes that link to the
+#   version's section of CHANGELOG.md, or to the whole file if it has no
+#   "## <version>" heading. CHANGELOG_FILE names another changelog to read
+#   the heading from (for the tests).
 # - A draft release for the tag (an earlier run of the workflow): replaces
 #   its files with these. Its title and notes, which the maintainer may have
 #   edited, are left as they are.
@@ -32,12 +34,25 @@ tag="$1"
 dir="$2"
 version="${tag#v}"
 
+changelog_file="${CHANGELOG_FILE:-$(dirname "$0")/../CHANGELOG.md}"
+
+# The anchor GitHub gives the version's heading ("## 3.3.0 - 2026-12-10" is
+# #330---2026-12-10): lowercase, without punctuation but hyphens and
+# underscores, spaces as hyphens.
+anchor=""
+version_pattern="$(printf '%s' "$version" | sed 's/\./\\./g')"
+heading="$(grep -m 1 -E "^## $version_pattern( |\$)" "$changelog_file" 2> /dev/null || true)"
+if [ -n "$heading" ]; then
+    anchor="#$(printf '%s' "${heading#'## '}" | tr '[:upper:]' '[:lower:]' |
+        sed 's/[^a-z0-9 _-]//g; s/ /-/g')"
+fi
+
 repo="${GH_REPO:-${GITHUB_REPOSITORY:-}}"
 if [ -n "$repo" ]; then
-    url="${GITHUB_SERVER_URL:-https://github.com}/$repo/blob/$tag/ChangeLog"
-    changelog="[ChangeLog]($url)"
+    url="${GITHUB_SERVER_URL:-https://github.com}/$repo/blob/$tag/CHANGELOG.md$anchor"
+    changelog="[CHANGELOG.md]($url)"
 else
-    changelog="ChangeLog"
+    changelog="CHANGELOG.md"
 fi
 notes="FS-UAE Launcher $version. The changes are listed in $changelog.
 

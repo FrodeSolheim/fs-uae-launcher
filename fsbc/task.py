@@ -64,8 +64,7 @@ class Task(object):
                 print(self, "failed", repr(str(e)))
                 traceback.print_exc()
                 self.failed(
-                    "Task: {}\nError: {}\nMessage: {}\n\n"
-                    "See the log file for more details.".format(
+                    "Task: {}\nError: {}\nMessage: {}\n\nSee the log file for more details.".format(
                         self.get_task_name(), type(e).__name__, str(e)
                     )
                 )

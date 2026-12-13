@@ -14,16 +14,10 @@ class BottomPanel(fsui.Panel):
         if self.color_2 is not None:
             self.color_1 = self.color_2.copy().darken(0.08)
             if fsui.System.macosx:
-                self.line_color_1 = self.color_2.copy().mix(
-                    fsui.Color(0x00, 0x00, 0x00), 0.25
-                )
-                self.line_color_2 = self.color_2.copy().mix(
-                    fsui.Color(0xFF, 0xFF, 0xFF), 0.25
-                )
+                self.line_color_1 = self.color_2.copy().mix(fsui.Color(0x00, 0x00, 0x00), 0.25)
+                self.line_color_2 = self.color_2.copy().mix(fsui.Color(0xFF, 0xFF, 0xFF), 0.25)
             else:
-                self.line_color_1 = self.color_2.copy().mix(
-                    fsui.Color(0xFF, 0xFF, 0xFF)
-                )
+                self.line_color_1 = self.color_2.copy().mix(fsui.Color(0xFF, 0xFF, 0xFF))
                 self.line_color_2 = self.line_color_1
         else:
             # self.color_1 = fsui.Color(0x00, 0x00, 0x00, 0x20)
@@ -54,6 +48,4 @@ class BottomPanel(fsui.Panel):
             return
         dc.draw_line(0, 0, size[0], 0, self.line_color_1)
         dc.draw_line(0, 1, size[0], 1, self.line_color_2)
-        dc.draw_vertical_gradient(
-            0, 2, size[0], size[1] - 2, self.color_1, self.color_2
-        )
+        dc.draw_vertical_gradient(0, 2, size[0], size[1] - 2, self.color_1, self.color_2)

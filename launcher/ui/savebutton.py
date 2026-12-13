@@ -49,9 +49,7 @@ class SaveButton(IconButton):
             return
 
         file_name = name + ".fs-uae"
-        path = os.path.join(
-            FSGSDirectories.get_configurations_dir(), file_name
-        )
+        path = os.path.join(FSGSDirectories.get_configurations_dir(), file_name)
         with io.open(path, "w", encoding="UTF-8") as f:
             f.write("# FS-UAE configuration saved by FS-UAE Launcher\n")
             f.write(
@@ -98,9 +96,7 @@ class SaveButton(IconButton):
         game_id = database.add_configuration(
             path=path, name=scanner.create_configuration_name(name)
         )
-        database.update_game_search_terms(
-            game_id, scanner.create_search_terms(name)
-        )
+        database.update_game_search_terms(game_id, scanner.create_search_terms(name))
 
         database.commit()
         file_database.commit()

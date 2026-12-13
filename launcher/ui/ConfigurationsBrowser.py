@@ -17,12 +17,8 @@ class ConfigurationsBrowser(fsui.VerticalItemView):
         LauncherSettings.add_listener(self)
         self.update_search()
 
-        self.manual_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_yellow.png"
-        )
-        self.auto_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_green.png"
-        )
+        self.manual_download_icon = fsui.Image("launcher:res/16x16/arrow_down_yellow.png")
+        self.auto_download_icon = fsui.Image("launcher:res/16x16/arrow_down_green.png")
         self.blank_icon = fsui.Image("launcher:res/16x16/blank.png")
         self.missing_color = fsui.Color(0xA8, 0xA8, 0xA8)
         self.unpublished_color = fsui.Color(0xCC, 0x00, 0x00)
@@ -69,10 +65,7 @@ class ConfigurationsBrowser(fsui.VerticalItemView):
                 LauncherSettings.set("parent_uuid", "")
                 LauncherSettings.set("parent_uuid", old_parent_uuid)
         elif key == "parent_uuid" or key == "config_path":
-            if not (
-                LauncherSettings.get("parent_uuid")
-                or LauncherSettings.get("config_path")
-            ):
+            if not (LauncherSettings.get("parent_uuid") or LauncherSettings.get("config_path")):
                 self.select_item(None)
 
     def set_items(self, items):
@@ -136,9 +129,7 @@ class ConfigurationsBrowser(fsui.VerticalItemView):
         elif item[str("have")] == 4:
             if platform_id not in self.platform_icons:
                 try:
-                    icon = fsui.Image(
-                        "launcher:res/16x16/{0}.png".format(platform_id)
-                    )
+                    icon = fsui.Image("launcher:res/16x16/{0}.png".format(platform_id))
                 except Exception:
                     icon = self.game_icon
                 self.platform_icons[platform_id] = icon
@@ -186,9 +177,7 @@ class ConfigurationsBrowser(fsui.VerticalItemView):
         if item[str("uuid")]:
             LauncherSettings.set("parent_uuid", item[str("uuid")])
         else:
-            config_path = Database.get_instance().decode_path(
-                item[str("path")]
-            )
+            config_path = Database.get_instance().decode_path(item[str("path")])
             print("load config from", config_path)
             LauncherConfig.load_file(config_path)
             LauncherSettings.set("parent_uuid", "")

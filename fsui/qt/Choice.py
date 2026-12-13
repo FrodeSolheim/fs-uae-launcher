@@ -1,5 +1,6 @@
 from fsui.qt import QComboBox, Qt
 from fsui.qt.signal import Signal, SignalWrapper
+
 from .widget_mixin import WidgetMixin
 
 

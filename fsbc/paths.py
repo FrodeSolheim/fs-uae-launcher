@@ -152,9 +152,7 @@ class Paths(object):
                     name_compare = name
                     name_compare = name_compare.lower()
                     if macosx:
-                        name_compare = unicodedata.normalize(
-                            "NFC", name_compare
-                        )
+                        name_compare = unicodedata.normalize("NFC", name_compare)
                     if name_compare == part_compare:
                         # print("found case =", name)
                         if not combined.endswith("/"):

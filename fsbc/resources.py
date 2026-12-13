@@ -46,8 +46,8 @@ class Resources(object):
 
         try:
             return open(self.path(resource), "rb")
-        except FileNotFoundError:
-            raise LookupError(resource)
+        except FileNotFoundError as e:
+            raise LookupError(resource) from e
 
     def path(self, resource):
         application = Application.get_instance()

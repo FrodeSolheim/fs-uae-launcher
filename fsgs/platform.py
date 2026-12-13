@@ -95,9 +95,9 @@ class Platform(PlatformHandler):
 from fsgs.platforms.amiga import AmigaPlatformHandler  # noqa: E402
 from fsgs.platforms.amstrad_cpc import AmstradCPCPlatformHandler  # noqa: E402
 from fsgs.platforms.arcade.arcadeplatform import ArcadePlatformHandler  # noqa: E402
+from fsgs.platforms.atari.atariplatform import AtariSTPlatformHandler  # noqa: E402
 from fsgs.platforms.atari5200 import Atari5200PlatformHandler  # noqa: E402
 from fsgs.platforms.atari7800 import Atari7800PlatformHandler  # noqa: E402
-from fsgs.platforms.atari.atariplatform import AtariSTPlatformHandler  # noqa: E402
 from fsgs.platforms.atari_2600 import Atari2600PlatformHandler  # noqa: E402
 from fsgs.platforms.cd32 import CD32PlatformHandler  # noqa: E402
 from fsgs.platforms.cdtv import CDTVPlatformHandler  # noqa: E402

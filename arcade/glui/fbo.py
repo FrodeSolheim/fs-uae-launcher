@@ -60,12 +60,8 @@ class FrameBufferObject(object):  # Renderable, RendererBase):
 
         # initialize color texture
         gl.glBindTexture(texture_target, color_tex)
-        gl.glTexParameterf(
-            texture_target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR
-        )
-        gl.glTexParameterf(
-            texture_target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR
-        )
+        gl.glTexParameterf(texture_target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+        gl.glTexParameterf(texture_target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR)
         gl.glTexImage2D(
             texture_target,
             0,
@@ -92,9 +88,7 @@ class FrameBufferObject(object):  # Renderable, RendererBase):
 
         # initialize depth renderbuffer
         gl.glBindRenderbuffer(gl.GL_RENDERBUFFER, depth_rb)
-        gl.glRenderbufferStorage(
-            gl.GL_RENDERBUFFER, gl.GL_DEPTH_COMPONENT24, w, h
-        )
+        gl.glRenderbufferStorage(gl.GL_RENDERBUFFER, gl.GL_DEPTH_COMPONENT24, w, h)
         gl.glFramebufferRenderbuffer(
             gl.GL_FRAMEBUFFER,
             gl.GL_DEPTH_ATTACHMENT,
@@ -145,9 +139,7 @@ class FrameBufferObject(object):  # Renderable, RendererBase):
         )
 
 
-def render_texture(
-    texture, x, y, z, w, h, opacity=1.0, is_premultiplied=False
-):
+def render_texture(texture, x, y, z, w, h, opacity=1.0, is_premultiplied=False):
     if is_premultiplied:
         set_program(premultiplied_texture_program)
     else:

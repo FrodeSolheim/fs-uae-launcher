@@ -52,9 +52,7 @@ class DatabaseRefreshTask(Task):
         )
         synchronizer.synchronize()
 
-        scanner = GameScanner(
-            context, None, on_status=self.on_status, stop_check=self.stop_check
-        )
+        scanner = GameScanner(context, None, on_status=self.on_status, stop_check=self.stop_check)
         scanner.update_game_database()
         scanner.scan(database)
 

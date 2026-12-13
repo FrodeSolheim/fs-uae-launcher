@@ -40,9 +40,7 @@ class ConfigurationsPanel(fsui.Panel):
         game_list_selector.changed.connect(self.on_game_list_changed)
         hor_layout.add(game_list_selector, expand=False, margin_left=10)
 
-        self.text_field = fsui.TextField(
-            self, LauncherSettings.get("config_search")
-        )
+        self.text_field = fsui.TextField(self, LauncherSettings.get("config_search"))
         self.text_field.on_changed = self.on_search_changed
         if VariantsBrowser.use_horizontal_layout():
             # window is big enough to use fixed size
@@ -73,9 +71,7 @@ class ConfigurationsPanel(fsui.Panel):
 
         self.configurations_browser = ConfigurationsBrowser(self)
 
-        vert_layout.add(
-            self.configurations_browser, fill=True, expand=3, margin=10
-        )
+        vert_layout.add(self.configurations_browser, fill=True, expand=3, margin=10)
 
         self.variants_panel = fsui.Panel(self)
         vert_layout.add(
@@ -90,17 +86,13 @@ class ConfigurationsPanel(fsui.Panel):
         self.variants_browser = VariantsBrowser(self.variants_panel)
         # Do not use fill=True with the default OS X theme at least,
         # if you do the item will be rendered with the old Aqua look
-        self.variants_panel.layout.add(
-            self.variants_browser, fill=False, expand=True
-        )
+        self.variants_panel.layout.add(self.variants_browser, fill=False, expand=True)
 
         # for rating in [1, 4, 5]:
         #     button = RatingButton(self.variants_panel, rating)
         #     self.variants_panel.layout.add(button, margin_left=5, fill=True)
 
-        self.variants_panel.layout.add(
-            RatingChoice(self.variants_panel), margin_left=5, fill=True
-        )
+        self.variants_panel.layout.add(RatingChoice(self.variants_panel), margin_left=5, fill=True)
 
         self.config_panel = fsui.Panel(self)
         vert_layout.add(
@@ -153,9 +145,7 @@ class RatingChoice(Choice):
         self.active_icon = 1
         super().__init__(parent, [], cursor_keys=False)
         with self.changed.inhibit:
-            self.add_item(
-                gettext("Rate Variant"), Image("launcher:res/16x16/bullet.png")
-            )
+            self.add_item(gettext("Rate Variant"), Image("launcher:res/16x16/bullet.png"))
             self.add_item(
                 gettext("Best Variant"),
                 Image("launcher:res/16x16/rating_fav_2.png"),
@@ -195,12 +185,9 @@ class RatingChoice(Choice):
         work_rating = result.get("work", 0)
         database = Database.instance()
         cursor = database.cursor()
+        cursor.execute("DELETE FROM rating WHERE game_uuid = ?", (variant_uuid,))
         cursor.execute(
-            "DELETE FROM rating WHERE game_uuid = ?", (variant_uuid,)
-        )
-        cursor.execute(
-            "INSERT INTO rating (game_uuid, work_rating, like_rating) "
-            "VALUES (?, ?, ?)",
+            "INSERT INTO rating (game_uuid, work_rating, like_rating) VALUES (?, ?, ?)",
             (variant_uuid, work_rating, like_rating),
         )
         database.commit()

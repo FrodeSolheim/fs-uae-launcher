@@ -14,9 +14,7 @@ class DolphinDriver(GameDriver):
     def prepare(self):
         # configure dolphin.ini
         temp_dir = self.temp_dir("dolphin")
-        dolphin_config_file = os.path.join(
-            temp_dir.path, "user", "Config", "Dolphin.ini"
-        )
+        dolphin_config_file = os.path.join(temp_dir.path, "user", "Config", "Dolphin.ini")
         if not os.path.exists(os.path.dirname(dolphin_config_file)):
             os.makedirs(os.path.dirname(dolphin_config_file))
 
@@ -63,9 +61,7 @@ class DolphinDriver(GameDriver):
         else:
             vsync = False
         if System.windows:
-            graphics_config_file = os.path.join(
-                temp_dir, "user", "Config", "gfx_dx9.ini"
-            )
+            graphics_config_file = os.path.join(temp_dir, "user", "Config", "gfx_dx9.ini")
             with open(graphics_config_file, "w") as f:
                 f.write("[Hardware]\n")
                 if vsync:
@@ -77,9 +73,7 @@ class DolphinDriver(GameDriver):
                 f.write("[Hacks]\n")
                 f.write("EFBToTextureEnable = True\n")
         else:
-            graphics_config_file = os.path.join(
-                temp_dir.path, "user", "Config", "gfx_opengl.ini"
-            )
+            graphics_config_file = os.path.join(temp_dir.path, "user", "Config", "gfx_opengl.ini")
             with open(graphics_config_file, "w") as f:
                 f.write("[Hardware]\n")
                 if vsync:
@@ -101,9 +95,7 @@ class DolphinInputMapper(InputMapper):
         return "Axis " + str(axis) + dir_str
 
     def hat(self, hat, direction):
-        dir_str = {"left": "W", "right": "E", "up": "N", "down": "S"}[
-            direction
-        ]
+        dir_str = {"left": "W", "right": "E", "up": "N", "down": "S"}[direction]
         return "Hat " + str(hat) + " " + dir_str
 
     def button(self, button):

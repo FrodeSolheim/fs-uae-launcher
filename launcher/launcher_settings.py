@@ -108,6 +108,7 @@ class LauncherSettings(object):
         Option.WHDLOAD_PRELOAD: "",
         Option.WHDLOAD_SPLASH_DELAY: "",
         Option.WHDLOAD_QUIT_KEY: "",
+        Option.WHDLOAD_VERSION: "",
         # "window_width": "",
         # "window_height": "",
         "zoom": "",
@@ -152,9 +153,7 @@ class LauncherSettings(object):
         if not value:
             value = get_user_name()
         # these are probably valid too: \`
-        valid_chars = (
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_[]{}|^"
-        )
+        valid_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_[]{}|^"
         extra_valid_chars = "0123456789-"
         nick = ""
         for c in value:

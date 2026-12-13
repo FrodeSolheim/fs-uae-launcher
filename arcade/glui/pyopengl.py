@@ -1,6 +1,5 @@
 # noinspection PyUnresolvedReferences
 # noinspection PyUnresolvedReferences
-from OpenGL.arrays.vbo import VBO
 from OpenGL.GL import *
 
 # noinspection PyUnresolvedReferences

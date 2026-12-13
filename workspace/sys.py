@@ -1,8 +1,7 @@
 import logging
 import os
-import sys
-
 import subprocess
+import sys
 
 import workspace.path
 from fsgs.plugins.pluginmanager import PluginManager
@@ -73,9 +72,7 @@ def load_python_program_module(path):
     host_dir = os.path.dirname(host_path)
     if host_dir not in sys.path:
         sys.path.insert(0, host_dir)
-    module = importlib.import_module(
-        os.path.splitext(os.path.basename(host_path))[0]
-    )
+    module = importlib.import_module(os.path.splitext(os.path.basename(host_path))[0])
     logger.debug("%s", repr(module))
     return module
 

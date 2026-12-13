@@ -37,9 +37,7 @@ class EnumerateHelper(object):
     def init_fsuae(self):
         print("[INPUT] EnumerateHelper: Finding connected joysticks")
         try:
-            p = FSUAEDeviceHelper.start_with_args(
-                ["--list"], stdout=subprocess.PIPE
-            )
+            p = FSUAEDeviceHelper.start_with_args(["--list"], stdout=subprocess.PIPE)
             joysticks, errors = p.communicate()
         except Exception:
             print("[INPUT] Exception while listing joysticks and devices")
@@ -119,10 +117,7 @@ class EnumerateHelper(object):
             if ports[0].type_option:
                 print("[INPUT] New-style port device selection:")
                 # Supports new-style port selection
-                port_devices = DeviceManager.get_non_amiga_devices_for_ports(
-                    options
-                )
-                from fsgs.platform import Platform
+                port_devices = DeviceManager.get_non_amiga_devices_for_ports(options)
 
                 if ports[0].type_option == Option.C64_PORT_2_TYPE:
                     print("[INPUT] Hack for inverted C64 port order")

@@ -1,5 +1,5 @@
 from fsbc.resources import Resources
-from fsui.qt import Qt, QImage, QIcon, QPixmap
+from fsui.qt import QIcon, QImage, QPixmap, Qt
 
 
 class Image(object):
@@ -93,7 +93,5 @@ class Image(object):
             q = Qt.TransformationMode.SmoothTransformation
         else:
             q = Qt.TransformationMode.FastTransformation
-        self.qimage = self.qimage.scaled(
-            size[0], size[1], Qt.AspectRatioMode.IgnoreAspectRatio, q
-        )
+        self.qimage = self.qimage.scaled(size[0], size[1], Qt.AspectRatioMode.IgnoreAspectRatio, q)
         # self._bitmap = None

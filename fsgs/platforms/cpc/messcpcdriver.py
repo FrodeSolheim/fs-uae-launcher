@@ -20,9 +20,7 @@ class MessCpcDriver(MessDriver):
             # self.inject_fake_input_string(60, "{0}\n".format(
             #     self.config["command"]))
             # self.args.extend(["-autoboot_delay", ""])
-            self.args.extend(
-                ["-autoboot_command", self.config["command"] + r"\n"]
-            )
+            self.args.extend(["-autoboot_command", self.config["command"] + r"\n"])
 
     def mess_full_keyboard(self):
         return True

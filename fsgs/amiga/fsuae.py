@@ -3,12 +3,9 @@ import subprocess
 import tempfile
 import traceback
 
-import fsboot
-
-from fsbc.application import Application, app
+from fsbc.application import app
 from fsbc.system import macosx, windows
 from fsgs.plugins.pluginexecutablefinder import PluginExecutableFinder
-from fsgs.plugins.pluginmanager import Plugin
 
 
 class FSUAE(object):
@@ -75,27 +72,13 @@ class FSUAE(object):
         except Exception:
             traceback.print_exc()
         cls.add_environment_from_settings(env)
-        cls.set_base_dir_variable(env)
         # env[str("SDL_VIDEO_WINDOW_POS")] = "0,0"
         # args += ["--fullscreen-mode", "desktop"]
         if windows:
-            p = subprocess.Popen(
-                args, cwd=cwd, env=env, close_fds=True, **kwargs
-            )
+            p = subprocess.Popen(args, cwd=cwd, env=env, close_fds=True, **kwargs)
         else:
             p = subprocess.Popen(args, cwd=cwd, env=env, **kwargs)
         return p
-
-    @classmethod
-    def set_base_dir_variable(cls, env):
-        """FS_UAE_BASE_DIR in the environment of an FS-UAE 3 program (also
-        the device helper, which has no base_dir option): the base
-        directory that makes FS-UAE Launcher's lookup, or none."""
-        base_dir = fsboot.fs_uae_3_base_dir()
-        if base_dir is None:
-            env.pop("FS_UAE_BASE_DIR", None)
-        else:
-            env["FS_UAE_BASE_DIR"] = base_dir
 
     @classmethod
     def add_environment_from_settings(cls, env):
@@ -120,19 +103,15 @@ class FSUAE(object):
         from launcher.launcher_config import LauncherConfig
         from launcher.launcher_settings import LauncherSettings
 
-        width = LauncherConfig.get("window_width") or LauncherSettings.get(
-            "window_width"
-        )
-        height = LauncherConfig.get("window_height") or LauncherSettings.get(
-            "window_height"
-        )
+        width = LauncherConfig.get("window_width") or LauncherSettings.get("window_width")
+        height = LauncherConfig.get("window_height") or LauncherSettings.get("window_height")
         try:
             width = int(width)
-        except:
+        except Exception:
             width = 960
         try:
             height = int(height)
-        except:
+        except Exception:
             height = 540
         from launcher.ui.launcherwindow import LauncherWindow
 

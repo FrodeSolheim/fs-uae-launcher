@@ -707,7 +707,7 @@ def update_files():
 
     interesting_files = set()
     for file_map in [wb_204_files, wb_300_files]:
-        for name, sha1 in file_map.items():
+        for _name, sha1 in file_map.items():
             if sha1:
                 interesting_files.add(sha1)
 

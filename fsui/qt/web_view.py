@@ -1,7 +1,9 @@
+from PyQt6.QtWebKitWidgets import QWebView
+
 from fsui.qt import QUrl
 from fsui.qt.helpers import QParent
+
 from .widget import Widget
-from PyQt6.QtWebKitWidgets import QWebView
 
 # from PyQt6.QtWebEngineWidgets import QWebEngineView
 

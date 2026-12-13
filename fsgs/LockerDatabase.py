@@ -56,9 +56,7 @@ class LockerDatabase(BaseDatabase):
 
     def add_sha1_binary(self, sha1):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "INSERT INTO file (sha1) VALUES (?)", (sqlite3.Binary(sha1),)
-        )
+        cursor.execute("INSERT INTO file (sha1) VALUES (?)", (sqlite3.Binary(sha1),))
 
     def update_database_to_version_1(self):
         cursor = self.internal_cursor()

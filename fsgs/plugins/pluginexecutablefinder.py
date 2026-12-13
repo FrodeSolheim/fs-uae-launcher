@@ -3,7 +3,6 @@ from os import path
 
 import fsboot
 from fsbc.system import System
-from fsgs.FSGSDirectories import FSGSDirectories
 
 X86_MACHINES = ["x86", "i386", "i486", "i586", "i686"]
 X86_64_MACHINES = ["x86_64", "x86-64", "amd64"]
@@ -34,8 +33,13 @@ fs_uae_3_executables = {
     "fs-uae-device-helper": ["fs-uae-device-helper-3", "fs-uae-device-helper"],
 }
 
-# FS-UAE 3's app bundle on macOS, its project folder in development mode.
+# FS-UAE 3's app bundle on macOS.
 FS_UAE_3_NAME = "FS-UAE"
+
+# FS-UAE 3's project folders next to the launcher's in development mode,
+# where its build leaves the programs: fs-uae-3, and fs-uae checked out on
+# the fs-uae-3 branch (FS-UAE 3's home until 3.2.35).
+FS_UAE_3_PROJECT_DIRS = ["fs-uae-3", "fs-uae"]
 
 # On Windows, FS-UAE 3 is in Libs/<this triplet>, next to the launcher's
 # Libs/x86_64-pc-windows-msvc (see build/__main__.py).
@@ -72,50 +76,50 @@ def find_executable(name: str):
 
 
 def find_executable_in_development_project_dir(name: str):
+    """Finds the executable in a sibling project folder, for the launcher
+    run from its git checkout: FS-UAE 3's programs in ../fs-uae-3 (as its
+    build leaves them there), a plugin's in ../<plugin name>; first in the
+    -private folders when the launcher's own folder ends with -private."""
     print("- Find executable in development project dir")
     if name in fs_uae_3_executables:
-        plugin_name = FS_UAE_3_NAME
+        project_dir_names = FS_UAE_3_PROJECT_DIRS
+        names = fs_uae_3_executables[name]
     else:
         plugin_name = known_executables.get(name)
-    if plugin_name is None:
-        return None
-    project_dir_name = plugin_name.lower()
+        if plugin_name is None:
+            return None
+        project_dir_names = [plugin_name.lower()]
+        names = [name]
     exe_dir = fsboot.executable_dir()
     if exe_dir.endswith("-private"):
-        exe_file = path.join(
-            exe_dir,
-            "..",
-            f"{project_dir_name}-private",
-            get_exe_name(name),
-        )
-        if check_executable(exe_file):
-            return exe_file
-        if project_dir_name == "fs-uae":
-            exe_file = path.join(
-                exe_dir,
-                "..",
-                "fs-uae-3-private",
-                get_exe_name(name),
-            )
+        project_dir_names = [f"{x}-private" for x in project_dir_names] + project_dir_names
+    for project_dir_name in project_dir_names:
+        for exe_name in names:
+            exe_file = path.join(exe_dir, "..", project_dir_name, get_exe_name(exe_name))
             if check_executable(exe_file):
                 return exe_file
-    exe_file = path.join(exe_dir, "..", project_dir_name, get_exe_name(name))
-    if check_executable(exe_file):
-        return exe_file
     return None
 
 
 def find_executable_in_plugins_dir(name: str):
-    print("- Find executable in plugins dirs")
+    print("- Find executable in plugins dir")
     plugin_name = known_executables.get(name)
     if plugin_name is None:
         return None
-    for plugins_dir in FSGSDirectories.get_plugins_dirs():
-        exe_file = find_executable_in_dir_containing_plugin(
-            name, plugins_dir, plugin_name
-        )
-        if exe_file:
-            return exe_file
+    base_dir = fsboot.base_dir()
+    plugins_dir = path.join(base_dir, "System")
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
+    if exe_file:
+        return exe_file
+    print("  Looking in legacy plugin directories")
+    plugins_dir = path.join(base_dir, "Plugins")
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
+    if exe_file:
+        return exe_file
+    plugins_dir = path.join(base_dir, "Data", "Plugins")
+    exe_file = find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
+    if exe_file:
+        return exe_file
     return None
 
 
@@ -134,13 +138,9 @@ def find_executable_in_own_installation(name: str):
             app_name = known_executables.get(name)
         if app_name is None:
             return None
-        bin_dir = path.join(
-            fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS"
-        )
+        bin_dir = path.join(fsboot.app_dir(), f"{app_name}.app", "Contents", "MacOS")
     elif System.windows:
-        bin_dir = path.join(
-            fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET
-        )
+        bin_dir = path.join(fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET)
     else:
         bin_dir = fsboot.executable_dir()
     for exe_name in names:
@@ -161,23 +161,17 @@ def find_executable_in_side_by_side_plugin(name: str):
     #     return None
     # plugins_dir = path.join(plugin_dir, "..")
     plugins_dir = path.join(fsboot.app_dir(), "..", "..", "..")
-    return find_executable_in_dir_containing_plugin(
-        name, plugins_dir, plugin_name
-    )
+    return find_executable_in_dir_containing_plugin(name, plugins_dir, plugin_name)
 
 
-def find_executable_in_dir_containing_plugin(
-    name: str, plugins_dir: str, plugin_name: str
-):
+def find_executable_in_dir_containing_plugin(name: str, plugins_dir: str, plugin_name: str):
     bin_dir = path.join(plugins_dir, plugin_name, os_name(), arch_name())
     return find_executable_in_dir_or_app(name, bin_dir, plugin_name)
 
 
 def find_executable_in_dir_or_app(name: str, dir: str, plugin_name: str):
     if System.macos:
-        exe_file = path.join(
-            dir, f"{plugin_name}.app", "Contents", "MacOS", name
-        )
+        exe_file = path.join(dir, f"{plugin_name}.app", "Contents", "MacOS", name)
         if check_executable(exe_file):
             return exe_file
     else:
@@ -210,10 +204,7 @@ def arch_name() -> str:
             return "x86-64"
         else:
             return "x86"
-    if (
-        platform.machine().lower() in ARM64_MACHINES
-        and platform.architecture()[0] == "64bit"
-    ):
+    if platform.machine().lower() in ARM64_MACHINES and platform.architecture()[0] == "64bit":
         return "ARM64"
     return "Unknown"
 

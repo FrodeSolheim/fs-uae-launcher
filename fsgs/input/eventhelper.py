@@ -93,9 +93,7 @@ class EventHelper(Thread):
     def init_device_helper(self):
         print("EventHelper.init_device_helper")
         try:
-            self.process = FSUAEDeviceHelper.start_with_args(
-                ["--events"], stdout=subprocess.PIPE
-            )
+            self.process = FSUAEDeviceHelper.start_with_args(["--events"], stdout=subprocess.PIPE)
         except Exception:
             print("exception while listing joysticks and devices")
             traceback.print_exc()

@@ -85,18 +85,12 @@ class NeoGeoDriver(MameDriver):
             romset[entry["name"]] = entry["sha1"]
 
         if self.helper.model() == NEOGEO_MODEL_MVS:
-            romset.update(
-                {"sp-s2.sp1": "4f5ed7105b7128794654ce82b51723e16e389543"}
-            )
+            romset.update({"sp-s2.sp1": "4f5ed7105b7128794654ce82b51723e16e389543"})
         elif self.helper.model() == NEOGEO_MODEL_MVS_JP:
             # noinspection SpellCheckingInspection
-            romset.update(
-                {"vs-bios.rom": "ecf01eda815909f1facec62abf3594eaa8d11075"}
-            )
+            romset.update({"vs-bios.rom": "ecf01eda815909f1facec62abf3594eaa8d11075"})
         elif self.helper.model() == NEOGEO_MODEL_MVS_US:
-            romset.update(
-                {"sp-u2.sp1": "5c6bba07d2ec8ac95776aa3511109f5e1e2e92eb"}
-            )
+            romset.update({"sp-u2.sp1": "5c6bba07d2ec8ac95776aa3511109f5e1e2e92eb"})
         elif self.helper.model() == NEOGEO_MODEL_AES:
             romset.update(NEOGEO_ASIA_BIOS)
         elif self.helper.model() == NEOGEO_MODEL_AES_JP:
@@ -105,9 +99,7 @@ class NeoGeoDriver(MameDriver):
         if self.helper.aes():
             machine = "aes"
             # noinspection SpellCheckingInspection
-            romset.update(
-                {"000-lo.lo": "5992277debadeb64d1c1c64b0a92d9293eaf7e4a"}
-            )
+            romset.update({"000-lo.lo": "5992277debadeb64d1c1c64b0a92d9293eaf7e4a"})
         else:
             machine = "neogeo"
             # noinspection SpellCheckingInspection

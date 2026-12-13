@@ -19,8 +19,7 @@ class SettingsVersionTest(TestCase):
             for version, expected_mode in cases:
                 with self.subTest(version=version):
                     path.write_text(
-                        f"[settings]\nfullscreen_mode = window\n"
-                        f"[launcher]\nversion = {version}\n",
+                        f"[settings]\nfullscreen_mode = window\n[launcher]\nversion = {version}\n",
                         encoding="utf-8",
                     )
                     settings = Settings(path=str(path))
@@ -28,9 +27,5 @@ class SettingsVersionTest(TestCase):
                     output = StringIO()
                     with redirect_stdout(output), redirect_stderr(output):
                         settings.load()
-                    self.assertNotIn(
-                        "Error fixing settings", output.getvalue()
-                    )
-                    self.assertEqual(
-                        settings.get("fullscreen_mode"), expected_mode
-                    )
+                    self.assertNotIn("Error fixing settings", output.getvalue())
+                    self.assertEqual(settings.get("fullscreen_mode"), expected_mode)

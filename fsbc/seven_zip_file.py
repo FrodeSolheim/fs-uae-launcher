@@ -4,9 +4,7 @@ import subprocess
 # The 7-Zip command line program: 7z (7-Zip and p7zip), 7zz (7-Zip's own
 # builds for Linux and macOS, such as Homebrew's sevenzip) or 7za (the
 # standalone version of 7-Zip and p7zip).
-seven_zip_exe = (
-    shutil.which("7z") or shutil.which("7zz") or shutil.which("7za")
-)
+seven_zip_exe = shutil.which("7z") or shutil.which("7zz") or shutil.which("7za")
 
 
 class SevenZipFile:

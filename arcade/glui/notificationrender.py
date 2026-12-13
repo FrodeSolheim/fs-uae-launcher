@@ -1,6 +1,6 @@
-from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from OpenGL import GL as gl
 
+from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.render import Render
 from arcade.notification import Notification
 
@@ -76,9 +76,7 @@ class NotificationRender(object):
         for line in lines:
             tw, th = Render.get().measure_text(line, cls.font)
             y -= th
-            Render.get().text(
-                line, cls.font, x + 23, y, color=(0.2, 0.2, 0.0, 1.0)
-            )
+            Render.get().text(line, cls.font, x + 23, y, color=(0.2, 0.2, 0.0, 1.0))
             y -= 2
         # cls.y += h + 15
         cls.y -= h + 20

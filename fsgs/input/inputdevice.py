@@ -90,18 +90,12 @@ class InputDevice(object):
                 break
 
         if version == 1:
-            method_name = "configure_for_" + platform.lower().replace(
-                " ", "_"
-            ).replace("-", "_")
+            method_name = "configure_for_" + platform.lower().replace(" ", "_").replace("-", "_")
             if hasattr(self, method_name):
                 getattr(self, method_name)(name, sclist=sclist)
             else:
-                print(
-                    "{0} does not support platform {1}".format(name, platform)
-                )
-                raise MissingPlatformSupportException(
-                    "No input device support for platform"
-                )
+                print("{0} does not support platform {1}".format(name, platform))
+                raise MissingPlatformSupportException("No input device support for platform")
         elif version == 2:
             old_name = self.name
             self.configure_version_2(multiple=multiple)
@@ -187,8 +181,8 @@ class InputDevice(object):
                     path = os.path.join(controllers_dir, file_name)
                     print(" -", path)
                     configs[name] = path
-        keyboards_dir = FSGSDirectories.get_keyboards_dir()
-        print("read configs from keyboards_dir at", keyboards_dir)
+        keyboards_dir = os.path.join(FSGSDirectories.get_data_dir(), "Devs", "Keyboards")
+        print("read configs from controllers_dir at", keyboards_dir)
         if os.path.exists(keyboards_dir):
             for file_name in os.listdir(keyboards_dir):
                 if file_name.endswith(".ini"):
@@ -206,7 +200,7 @@ class InputDevice(object):
         print(config_name in configs)
         try:
             path = configs[config_name]
-        except KeyError:
+        except KeyError as e:
             # traceback.print_stack()
             print(
                 "no config file found for",
@@ -219,7 +213,7 @@ class InputDevice(object):
             if platform:
                 raise MissingPlatformSupportException(
                     "no config found for " + repr(self.sdl_name)
-                )
+                ) from e
             else:
                 return
         cp = ConfigParser()

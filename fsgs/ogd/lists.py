@@ -30,9 +30,7 @@ class ListsSynchronizer(SynchronizerBase):
     def remove_list(self, database, list_uuid):
         cursor = database.cursor()
         cursor.execute("DELETE FROM game_list WHERE uuid = ?", (list_uuid,))
-        cursor.execute(
-            "DELETE FROM game_list_game WHERE list_uuid = ?", (list_uuid,)
-        )
+        cursor.execute("DELETE FROM game_list_game WHERE list_uuid = ?", (list_uuid,))
 
     def synchronize(self):
         if self.stop_check():
@@ -62,9 +60,7 @@ class ListsSynchronizer(SynchronizerBase):
             if list_info["sync"] == existing_syncs.get(list_uuid, None):
                 print("[SYNC] List {} already synced".format(list_uuid))
             else:
-                self.set_status(
-                    gettext("Updating list '{0}'...".format(list_info["name"]))
-                )
+                self.set_status(gettext("Updating list '{0}'...".format(list_info["name"])))
                 self.synchronize_list(database, list_uuid, list_info)
 
         for existing_list_uuid in existing_syncs:
@@ -73,9 +69,7 @@ class ListsSynchronizer(SynchronizerBase):
                     break
             else:
                 # this old list should be removed
-                self.set_status(
-                    gettext("Removing list {0}".format(existing_list_uuid))
-                )
+                self.set_status(gettext("Removing list {0}".format(existing_list_uuid)))
                 self.remove_list(database, existing_list_uuid)
 
         database.commit()

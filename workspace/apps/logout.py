@@ -1,6 +1,6 @@
-from fsgs.ogd.client import OGDClient
 import fsui
 from fsbc.application import app
+from fsgs.ogd.client import OGDClient
 
 # from workspace.shell import SimpleApplication
 from launcher.res import gettext
@@ -24,18 +24,12 @@ class LogoutWindow(fsui.Window):
 
         heading_layout = fsui.HorizontalLayout()
         self.layout.add(heading_layout)
-        heading_layout.add(
-            fsui.ImageView(self, fsui.Image("workspace:res/48/password.png"))
-        )
+        heading_layout.add(fsui.ImageView(self, fsui.Image("workspace:res/48/password.png")))
         heading_layout.add_spacer(20)
         heading_layout_2 = fsui.VerticalLayout()
-        heading_layout.add(
-            heading_layout_2, expand=True, fill=False, valign=0.5
-        )
+        heading_layout.add(heading_layout_2, expand=True, fill=False, valign=0.5)
         heading_layout_2.add(
-            fsui.HeadingLabel(
-                self, gettext("Log Out from Your OpenRetro Account")
-            )
+            fsui.HeadingLabel(self, gettext("Log Out from Your OpenRetro Account"))
         )
         heading_layout_2.add_spacer(2)
         heading_layout_2.add(

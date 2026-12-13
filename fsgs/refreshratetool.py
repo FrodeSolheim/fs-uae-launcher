@@ -90,13 +90,12 @@ class RefreshRateTool(object):
         allowable_neg_diff = 1.01
         if debug:
             print(
-                "REFRESH RATE TOOL: game refresh: {0} vs "
-                "display refresh: {1}".format(game_refresh, display_refresh)
+                "REFRESH RATE TOOL: game refresh: {0} vs display refresh: {1}".format(
+                    game_refresh, display_refresh
+                )
             )
             print(
-                "REFRESH RATE TOOL: allow +{0}/-{1}".format(
-                    allowable_pos_diff, allowable_neg_diff
-                )
+                "REFRESH RATE TOOL: allow +{0}/-{1}".format(allowable_pos_diff, allowable_neg_diff)
             )
             print("REFRESH RATE TOOL: diff: {0}".format(diff))
         if allowable_pos_diff > diff > -allowable_neg_diff:
@@ -167,9 +166,7 @@ class RefreshRateTool(object):
 
         if windows:
             if win32api:
-                settings = win32api.EnumDisplaySettings(
-                    None, win32con.ENUM_CURRENT_SETTINGS
-                )
+                settings = win32api.EnumDisplaySettings(None, win32con.ENUM_CURRENT_SETTINGS)
                 refresh = float(settings.DisplayFrequency)
                 width = int(settings.PelsWidth)
                 height = int(settings.PelsHeight)
@@ -218,9 +215,7 @@ class RefreshRateTool(object):
             k = 0
             while True:
                 try:
-                    settings = win32api.EnumDisplaySettingsEx(
-                        None, k, EDS_RAWMODE
-                    )
+                    settings = win32api.EnumDisplaySettingsEx(None, k, EDS_RAWMODE)
                 except win32api.error:
                     break
                 refresh = float(settings.DisplayFrequency)
@@ -320,9 +315,7 @@ class RefreshRateTool(object):
                 # print("failed, falling back to ", mode['refresh'])
                 # settings.DisplayFrequency = mode['refresh']
                 print("found windows mode, changing display settings")
-                result = win32api.ChangeDisplaySettings(
-                    settings, win32con.CDS_UPDATEREGISTRY
-                )
+                result = win32api.ChangeDisplaySettings(settings, win32con.CDS_UPDATEREGISTRY)
                 # win32con.CDS_FULLSCREEN)
 
                 if result == win32con.DISP_CHANGE_SUCCESSFUL:
@@ -374,7 +367,9 @@ class RefreshRateTool(object):
         self._get_current_mode_x(modes=modes)
         return modes
 
-    def _get_current_mode_x(self, modes=[]):
+    def _get_current_mode_x(self, modes=None):
+        if modes is None:
+            modes = []
         modes[:] = []
         mode = {"width": 0, "height": 0, "refresh": 0.0, "bpp": 0, "flags": 0}
         args = ["/usr/bin/env", "xrandr", "-q"]

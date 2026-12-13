@@ -36,6 +36,12 @@ else
 	fsboot_dir := "."
 endif
 
+ifeq ($(wildcard fsgameutil),)
+	fsgameutil_dir := "."
+else
+	fsgameutil_dir := "."
+endif
+
 ifeq ($(wildcard fsgs),)
 	fsgs_dir := "."
 else
@@ -140,6 +146,7 @@ distdir:
 	cp -a $(arcade_dir)/arcade $(dist_dir)/
 	cp -a $(fsbc_dir)/fsbc $(dist_dir)/
 	cp -a $(fsboot_dir)/fsboot $(dist_dir)/
+	cp -a $(fsgameutil_dir)/fsgameutil $(dist_dir)/
 	cp -a $(fsgs_dir)/fsgs $(dist_dir)/
 	cp -a $(fspy_dir)/fspy $(dist_dir)/
 	cp -a $(fstd_dir)/fstd $(dist_dir)/
@@ -157,7 +164,7 @@ distdir:
 	find $(dist_dir) -name __pycache__ -delete
 
 	cp COPYING $(dist_dir)/
-	cp ChangeLog $(dist_dir)/
+	cp CHANGELOG.md $(dist_dir)/
 	cp INSTALL $(dist_dir)/
 	cp Makefile $(dist_dir)/
 	cp README $(dist_dir)/

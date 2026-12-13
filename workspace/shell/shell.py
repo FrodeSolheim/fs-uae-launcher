@@ -7,7 +7,6 @@ import zipfile
 import workspace.path
 import workspace.ui
 
-
 STATE_NORMAL = 0
 STATE_SELECTED = 1
 
@@ -35,7 +34,7 @@ def workspace_open(path, args=None):
 
     if path in ["C:Python", "Python"]:
         print(sys.executable)
-        p = subprocess.Popen([sys.executable, "run.py", "Python"] + args)
+        subprocess.Popen([sys.executable, "run.py", "Python"] + args)
     elif path in ["C:FS-UAE", "FS-UAE", "SYS:System/FS-UAE"]:
         # FIXME: Spawn via "FS-UAE Launcher" instead, respecting Launcher
         # settings, etc.
@@ -60,9 +59,7 @@ def open_app(path, args=None):
     host_dir = os.path.dirname(host_path)
     if host_dir not in sys.path:
         sys.path.insert(0, host_dir)
-    module = importlib.import_module(
-        os.path.splitext(os.path.basename(host_path))[0]
-    )
+    module = importlib.import_module(os.path.splitext(os.path.basename(host_path))[0])
     print(module.__file__)
     if hasattr(module, "workspace_open"):
         module.workspace_open(args)
@@ -78,9 +75,7 @@ def file_type_icon(file_type, state=STATE_NORMAL):
     if state:
         icon_name = "selected.png"
     try:
-        return icon_from_zip(
-            "SYS:Icons/FileTypes/{}.fs-info".format(file_type), icon_name
-        )
+        return icon_from_zip("SYS:Icons/FileTypes/{}.fs-info".format(file_type), icon_name)
     except LookupError:
         pass
     p = "SYS:Icons/FileTypes/{}.fs-info/{}".format(file_type, icon_name)
@@ -112,8 +107,8 @@ def stream_from_zip(path, name):
     try:
         zf = zipfile.ZipFile(workspace.path.host(path))
         return zf.open(name, "r")
-    except (FileNotFoundError, IsADirectoryError, KeyError):
-        raise LookupError(name)
+    except (FileNotFoundError, IsADirectoryError, KeyError) as e:
+        raise LookupError(name) from e
 
 
 def icon_from_zip(path, icon_name):
@@ -174,9 +169,7 @@ def tool(path):
     p = workspace.path.host(workspace.path.join(path + ".fs-info", "tool.txt"))
     print(p, os.path.exists(p))
     if not os.path.exists(p):
-        p = workspace.path.host(
-            workspace.path.join(path, ".fs-info", "tool.txt")
-        )
+        p = workspace.path.host(workspace.path.join(path, ".fs-info", "tool.txt"))
         print(p, os.path.exists(p))
     if os.path.exists(p):
         with builtins.open(p, "r", encoding="UTF-8") as f:

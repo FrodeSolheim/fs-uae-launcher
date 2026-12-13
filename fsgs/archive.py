@@ -77,9 +77,7 @@ class GzipHandler(object):
         elif ext == ".roz":
             self.name = name + ".rom"
         else:
-            raise Exception(
-                "Unexpected extension {} in GzipHandler".format(ext)
-            )
+            raise Exception("Unexpected extension {} in GzipHandler".format(ext))
 
     def exists(self, name):
         return name == self.name
@@ -226,9 +224,7 @@ def filter_open(path, stream=None):
         elif path.endswith("#?Filter=ByteSwapWords"):
             return ByteSwapWordsFilter(stream)
         else:
-            raise Exception(
-                "Unrecognized file filter: " + path.split("#?")[-1]
-            )
+            raise Exception("Unrecognized file filter: " + path.split("#?")[-1])
     return stream
 
 

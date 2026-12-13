@@ -1,9 +1,13 @@
 import logging
 import os
+from pathlib import Path
 from typing import BinaryIO, DefaultDict, Dict, List
 
+import fsgameutil.resources
 from fsbc import settings
+from fsgameutil.whdloadsupport import DEFAULT_VERSION
 from fsgs.archive import Archive
+from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.option import Option
 
 
@@ -26,15 +30,11 @@ def create_prefs_file(config: DefaultDict[str, str], path: str) -> bool:
     prefs = default_whdload_prefs
     splash_delay = config[Option.WHDLOAD_SPLASH_DELAY]
     if splash_delay:
-        prefs = prefs.replace(
-            ";SplashDelay=0", "SplashDelay={}".format(int(splash_delay))
-        )
+        prefs = prefs.replace(";SplashDelay=0", "SplashDelay={}".format(int(splash_delay)))
 
     quit_key = config[Option.WHDLOAD_QUIT_KEY]
     if quit_key:
-        prefs = prefs.replace(
-            ";QuitKey=$45", "QuitKey=${}".format(quit_key.upper())
-        )
+        prefs = prefs.replace(";QuitKey=$45", "QuitKey=${}".format(quit_key.upper()))
 
     # Make sure the data is CRLF line terminated.
     prefs = prefs.replace("\r\n", "\n").replace("\n", "\r\n")
@@ -126,9 +126,7 @@ def fix_whdload_args(args: List[str]) -> str:
         args_str = "OscarCD32NTSC.Slave PRELOAD NTSC"
     elif args_str.startswith("AlienBreed.Slave PRELOAD \x11"):
         args_str = "AlienBreed.Slave PRELOAD"
-    elif args_str.startswith(
-        "LittleComputerPeopleNTSC.Slave PRELOAD NTSC MAG\x00"
-    ):
+    elif args_str.startswith("LittleComputerPeopleNTSC.Slave PRELOAD NTSC MAG\x00"):
         # FIXME: Should MAG be included?
         args_str = "LittleComputerPeopleNTSC.Slave PRELOAD NTSC"
     return args_str.strip()
@@ -146,10 +144,7 @@ def calculate_whdload_args(archive_path: str) -> str:
     for path in archive.list_files():
         path_lower = path.lower()
         if path_lower.rsplit("#/", 1)[1] == "s/startup-sequence":
-            logging.info(
-                "[WHDLOAD] Found Startup-Sequence, assuming "
-                "non-WHDLoad archive"
-            )
+            logging.info("[WHDLOAD] Found Startup-Sequence, assuming non-WHDLoad archive")
             return ""
         lower_to_name[path_lower] = path
     for path in lower_to_name.values():
@@ -160,17 +155,11 @@ def calculate_whdload_args(archive_path: str) -> str:
                 args = read_whdload_args_from_info_stream(archive.open(path))
                 args = strip_whdload_slave_prefix(args)
             except Exception as e:
-                logging.warning(
-                    "[WHDLOAD] WARNING: Error reading args: %s", repr(e)
-                )
+                logging.warning("[WHDLOAD] WARNING: Error reading args: %s", repr(e))
             else:
                 if args:
                     archive_name = path.rsplit("#/", 1)[1]
-                    logging.debug(
-                        "[WHDLOAD] %s => %s".format(
-                            archive_name, " ".join(args)
-                        )
-                    )
+                    logging.debug("[WHDLOAD] %s => %s", archive_name, " ".join(args))
                     slave_args[archive_name] = args
     if len(slave_args) == 0:
         return ""
@@ -184,9 +173,7 @@ def calculate_whdload_args(archive_path: str) -> str:
     return fix_whdload_args(slave_args.popitem()[1])
 
 
-def generate_config_for_archive(
-    path: str, model_config: bool = True
-) -> Dict[str, str]:
+def generate_config_for_archive(path: str, model_config: bool = True) -> Dict[str, str]:
     logging.debug("[WHDLOAD] Generate config for archive %s", path)
     config = {}
     whdload_args = ""
@@ -196,7 +183,7 @@ def generate_config_for_archive(
             whdload_args = calculate_whdload_args(path)
         except Exception:
             logging.exception("[WHDLOAD] Error while calculating WHDLoad args")
-    config[Option.X_WHDLOAD_ARGS] = whdload_args
+    config[Option.WHDLOAD_ARGS] = whdload_args
     if whdload_args and model_config:
         config[Option.AMIGA_MODEL] = "A1200"
         config[Option.FAST_MEMORY] = "8192"
@@ -205,41 +192,42 @@ def generate_config_for_archive(
     return config
 
 
-default_whdload_version = "18.5"
+# The WHDLoad version when neither the configuration nor the settings choose
+# one: fsgameutil's, the same as FS-UAE 5's.
+default_whdload_version = DEFAULT_VERSION
 
+# The files a WHDLoad launch needs besides the support archives' (fsgameutil's
+# whdloadsupport), by SHA-1.
 # noinspection SpellCheckingInspection
 support_files = {
-    "1d1c557f4a0f5ea88aeb96d68b09f41990340f70": "Devs/Kickstarts/kick33180.A500.RTB",
-    "1ad1b55e7226bd5cd66def8370a69f19244da796": "Devs/Kickstarts/kick40068.A1200.RTB",
-    "209c109855f94c935439b60950d049527d2f2484": "Devs/Kickstarts/kick34005.A500.RTB",
-    "973b42dcaf8d6cb111484b3c4d3b719b15f6792d": "Devs/Kickstarts/kick40068.A4000.RTB",
     "ebf3a1f53be665bb39a636007fda3b3e640998ba": "C/uae-configuration",
-    "51a37230cb45fc20fae422b8a60afd7cc8a63ed3": "C/OSEmu.400",
 }
-# noinspection SpellCheckingInspection
-binaries = {
-    "10.0": {"3096b2f41dfebf490aac015bdf0e91a80045c2c0": "C/WHDLoad"},
-    "13.0": {"4bcb393e820d68b0520da9131e0d529018e303d1": "C/WHDLoad"},
-    "16.0": {"883b9e37bc81fc081f78a3f278b732f97bdddf5c": "C/WHDLoad"},
-    "16.1": {"250506c2444d9fb89b711b4fba5d70dd554e6f0e": "C/WHDLoad"},
-    "16.2": {"a8bc2828c7da88f6236a8e82c763c71582f66cfd": "C/WHDLoad"},
-    "16.3": {"5d636899fa9332b7dfccd49df3447238b5b71e49": "C/WHDLoad"},
-    "16.4": {"1bb42fc83ee9237a6cfffdf15a3eb730504c9f65": "C/WHDLoad"},
-    "16.5": {"8974e6c828ac18ff1cc29e56a31da0775ddeb0f0": "C/WHDLoad"},
-    "16.6": {"b268bf7a05630d5b2bbf99616b32f282bac997bf": "C/WHDLoad"},
-    "16.7": {"be94bc3d70d5980fac7fd04df996120e8220c1c0": "C/WHDLoad"},
-    "16.8": {"a3286827c821386ac6e0bb519a7df807550d6a70": "C/WHDLoad"},
-    "16.9": {"b4267a21918d6375e1bbdcaee0bc8b812e366802": "C/WHDLoad"},
-    "17.0": {"0ec213a8c62beb3eb3b3509aaa44f21405929fce": "C/WHDLoad"},
-    "17.1": {"1a907ca4539806b42ad5b6f7aeebacb3720e840d": "C/WHDLoad"},
-    "17.2": {"d8f45f7808fb1ac356d88b8848660a6b96f04349": "C/WHDLoad"},
-    "18.0": {"6f778e28673e9f931f81212ab03d9617a41cee40": "C/WHDLoad"},
-    "18.1": {"fb4c64b0b5e682125e53eb2ace9bf0ccd3b8501f": "C/WHDLoad"},
-    "18.2": {"0a9e7bfa1183420543e44c08410af1c5500fa704": "C/WHDLoad"},
-    "18.3": {"b126b899d57f81a7646787776893416c20f43ec2": "C/WHDLoad"},
-    "18.4": {"58efb174f54c67c7c48a7c1bff033c6d7a9884cb": "C/WHDLoad"},
-    "18.5": {"d6b706bfbfe637bd98cd657114eea630b7d2dcc7": "C/WHDLoad"},
-}
+
+
+def user_resources_dir() -> Path:
+    """The user resources folder: Resources in the base directory, where
+    support archives are downloaded to and can be put by hand."""
+    return Path(FSGSDirectories.get_base_dir(), "Resources")
+
+
+def resource_roots() -> List[Path]:
+    """The folders WHDLoad's support archives are looked for in: the user
+    resources folder, then the Resources folder of each plugin (the plugin
+    folders in the order plugins are looked for in, each by name)."""
+    from fsgs.plugins.pluginmanager import PluginManager
+
+    plugin_folders = []
+    for plugins_dir in PluginManager.plugin_path():
+        if os.path.isdir(plugins_dir):
+            for name in sorted(os.listdir(plugins_dir)):
+                plugin_folders.append(Path(plugins_dir, name))
+    return fsgameutil.resources.resource_roots(
+        user_resources=user_resources_dir(),
+        plugin_folders=plugin_folders,
+        bundled_resources=None,
+    )
+
+
 default_whdload_prefs = """
 ; wait for button pressed (slave must support this)
 ;ButtonWait

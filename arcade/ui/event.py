@@ -2,7 +2,7 @@ from functools import lru_cache
 
 from fsbc.system import macosx
 from fsgs.util import sdl2
-from fsui.qt import QEvent, Qt, is_pyqt6, qvalue, qflags
+from fsui.qt import QEvent, Qt, is_pyqt6, qflags, qvalue
 
 
 class KeySym:
@@ -103,10 +103,7 @@ def get_key(ev):
         Qt.Key.Key_Up,
         Qt.Key.Key_Down,
     ]
-    if (
-        qflags(ev.modifiers()) & qvalue(Qt.KeyboardModifier.KeypadModifier)
-        and not macos_arrow_key
-    ):
+    if qflags(ev.modifiers()) & qvalue(Qt.KeyboardModifier.KeypadModifier) and not macos_arrow_key:
         print("keypad!")
         print(ev.key(), "vs", Qt.Key.Key_4)
         return {

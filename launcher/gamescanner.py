@@ -141,9 +141,9 @@ class GameScanner(object):
             self.on_status((title, status))
 
     def update_game_database(self):
-        for database_name, game_database in GameDatabaseIterator(
-            self.fsgc
-        ).game_databases(custom=False):
+        for database_name, game_database in GameDatabaseIterator(self.fsgc).game_databases(
+            custom=False
+        ):
             with game_database:
                 self._update_game_database(database_name, game_database)
             if self.stop_check():
@@ -180,9 +180,7 @@ class GameScanner(object):
         )
 
         helper = ScanHelper(database)
-        for database_name, game_database in GameDatabaseIterator(
-            self.fsgc
-        ).game_databases():
+        for database_name, game_database in GameDatabaseIterator(self.fsgc).game_databases():
             with game_database:
                 self.scan_game_database(helper, database_name, game_database)
             if self.stop_check():
@@ -217,9 +215,7 @@ class GameScanner(object):
         # this list will contain game entries which are not variants
         game_rows = []
 
-        game_database_cursor.execute(
-            "SELECT id, uuid FROM game WHERE data != ''"
-        )
+        game_database_cursor.execute("SELECT id, uuid FROM game WHERE data != ''")
         for row in game_database_cursor:
             if self.stop_check():
                 return
@@ -228,13 +224,9 @@ class GameScanner(object):
             variant_uuid = binary_to_uuid(variant_uuid_bin)
             update_stamp = variant_id
 
-            existing_variant = helper.existing_variants.get(
-                variant_uuid, (None, None, None)
-            )
+            existing_variant = helper.existing_variants.get(variant_uuid, (None, None, None))
 
-            existing_game = helper.existing_games.get(
-                variant_uuid, (None, None, None)
-            )
+            existing_game = helper.existing_games.get(variant_uuid, (None, None, None))
             if update_stamp == existing_game[0]:
                 # Game entry, not updated.
                 game_rows.append(row)
@@ -266,16 +258,12 @@ class GameScanner(object):
 
             self.scan_count += 1
             self.set_status(
-                gettext("Scanning game variants ({count} scanned)").format(
-                    count=self.scan_count
-                ),
+                gettext("Scanning game variants ({count} scanned)").format(count=self.scan_count),
                 variant_uuid,
             )
 
             try:
-                doc = self.fsgs.game.get_game_values_for_id(
-                    game_database, variant_id
-                )
+                doc = self.fsgs.game.get_game_values_for_id(game_database, variant_id)
             except IncompleteGameException as e:
                 print("[SCANNER]", repr(e))
                 continue
@@ -366,9 +354,7 @@ class GameScanner(object):
             game_uuid = binary_to_uuid(game_uuid_bin)
             update_stamp = game_id
 
-            existing_game = helper.existing_games.get(
-                game_uuid, (None, None, None)
-            )
+            existing_game = helper.existing_games.get(game_uuid, (None, None, None))
 
             if update_stamp == existing_game[0]:
                 # after the loop has run its course, games to be removed
@@ -378,9 +364,7 @@ class GameScanner(object):
 
             self.scan_count += 1
             self.set_status(
-                gettext("Scanning games ({count} scanned)").format(
-                    count=self.scan_count
-                ),
+                gettext("Scanning games ({count} scanned)").format(count=self.scan_count),
                 game_uuid,
             )
 
@@ -423,9 +407,7 @@ class GameScanner(object):
             game_id = existing_game[2]
             if not game_id:
                 # game is not in database
-                database_cursor.execute(
-                    "INSERT INTO game (uuid) VALUES (?)", (game_uuid,)
-                )
+                database_cursor.execute("INSERT INTO game (uuid) VALUES (?)", (game_uuid,))
                 game_id = database_cursor.lastrowid
 
             search_terms = set()
@@ -438,9 +420,7 @@ class GameScanner(object):
             ]:
                 value = doc.get(key, "")
                 if value:
-                    search_terms.update(
-                        GameNameUtil.extract_index_terms(value)
-                    )
+                    search_terms.update(GameNameUtil.extract_index_terms(value))
 
             letter = ""
             if len(sort_key) > 0:
@@ -548,15 +528,12 @@ class ScanHelper(object):
         database_cursor = self.database.cursor()
 
         database_cursor.execute(
-            "SELECT uuid, update_stamp, have, id FROM game "
-            "WHERE uuid IS NOT NULL"
+            "SELECT uuid, update_stamp, have, id FROM game WHERE uuid IS NOT NULL"
         )
         self.existing_games = {}
         for row in database_cursor:
             self.existing_games[row[0]] = row[1], row[2], row[3]
-        database_cursor.execute(
-            "SELECT uuid, update_stamp, have, id FROM game_variant"
-        )
+        database_cursor.execute("SELECT uuid, update_stamp, have, id FROM game_variant")
         self.existing_variants = {}
         for row in database_cursor:
             self.existing_variants[row[0]] = row[1], row[2], row[3]
@@ -564,20 +541,15 @@ class ScanHelper(object):
         self.file_stamps = FileDatabase.get_instance().get_last_event_stamps()
         cached_file_stamps = self.database.get_last_file_event_stamps()
         self.added_files = (
-            self.file_stamps["last_file_insert"]
-            != cached_file_stamps["last_file_insert"]
+            self.file_stamps["last_file_insert"] != cached_file_stamps["last_file_insert"]
         )
         self.deleted_files = (
-            self.file_stamps["last_file_delete"]
-            != cached_file_stamps["last_file_delete"]
+            self.file_stamps["last_file_delete"] != cached_file_stamps["last_file_delete"]
         )
         # print(LauncherSettings.get(Option.DATABASE_LOCKER),
         #         cached_file_stamps["database_locker"])
         # assert 0
-        if (
-            LauncherSettings.get(Option.DATABASE_LOCKER)
-            != cached_file_stamps["database_locker"]
-        ):
+        if LauncherSettings.get(Option.DATABASE_LOCKER) != cached_file_stamps["database_locker"]:
             # Assume that files could be deleted or removed...
             if LauncherSettings.get(Option.DATABASE_LOCKER) == "0":
                 self.deleted_files = True
@@ -606,16 +578,12 @@ class ScanHelper(object):
         # variants left in this list must now be deleted
         for row in self.existing_variants.values():
             variant_id = row[2]
-            database_cursor.execute(
-                "DELETE FROM game_variant WHERE id = ?", (variant_id,)
-            )
+            database_cursor.execute("DELETE FROM game_variant WHERE id = ?", (variant_id,))
 
         # games left in this list must now be deleted
         for row in self.existing_games.values():
             game_id = row[2]
-            database_cursor.execute(
-                "DELETE FROM game WHERE id = ?", (game_id,)
-            )
+            database_cursor.execute("DELETE FROM game WHERE id = ?", (game_id,))
 
         database_cursor.execute(
             "SELECT count(*) FROM game WHERE uuid IS NOT NULL "
@@ -633,14 +601,10 @@ class ScanHelper(object):
             )
         # FIXME: Remove this line?
         FileDatabase.get_instance().get_last_event_stamps()
-        self.file_stamps["database_locker"] = LauncherSettings.get(
-            Option.DATABASE_LOCKER
-        )
+        self.file_stamps["database_locker"] = LauncherSettings.get(Option.DATABASE_LOCKER)
         self.database.update_last_file_event_stamps(self.file_stamps)
 
 
 def binary_to_uuid(v):
     v = hexlify(v).decode("ASCII")
-    return "{0}-{1}-{2}-{3}-{4}".format(
-        v[0:8], v[8:12], v[12:16], v[16:20], v[20:32]
-    )
+    return "{0}-{1}-{2}-{3}-{4}".format(v[0:8], v[8:12], v[12:16], v[16:20], v[20:32])

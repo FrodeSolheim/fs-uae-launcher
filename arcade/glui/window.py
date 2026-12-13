@@ -63,9 +63,7 @@ LIGHTING = False
 RENDER_DEBUG_SQUARES = 0
 if "--render-debug-squares" in sys.argv:
     RENDER_DEBUG_SQUARES = 1
-SEARCH_CHARS = (
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -:.,"
-)
+SEARCH_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -:.,"
 CONFIG_SEPARATION = 0.15
 ANIMATION_SETTLE_TIME_1 = 1.0
 ANIMATION_SETTLE_TIME_2 = 2.0
@@ -203,9 +201,7 @@ def compile_program(vertex_source, fragment_source):
         gl.glAttachShader(program, vertex_shader)
     if fragment_source:
         print("compile fragment shader")
-        fragment_shader = compile_shader(
-            fragment_source, gl.GL_FRAGMENT_SHADER
-        )
+        fragment_shader = compile_shader(fragment_source, gl.GL_FRAGMENT_SHADER)
         gl.glAttachShader(program, fragment_shader)
     gl.glLinkProgram(program)
     status = gl.glGetProgramiv(program, gl.GL_LINK_STATUS)
@@ -383,10 +379,7 @@ def show():
             break
     # if "--favorites" in sys.argv or \
     #         settings.get(Option.ARCADE_INITIAL_VIEW) == "favorites":
-    if (
-        "--favorites" in sys.argv
-        or settings.get(Option.ARCADE_INITIAL_FAVORITES) == "1"
-    ):
+    if "--favorites" in sys.argv or settings.get(Option.ARCADE_INITIAL_FAVORITES) == "1":
         if "--favorites" in sys.argv:
             sys.argv.remove("--favorites")
         try:
@@ -395,9 +388,7 @@ def show():
         except LookupError:
             print("No favorites list")
             # noinspection SpellCheckingInspection
-            favorites_item = ListItem(
-                "Favorites", "c03dd5fe-0e85-4efb-a126-f0e4f40feae6"
-            )
+            favorites_item = ListItem("Favorites", "c03dd5fe-0e85-4efb-a126-f0e4f40feae6")
         override_items.append(favorites_item)
     if override_items:
         parent_menu = new_menu
@@ -445,9 +436,7 @@ vera_font_path = None
 
 
 def find_font_path_or_stream(name):
-    path = os.path.join(
-        FSGSDirectories.get_base_dir(), "Workspace", "Fonts", name
-    )
+    path = os.path.join(FSGSDirectories.get_base_dir(), "Workspace", "Fonts", name)
     if os.path.exists(path):
         return path
     stream = resources.resource_stream(name)
@@ -464,9 +453,7 @@ def reinit_fonts():
     global vera_font_path
 
     if liberation_sans_bold_path is None:
-        liberation_sans_bold_path = find_font_path_or_stream(
-            "LiberationSans-Bold.ttf"
-        )
+        liberation_sans_bold_path = find_font_path_or_stream("LiberationSans-Bold.ttf")
 
     # if liberation_sans_narrow_bold_path is None:
     #     liberation_sans_narrow_bold_path = resources.resource_filename(
@@ -476,9 +463,7 @@ def reinit_fonts():
     #         "VeraBd.ttf")
 
     if Font.title_font is None:
-        Font.title_font = Font(
-            liberation_sans_bold_path, int(0.04 * Render.get().display_height)
-        )
+        Font.title_font = Font(liberation_sans_bold_path, int(0.04 * Render.get().display_height))
     Font.title_font.set_size(int(0.04 * Render.get().display_height))
     if Font.subtitle_font is None:
         Font.subtitle_font = Font(
@@ -579,9 +564,7 @@ def character_press(char):
                             jump_to_item = i
                             break
                 if jump_to_item >= 0:
-                    current_menu.set_selected_index(
-                        jump_to_item, immediate=True
-                    )
+                    current_menu.set_selected_index(jump_to_item, immediate=True)
         return True
     else:
         raise Exception(repr(char))
@@ -609,9 +592,7 @@ def create_search_results_menu(text):
     # words = [v.strip() for v in text.lower().split(" ")]
     # print "Creating search results for", words
     new_menu.top.append_left(SearchTextItem("Search: {0}_".format(text)))
-    new_menu.top.set_selected_index(
-        len(new_menu.top.left) + len(new_menu.top.right) - 1
-    )
+    new_menu.top.set_selected_index(len(new_menu.top.left) + len(new_menu.top.right) - 1)
 
     # clause = []
     # args = []
@@ -883,9 +864,7 @@ def render_fade(r=0.0, g=0.0, b=0.0, a=0.0):
 def render_global_fade():
     t = State.get().time
     if State.get().fade_end >= t >= State.get().fade_start:
-        a = (t - State.get().fade_start) / (
-            State.get().fade_end - State.get().fade_start
-        )
+        a = (t - State.get().fade_start) / (State.get().fade_end - State.get().fade_start)
         if a < 0.0:
             a = 0.0
         elif a > 1.0:
@@ -1323,9 +1302,7 @@ def init_textures():
     Texture.top_item_arrow_selected = Texture("top_item_arrow_selected.png")
 
     Texture.sidebar_background = Texture("sidebar_background.png")
-    Texture.sidebar_background_shadow = Texture(
-        "sidebar_background_shadow.png"
-    )
+    Texture.sidebar_background_shadow = Texture("sidebar_background_shadow.png")
     Texture.glow_top = Texture("glow_top.png")
     Texture.glow_top_left = Texture("glow_top_left.png")
     Texture.glow_left = Texture("glow_left.png")
@@ -1359,9 +1336,7 @@ def init_textures():
 def init_lighting():
     gl.glLightModeli(gl.GL_LIGHT_MODEL_LOCAL_VIEWER, gl.GL_TRUE)
     gl.glLightModeli(gl.GL_LIGHT_MODEL_TWO_SIDE, gl.GL_FALSE)
-    gl.glLightModeli(
-        gl.GL_LIGHT_MODEL_COLOR_CONTROL, gl.GL_SEPARATE_SPECULAR_COLOR
-    )
+    gl.glLightModeli(gl.GL_LIGHT_MODEL_COLOR_CONTROL, gl.GL_SEPARATE_SPECULAR_COLOR)
 
     light_position = (0.0, 0.0, 3.0, 1.0)
     gl.glLightfv(gl.GL_LIGHT0, gl.GL_POSITION, light_position)
@@ -1403,9 +1378,7 @@ def on_resize(display_size):
 
     Render.get().display_width, Render.get().display_height = display_size  #
     #  display# .get_size()
-    State.get().display_aspect = (
-        Render.get().display_width / Render.get().display_height
-    )
+    State.get().display_aspect = Render.get().display_width / Render.get().display_height
     print(WINDOWED_SIZE)
     Settings.windowed_size = tuple(WINDOWED_SIZE)
 
@@ -1440,9 +1413,7 @@ def on_resize(display_size):
 
     # aspect_ratio = max(4 / 3, (Render.get().display_width / Render.get(
     # ).display_height))
-    factor = (Render.get().display_width / Render.get().display_height) / (
-        1024 / 600
-    )
+    factor = (Render.get().display_width / Render.get().display_height) / (1024 / 600)
     browse_curve = Bezier.bezier(
         (-5.0 * factor, -10.0),
         (-1.7 * factor, -0.0),
@@ -1508,7 +1479,7 @@ def fade_quit():
     while True:
         alpha = min(1.0, (get_current_time() - start) / duration)
 
-        def render_func():
+        def render_func(alpha=alpha):
             render_screen()
             Render.get().ortho_perspective()
             fs_emu_blending(True)
@@ -1565,16 +1536,10 @@ def find_item_at_coordinate(pos):
     menu = current_menu
     # Just checking top items for now
     for item in menu.top.left:
-        if (
-            item.x <= pos[0] <= item.x + item.w
-            and item.y <= pos[1] <= item.y + item.h
-        ):
+        if item.x <= pos[0] <= item.x + item.w and item.y <= pos[1] <= item.y + item.h:
             return item
     for item in menu.top.right:
-        if (
-            item.x <= pos[0] <= item.x + item.w
-            and item.y <= pos[1] <= item.y + item.h
-        ):
+        if item.x <= pos[0] <= item.x + item.w and item.y <= pos[1] <= item.y + item.h:
             return item
     return None
 
@@ -1598,9 +1563,7 @@ def handle_mouse_event(event):
         state.mouse_press_item = None
 
 
-def main_loop_iteration(
-    input_func=default_input_func, render_func=default_render_func
-):
+def main_loop_iteration(input_func=default_input_func, render_func=default_render_func):
     state = State.get()
 
     # if State.get().currently_ingame:

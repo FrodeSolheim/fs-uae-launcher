@@ -1,20 +1,16 @@
 import threading
-import traceback
-
 import time
+import traceback
 
 import workspace.sys
 from workspace import ui
-
 
 COLOR = (0x44, 0x44, 0x44)
 
 
 class ShellWindow(ui.Window):
     def __init__(self, parent, argv=None):
-        super().__init__(
-            parent, "Shell", menu=True, maximizable=False, color=COLOR
-        )
+        super().__init__(parent, "Shell", menu=True, maximizable=False, color=COLOR)
         if argv is None or len(argv) == 0:
             argv = ["CLI"]
 
@@ -61,7 +57,7 @@ class ShellWidget(ui.Canvas):
         self.execute(argv)
 
         # FIXME: Using Qt directly
-        from fsui.qt import Qt, QPainter, QPixmap
+        from fsui.qt import QPainter, QPixmap, Qt
 
         self._widget.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 

@@ -31,9 +31,7 @@ class PlatformSettingsDialog(fsui.Window):
         panel = fsui.Panel(self)
         panel.layout = fsui.VerticalLayout()
         panel.layout.add(
-            OptionUI.create_group(
-                panel, option, text, thin=False, help_button=True
-            ),
+            OptionUI.create_group(panel, option, text, thin=False, help_button=True),
             fill=True,
         )
         layout.add(panel, fill=True, margin_bottom=10)

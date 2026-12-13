@@ -1,7 +1,6 @@
 import weakref
 
-# noinspection PyUnresolvedReferences
-from fsui.qt import Signal
+from fsui.qt import Signal as Signal
 
 
 class SignalInhibitor:

@@ -87,11 +87,7 @@ class Nintendo64MupenDriver(GameDriver):
         # -stuff are saved to default dir in AppData/Roaming/Mupen64Plus/save
         # instead...
         # FIXME: Might work now with updated mupen64plus
-        f.write(
-            "SaveStatePath = '{path}'\n".format(
-                path=self.get_state_dir() + os.sep
-            )
-        )
+        f.write("SaveStatePath = '{path}'\n".format(path=self.get_state_dir() + os.sep))
         self.configure_audio(f)
         self.configure_input(f)
         self.configure_video(f)
@@ -160,15 +156,9 @@ class Nintendo64MupenDriver(GameDriver):
                 values = [x[1][1] for x in sorted(list(value.items()))]
                 values_str = ",".join(values)
                 f.write(
-                    '{key} = "{type}({values})"\n'.format(
-                        key=key, type=type, values=values_str
-                    )
+                    '{key} = "{type}({values})"\n'.format(key=key, type=type, values=values_str)
                 )
-                print(
-                    '{key} = "{type}({values})"\n'.format(
-                        key=key, type=type, values=values_str
-                    )
-                )
+                print('{key} = "{type}({values})"\n'.format(key=key, type=type, values=values_str))
 
     def configure_video(self, f):
         f.write("[Video-General]\n")

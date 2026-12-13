@@ -1,9 +1,10 @@
 import json
 import traceback
 
-from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from OpenGL import GL as gl
 from OpenGL.GLU import gluOrtho2D
+
+from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.texture import Texture
 from arcade.resources import resources
 from fsbc.util import memoize
@@ -45,9 +46,7 @@ class Font(object):
             if isinstance(path, str):
                 self.font_id = self.database.addApplicationFont(path)
             else:
-                self.font_id = self.database.addApplicationFontFromData(
-                    path.read()
-                )
+                self.font_id = self.database.addApplicationFontFromData(path.read())
             Font.font_ids[path] = self.font_id
         self.families = self.database.applicationFontFamilies(self.font_id)
         print(self.families)
@@ -183,15 +182,9 @@ class BitmapFont(object):
             gl.GL_UNSIGNED_INT,
             None,
         )
-        gl.glTexParameteri(
-            gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_S, gl.GL_CLAMP_TO_EDGE
-        )
-        gl.glTexParameteri(
-            gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_T, gl.GL_CLAMP_TO_EDGE
-        )
-        gl.glTexParameteri(
-            gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR
-        )
+        gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_S, gl.GL_CLAMP_TO_EDGE)
+        gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_T, gl.GL_CLAMP_TO_EDGE)
+        gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR)
 
         # FIXME: Mipmapping?
         mip_mapping = 0
@@ -201,14 +194,10 @@ class BitmapFont(object):
                 gl.GL_TEXTURE_MIN_FILTER,
                 gl.GL_LINEAR_MIPMAP_LINEAR,
             )
-            gl.glTexParameteri(
-                gl.GL_TEXTURE_2D, gl.GL_GENERATE_MIPMAP, gl.GL_TRUE
-            )
+            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_GENERATE_MIPMAP, gl.GL_TRUE)
             gl.glGenerateMipmap(gl.GL_TEXTURE_2D)
         else:
-            gl.glTexParameteri(
-                gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR
-            )
+            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
 
         gl.glBindTexture(gl.GL_TEXTURE_2D, 0)
 

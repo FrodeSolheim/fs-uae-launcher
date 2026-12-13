@@ -43,13 +43,8 @@ def handle_gnome_extensions():
         return
 
     new_extensions = original_extensions.copy()
-    if (
-        "window-list@gnome-shell-extensions.gcampax.github.com"
-        in original_extensions
-    ):
-        new_extensions.remove(
-            "window-list@gnome-shell-extensions.gcampax.github.com"
-        )
+    if "window-list@gnome-shell-extensions.gcampax.github.com" in original_extensions:
+        new_extensions.remove("window-list@gnome-shell-extensions.gcampax.github.com")
     if "hidetopbar@mathieu.bidon.ca" not in original_extensions:
         new_extensions.append("hidetopbar@mathieu.bidon.ca")
 

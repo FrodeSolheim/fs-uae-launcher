@@ -94,9 +94,7 @@ class DosBoxDosDriver(GameDriver):
         if self.options["cue_sheets"]:
             cue_sheets = json.loads(self.options["cue_sheets"])
             for cue_sheet in cue_sheets:
-                with open(
-                    os.path.join(self.drives_dir.path, cue_sheet["name"]), "wb"
-                ) as f:
+                with open(os.path.join(self.drives_dir.path, cue_sheet["name"]), "wb") as f:
                     f.write(cue_sheet["data"].encode("UTF-8"))
 
     def unpack_game_hard_drives(self, file_list):
@@ -200,9 +198,7 @@ class DosBoxDosDriver(GameDriver):
         f.write("core={0}\n".format(cpu_core))
         cpu_cycles = "auto"
         if self.options[Option.DOSBOX_CPU_CPUTYPE]:
-            f.write(
-                "cputype={0}\n".format(self.options[Option.DOSBOX_CPU_CPUTYPE])
-            )
+            f.write("cputype={0}\n".format(self.options[Option.DOSBOX_CPU_CPUTYPE]))
         if self.options[Option.DOSBOX_CPU_CYCLES]:
             cpu_cycles = self.options[Option.DOSBOX_CPU_CYCLES]
             if cpu_cycles.startswith("max "):
@@ -245,11 +241,7 @@ class DosBoxDosDriver(GameDriver):
                         )
                     )
                     continue
-                f.write(
-                    'MOUNT {0} "{1}"\n'.format(
-                        name, os.path.join(self.drives_dir.path, name)
-                    )
-                )
+                f.write('MOUNT {0} "{1}"\n'.format(name, os.path.join(self.drives_dir.path, name)))
         f.write("C:\n")
         f.write("CLS\n")
         # for i in range(25):
@@ -263,9 +255,9 @@ class DosBoxDosDriver(GameDriver):
         for command in self.options[Option.COMMAND].split(";"):
             command = command.strip()
             command = command.replace("$DRIVES", self.drives_dir.path)
-            if not self.options[
-                Option.AUTO_LOAD
-            ] == "0" or command.lower().split(" ")[0].strip("@") in [
+            if not self.options[Option.AUTO_LOAD] == "0" or command.lower().split(" ")[0].strip(
+                "@"
+            ) in [
                 "imgmount",
                 "mount",
             ]:
@@ -288,9 +280,7 @@ class DosBoxDosDriver(GameDriver):
             f.write("gus=true\n")
             f.write("ultradir=U:\\ULTRASND\n")
             ultrasnd_drive = os.path.join(self.drives_dir.path, "U")
-            source_dir = os.path.join(
-                FSGSDirectories.get_data_dir(), "ULTRASND"
-            )
+            source_dir = os.path.join(FSGSDirectories.get_data_dir(), "ULTRASND")
             dest_dir = os.path.join(ultrasnd_drive, "ULTRASND")
             if os.path.exists(source_dir):
                 shutil.copytree(source_dir, dest_dir)
@@ -314,24 +304,10 @@ class DosBoxDosDriver(GameDriver):
     def configure_sblaster(self, f):
         f.write("\n[sblaster]\n")
         if self.options[Option.DOSBOX_SBLASTER_SBTYPE]:
-            f.write(
-                "sbtype={}\n".format(
-                    self.options[Option.DOSBOX_SBLASTER_SBTYPE]
-                )
-            )
+            f.write("sbtype={}\n".format(self.options[Option.DOSBOX_SBLASTER_SBTYPE]))
         if self.options[Option.DOSBOX_SBLASTER_SBBASE]:
-            f.write(
-                "sbbase={}\n".format(
-                    self.options[Option.DOSBOX_SBLASTER_SBBASE]
-                )
-            )
+            f.write("sbbase={}\n".format(self.options[Option.DOSBOX_SBLASTER_SBBASE]))
         if self.options[Option.DOSBOX_SBLASTER_IRQ]:
-            f.write(
-                "irq={}\n".format(self.options[Option.DOSBOX_SBLASTER_IRQ])
-            )
+            f.write("irq={}\n".format(self.options[Option.DOSBOX_SBLASTER_IRQ]))
         if self.options[Option.DOSBOX_SBLASTER_OPLRATE]:
-            f.write(
-                "oplrate={}\n".format(
-                    self.options[Option.DOSBOX_SBLASTER_OPLRATE]
-                )
-            )
+            f.write("oplrate={}\n".format(self.options[Option.DOSBOX_SBLASTER_OPLRATE]))

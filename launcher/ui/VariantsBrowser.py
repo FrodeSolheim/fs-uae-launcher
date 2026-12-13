@@ -50,12 +50,8 @@ class VariantsBrowser(fsui.ItemChoice):
         self.blank_icon = fsui.Image("launcher:res/16x16/blank.png")
         self.bullet_icon = fsui.Image("launcher:res/16x16/bullet.png")
 
-        self.manual_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_yellow.png"
-        )
-        self.auto_download_icon = fsui.Image(
-            "launcher:res/16x16/arrow_down_green.png"
-        )
+        self.manual_download_icon = fsui.Image("launcher:res/16x16/arrow_down_yellow.png")
+        self.auto_download_icon = fsui.Image("launcher:res/16x16/arrow_down_green.png")
 
         self.up_icon = fsui.Image("launcher:res/16x16/thumb_up_mod.png")
         self.down_icon = fsui.Image("launcher:res/16x16/thumb_down_mod.png")
@@ -182,12 +178,10 @@ class VariantsBrowser(fsui.ItemChoice):
             # name = name.split("\n", 1)[-1]
 
             game_database = fsgs.game_database(variant["database"])
-            variant["like_rating"], variant["work_rating"] = (
-                game_database.get_ratings_for_game(variant["uuid"])
+            variant["like_rating"], variant["work_rating"] = game_database.get_ratings_for_game(
+                variant["uuid"]
             )
-            variant["personal_rating"], ignored = (
-                database.get_ratings_for_game(variant["uuid"])
-            )
+            variant["personal_rating"], ignored = database.get_ratings_for_game(variant["uuid"])
 
             if variant["published"] == 0:
                 primary_sort = 1
@@ -212,12 +206,8 @@ class VariantsBrowser(fsui.ItemChoice):
         select_index = None
         list_uuid = LauncherSettings.get("game_list_uuid")
         if list_uuid:
-            list_variant_uuid = database.get_variant_for_list_and_game(
-                list_uuid, game_uuid
-            )
-            print(
-                "game list", list_uuid, "override variant", list_variant_uuid
-            )
+            list_variant_uuid = database.get_variant_for_list_and_game(list_uuid, game_uuid)
+            print("game list", list_uuid, "override variant", list_variant_uuid)
         else:
             list_variant_uuid = None
         if list_variant_uuid:
@@ -292,13 +282,9 @@ class VariantsBrowser(fsui.ItemChoice):
         database_name = item["database"]
         personal_rating = item["personal_rating"]
         have = item["have"]
-        self._load_variant_2(
-            variant_uuid, database_name, personal_rating, have
-        )
+        self._load_variant_2(variant_uuid, database_name, personal_rating, have)
 
-    def _load_variant_2(
-        self, variant_uuid, database_name, personal_rating, have
-    ):
+    def _load_variant_2(self, variant_uuid, database_name, personal_rating, have):
         if LauncherConfig.get("variant_uuid") == variant_uuid:
             print("Variant {} is already loaded".format(variant_uuid))
         game_database = fsgs.game_database(database_name)

@@ -192,9 +192,7 @@ class MegaDriveMednafenDriver(MednafenDriver):
         elif t == NO_CONTROLLER_TYPE:
             t = "none"
         else:
-            self.logger.warning(
-                "Unknown port type '{}' for Mega Drive port {}".format(t, n)
-            )
+            self.logger.warning("Unknown port type '{}' for Mega Drive port {}".format(t, n))
             t = "gamepad"
         self.emulator.args.extend(["-md.input.port{}".format(n), t])
 
@@ -264,9 +262,7 @@ class MegaDriveRetroArchDriver(RetroArchDriver):
     PORTS = SMD_PORTS
 
     def __init__(self, fsgc):
-        super().__init__(
-            fsgc, "genesis_plus_gx_libretro", "RetroArch/GenesisPlusGX"
-        )
+        super().__init__(fsgc, "genesis_plus_gx_libretro", "RetroArch/GenesisPlusGX")
         self.helper = MegaDriveHelper(self.options)
         self.save_handler.set_save_data_is_emulator_specific(True)
 
@@ -302,9 +298,7 @@ class MegaDriveRetroArchDriver(RetroArchDriver):
         elif t == NO_CONTROLLER_TYPE:
             t = "0"
         else:
-            self.logger.warning(
-                "Unknown port type '{}' for Mega Drive port {}".format(t, n)
-            )
+            self.logger.warning("Unknown port type '{}' for Mega Drive port {}".format(t, n))
             t = "gamepad"
         # FIXME: Note, this only works for p1 and p2. Port 3 and beyond
         # supports RetroPad only?
@@ -440,9 +434,7 @@ class MegaDriveHelper:
                     break
                 f.write(data)
                 sha1_obj.update(data)
-        new_path = os.path.join(
-            os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext
-        )
+        new_path = os.path.join(os.path.dirname(path), sha1_obj.hexdigest()[:8].upper() + ext)
         os.rename(path, new_path)
         return new_path
 

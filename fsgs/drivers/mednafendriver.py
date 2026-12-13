@@ -5,7 +5,6 @@ import shutil
 import struct
 from base64 import b64decode
 from binascii import hexlify
-from functools import lru_cache
 
 from fsbc.paths import Paths
 from fsbc.system import System
@@ -24,9 +23,7 @@ class MednafenDriver(GameDriver):
             self.emulator = Emulator("mednafen")
         else:
             self.emulator = Emulator("mednafen-fs")
-        self.save_handler = MednafenSaveHandler(
-            self.fsgc, options=self.options
-        )
+        self.save_handler = MednafenSaveHandler(self.fsgc, options=self.options)
         # self._game_files_added = False
 
     def prepare(self):
@@ -94,7 +91,7 @@ class MednafenDriver(GameDriver):
 
             if self.options[Option.SBI_DATA]:
                 sbi_data = json.loads(self.options[Option.SBI_DATA])
-                for i, sbi_file in enumerate(sbi_data):
+                for _i, sbi_file in enumerate(sbi_data):
                     path = os.path.join(temp_dir, sbi_file["name"])
                     with open(path, "wb") as f:
                         f.write(b64decode(sbi_file["base64"]))
@@ -107,11 +104,7 @@ class MednafenDriver(GameDriver):
             os.makedirs(os.path.dirname(bios_path))
         src = self.fsgc.file.find_by_sha1(known_file.sha1)
         if not src:
-            raise Exception(
-                "Could not find {} (SHA-1: {}".format(
-                    known_file.name, known_file.sha1
-                )
-            )
+            raise Exception("Could not find {} (SHA-1: {}".format(known_file.name, known_file.sha1))
         self.fsgc.file.copy_game_file(src, bios_path)
 
     def get_supported_filters(self):
@@ -156,7 +149,6 @@ class MednafenDriver(GameDriver):
         return None, None
 
     def mednafen_configure(self, f):
-        pfx = self.mednafen_system_prefix()
         self.configure_audio(f)
         self.configure_input(f)
         self.configure_video(f)
@@ -166,20 +158,14 @@ class MednafenDriver(GameDriver):
         if cheats_file_path:
             self.emulator.args.extend(["-cheats", "0"])
             cheats_dir = self.temp_dir("cheats").path
-            shutil.copy(
-                cheats_file_path, os.path.join(cheats_dir, cheats_file_name)
-            )
+            shutil.copy(cheats_file_path, os.path.join(cheats_dir, cheats_file_name))
             # self.emulator.args.extend(["-filesys.path_cheat", cheats_dir])
             self.emulator.args.extend(["-path_cheat", cheats_dir])
 
         print("\n" + "-" * 79 + "\n" + "CONFIGURE DIRS")
 
-        self.emulator.args.extend(
-            ["-path_sav", self.save_handler.emulator_save_dir()]
-        )
-        self.emulator.args.extend(
-            ["-path_state", self.save_handler.emulator_state_dir()]
-        )
+        self.emulator.args.extend(["-path_sav", self.save_handler.emulator_save_dir()])
+        self.emulator.args.extend(["-path_state", self.save_handler.emulator_state_dir()])
 
         # self.emulator.args.extend(["-filesys.fname_state", "%M%X"])
         # self.emulator.args.extend(["-filesys.fname_sav", "%M%x"])
@@ -225,9 +211,7 @@ class MednafenDriver(GameDriver):
             # indirectly.
             self.emulator.args.extend(["-sound.driver", "sdl"])
         elif audio_driver == "alsa":
-            self.emulator.args.extend(
-                ["-sound.device", "sexyal-literal-default"]
-            )
+            self.emulator.args.extend(["-sound.device", "sexyal-literal-default"])
         else:
             # Use Mednafen default selection
             # self.emulator.args.extend(["-sound.device", "default"])
@@ -256,11 +240,7 @@ class MednafenDriver(GameDriver):
                 keys.setdefault(key, []).append(value)
             for key, values in keys.items():
                 print(repr(key), repr(values))
-                f.write(
-                    "{key} {value}\n".format(
-                        key=key, value=" || ".join(values)
-                    )
-                )
+                f.write("{key} {value}\n".format(key=key, value=" || ".join(values)))
 
     def configure_video(self, f):
         pfx = self.mednafen_system_prefix()
@@ -363,9 +343,7 @@ class MednafenDriver(GameDriver):
 
         if self.effect() == self.CRT_EFFECT:
             self.emulator.args.extend(["-{}.shader".format(pfx), "goat"])
-            self.emulator.args.extend(
-                ["-{}.shader.goat.slen".format(pfx), "1"]
-            )
+            self.emulator.args.extend(["-{}.shader.goat.slen".format(pfx), "1"])
             special = "none"
             video_scale = 2
             min_video_scale = 2
@@ -400,9 +378,7 @@ class MednafenDriver(GameDriver):
         else:
             window_w = game_w * video_scale
             window_h = game_h * video_scale
-        self.emulator.env["FSGS_WINDOW_SIZE"] = "{},{}".format(
-            window_w, window_h
-        )
+        self.emulator.env["FSGS_WINDOW_SIZE"] = "{},{}".format(window_w, window_h)
 
         deinterlacer = self.options[Option.MEDNAFEN_DEINTERLACER]
         if deinterlacer:
@@ -483,7 +459,6 @@ class MednafenInputMapper(InputMapper):
         # print(key)
         return "keyboard 0x0 {}".format(key.sdl2_scan_code)
 
-    @lru_cache()
     def unique_id(self, device, _):
         try:
             return self.id_map[device.id]
@@ -491,7 +466,6 @@ class MednafenInputMapper(InputMapper):
             print("id_map:", self.id_map)
             raise
 
-    @lru_cache()
     def calculate_unique_id(self, device, version=2):
         """Implements the joystick ID algorithm in mednafen.
         Was src/drivers/joystick.cpp:GetJoystickUniqueID
@@ -505,9 +479,7 @@ class MednafenInputMapper(InputMapper):
             m.update((device.sdl_name).encode("UTF-8"))
             # print(m.hexdigest()[:16], device.axes, device.buttons, device.hats, device.balls)
 
-            buffer = struct.pack(
-                ">HHHH", device.axes, device.buttons, device.hats, device.balls
-            )
+            buffer = struct.pack(">HHHH", device.axes, device.buttons, device.hats, device.balls)
             return int(
                 "{}{}".format(
                     hexlify(m.digest()[:8]).decode("ASCII"),
@@ -521,9 +493,7 @@ class MednafenInputMapper(InputMapper):
             m = hashlib.md5()
             print(device.axes, device.balls, device.hats, device.buttons)
             # noinspection SpellCheckingInspection
-            buffer = struct.pack(
-                "iiii", device.axes, device.balls, device.hats, device.buttons
-            )
+            buffer = struct.pack("iiii", device.axes, device.balls, device.hats, device.buttons)
             m.update(buffer)
             digest = m.digest()
             ret = 0

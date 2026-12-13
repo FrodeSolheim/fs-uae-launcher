@@ -36,15 +36,11 @@ def adf_check_ffs(data):
 
 
 def adf_get_block(data, block_number):
-    return data[
-        block_number * BLOCK_SIZE : block_number * BLOCK_SIZE + BLOCK_SIZE
-    ]
+    return data[block_number * BLOCK_SIZE : block_number * BLOCK_SIZE + BLOCK_SIZE]
 
 
 def adf_get_block_name(block):
-    length = byte_value(
-        block[432]
-    )  # The length of the block (file) name is stored at offset 432
+    length = byte_value(block[432])  # The length of the block (file) name is stored at offset 432
     return block[433 : 433 + length]
 
 
@@ -54,7 +50,7 @@ def adf_get_data_blocks(data, block, amount, ffs):
     if ffs:
         offset = 0  # For FFS disks there is no header in a data block
     filedata = b""
-    for i in range(amount):
+    for _i in range(amount):
         data_block_number = convert_big_endian(
             block[308 - c : 308 - c + AMIGA_ULONG_SIZE]
         )  # The data block numbers are stored from offset 308 backwards
@@ -87,14 +83,12 @@ def adf_get_next_hash(block):
 
 
 def adf_get_rootblock(data):
-    return data[
-        880 * BLOCK_SIZE : 880 * BLOCK_SIZE + BLOCK_SIZE
-    ]  # Rootblock is block 880
+    return data[880 * BLOCK_SIZE : 880 * BLOCK_SIZE + BLOCK_SIZE]  # Rootblock is block 880
 
 
 def adf_hash_name(name):
     name = name.upper().encode("ISO-8859-1")
-    l = hash = len(name)
+    hash = len(name)
     for char in name:
         hash *= 13
         # hash = hash + ord(char.upper())
@@ -109,9 +103,7 @@ def adf_find_file(name, hashtable, data):
     name = name.upper()
     index = hash * AMIGA_ULONG_SIZE
     print(repr(index))
-    sector_number = convert_big_endian(
-        hashtable[index : index + AMIGA_ULONG_SIZE]
-    )
+    sector_number = convert_big_endian(hashtable[index : index + AMIGA_ULONG_SIZE])
     if sector_number != 0:
         sector = adf_get_block(data, sector_number)
         sector_name = adf_get_block_name(sector)
@@ -144,9 +136,7 @@ def extract_file_from_adf_data(data, name):
         if block == -1:
             return -1
     fs = adf_get_file_size(block)
-    filedata = adf_get_data_blocks(
-        data, block, adf_get_file_block_count(block), ffs
-    )
+    filedata = adf_get_data_blocks(data, block, adf_get_file_block_count(block), ffs)
     return filedata[:fs]
 
 

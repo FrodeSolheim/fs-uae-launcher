@@ -1,5 +1,6 @@
 from weakref import ref
-from .qt import Qt, QGuiApplication, QSignal
+
+from .qt import QGuiApplication, QSignal, Qt
 
 # from .. import default_window_center, default_window_parent
 
@@ -127,9 +128,7 @@ def WindowBase(BaseClass):
                 pp = real_parent.x(), real_parent.y()
                 ps = real_parent.width(), real_parent.height()
                 ss = self.get_size()
-                self.move(
-                    pp[0] + (ps[0] - ss[0]) // 2, pp[1] + (ps[1] - ss[1]) // 2
-                )
+                self.move(pp[0] + (ps[0] - ss[0]) // 2, pp[1] + (ps[1] - ss[1]) // 2)
             # elif len(default_window_center) > 0:
             #     x, y = default_window_center[-1]
             #     ss = self.get_size()

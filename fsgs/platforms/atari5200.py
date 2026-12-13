@@ -4,13 +4,9 @@ from fsgs.platform import Platform
 from fsgs.platforms.loader import SimpleLoader
 
 # noinspection SpellCheckingInspection
-A5200_ROM = KnownFile(
-    "6ad7a1e8c9fad486fbec9498cb48bf5bc3adc530", "A5200", "5200.rom"
-)
+A5200_ROM = KnownFile("6ad7a1e8c9fad486fbec9498cb48bf5bc3adc530", "A5200", "5200.rom")
 # noinspection SpellCheckingInspection
-A5200_ROM_ALT = KnownFile(
-    "1d2a3f00109d75d2d79fecb565775eb95b7d04d5", "A5200", "5200a.rom"
-)
+A5200_ROM_ALT = KnownFile("1d2a3f00109d75d2d79fecb565775eb95b7d04d5", "A5200", "5200a.rom")
 A5200_CONTROLLER = {
     "type": "controller",
     "description": "Controller",

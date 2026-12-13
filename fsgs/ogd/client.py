@@ -1,21 +1,13 @@
-import base64
-import json
 import platform
 import time
 from functools import wraps
-from gzip import GzipFile
-from io import StringIO
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request
 from uuid import uuid4
 
-import requests
-
-from fsbc.application import app
 from fsbc.settings import Settings
 from fsbc.task import Task
-from fsgs.network import openretro_url_prefix
+from fsgs.network import http_get, http_post, openretro_url_prefix
 
 
 class NonRetryableHTTPError(HTTPError):
@@ -96,9 +88,7 @@ class OGDClient(object):
 
     @retry
     def deauth(self, auth_token):
-        result = self.post(
-            "/api/deauth", {"auth_token": auth_token}, auth=False
-        )
+        result = self.post("/api/deauth", {"auth_token": auth_token}, auth=False)
         return result
 
     @staticmethod
@@ -117,9 +107,7 @@ class OGDClient(object):
             data = urlencode(params)
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         print(url, headers)
-        r = requests.post(
-            url, data, headers=headers, auth=(self.auth() if auth else None)
-        )
+        r = http_post(url, data, headers=headers, auth=(self.auth() if auth else None))
         r.raise_for_status()
         return r.json()
 
@@ -136,7 +124,7 @@ class OGDClient(object):
         if work is not None:
             params["work"] = work
         url = self.build_url("/api/1/rate_game", **params)
-        r = requests.get(url, auth=self.auth())
+        r = http_get(url, auth=self.auth())
         r.raise_for_status()
         return r.json()
 
@@ -166,8 +154,8 @@ class LoginTask(Task):
                 Settings.instance()["device_id"],
                 get_device_name(),
             )
-        except UnauthorizedError:
-            raise Task.Failure("Wrong e-mail address or password")
+        except UnauthorizedError as e:
+            raise Task.Failure("Wrong e-mail address or password") from e
 
         Settings.instance()["database_username"] = result["username"]
         Settings.instance()["database_email"] = result["email"]

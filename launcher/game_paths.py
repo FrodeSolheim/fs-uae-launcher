@@ -141,9 +141,7 @@ class GamePaths(object):
         if image.size == Constants.SCREEN_SIZE:
             return image
         if image.size[0] < 400:
-            image.resize(
-                (image.size[0] * 2, image.size[1] * 2), fsui.Image.NEAREST
-            )
+            image.resize((image.size[0] * 2, image.size[1] * 2), fsui.Image.NEAREST)
         image.resize(Constants.SCREEN_SIZE)
         return image
 
@@ -251,9 +249,7 @@ class GamePaths(object):
             letter = self.get_letter(config_name)
         # we use an existing state dir in a "letter" dir if it exists
         # (legacy support).
-        path = os.path.join(
-            FSGSDirectories.get_save_states_dir(), letter, config_name
-        )
+        path = os.path.join(FSGSDirectories.get_save_states_dir(), letter, config_name)
         if os.path.exists(path):
             return path
         # if not, we use a direct sub-folder of save states dir

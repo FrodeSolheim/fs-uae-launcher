@@ -1,17 +1,28 @@
 import traceback
 import weakref
 
+import fsboot
 from fsbc.system import macosx
 
 # from fsui import default_window_center, default_window_parent
-from fsui.qt import QMainWindow, QObject, QSignal, QWidget, Qt, qvalue, qflags
-from fsui.qt import QPainter, QPoint, QRect, QGuiApplication
-from fsui.qt.Image import Image
-from fsui.qt.qt import init_qt, QEvent
+from fsui.qt import (
+    QGuiApplication,
+    QMainWindow,
+    QObject,
+    QPainter,
+    QPoint,
+    QRect,
+    QSignal,
+    Qt,
+    QWidget,
+    qflags,
+    qvalue,
+)
 
 # noinspection PyProtectedMember
 from fsui.qt.helpers import QParent
-import fsboot
+from fsui.qt.Image import Image
+from fsui.qt.qt import QEvent, init_qt
 
 windows = set()
 _use_fws = False
@@ -89,9 +100,7 @@ class RealWindow(QMainWindow):
         if self.child.title_panel is not None:
             if self.child.title_panel_visible:
                 title_height = self.child.title_panel.height()
-                self.child.title_panel.set_position_and_size(
-                    (x, y), (width, title_height)
-                )
+                self.child.title_panel.set_position_and_size((x, y), (width, title_height))
                 y += title_height
                 height -= title_height
         self.child._real_widget.setGeometry(x, y, width, height)
@@ -170,16 +179,10 @@ class RealWindow(QMainWindow):
             traceback.print_exc()
 
     def is_maximized(self):
-        return (
-            qflags(self.windowState()) & qvalue(Qt.WindowState.WindowMaximized)
-            != 0
-        )
+        return qflags(self.windowState()) & qvalue(Qt.WindowState.WindowMaximized) != 0
 
     def is_fullscreen(self):
-        return (
-            qflags(self.windowState()) & qvalue(Qt.WindowState.WindowFullScreen)
-            != 0
-        )
+        return qflags(self.windowState()) & qvalue(Qt.WindowState.WindowFullScreen) != 0
 
     def restore_margins(self):
         self.margins.set(0)
@@ -306,9 +309,7 @@ class Window(QObject):
                 border=border,
             )
         else:
-            self._real_window = FwsWindow(
-                QParent(parent, True), self, below=below
-            )
+            self._real_window = FwsWindow(QParent(parent, True), self, below=below)
 
         self._real_widget = RealWidget(self._real_window, self)
 
@@ -325,9 +326,7 @@ class Window(QObject):
         # _windows.add(self)
         self.destroyed.connect(self.__destroyed)
 
-        self._real_window.setAttribute(
-            Qt.WidgetAttribute.WA_DeleteOnClose, True
-        )
+        self._real_window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
 
         # if not border:
         #     self.setWindowFlags(Qt.WindowType.FramelessWindowHint |
@@ -364,9 +363,7 @@ class Window(QObject):
                     background=color,
                 )
             self.title_panel_visible = True
-            self.set_background_color(
-                WorkspaceTheme.instance().window_background
-            )
+            self.set_background_color(WorkspaceTheme.instance().window_background)
 
     def __closed(self):
         print("Removing window reference", self)
@@ -529,9 +526,7 @@ class Window(QObject):
             ps = real_parent.width(), real_parent.height()
             ss = self.size()
             print(pp, ps, ss)
-            self.set_position(
-                (pp[0] + (ps[0] - ss[0]) // 2, pp[1] + (ps[1] - ss[1]) // 2)
-            )
+            self.set_position((pp[0] + (ps[0] - ss[0]) // 2, pp[1] + (ps[1] - ss[1]) // 2))
         # elif len(default_window_center) > 0:
         #     x, y = default_window_center[-1]
         #     ss = self.size()
@@ -548,9 +543,7 @@ class Window(QObject):
 
     def center_on_screen(self):
         frame_rect = self._real_window.frameGeometry()
-        frame_rect.moveCenter(
-            QGuiApplication.primaryScreen().availableGeometry().center()
-        )
+        frame_rect.moveCenter(QGuiApplication.primaryScreen().availableGeometry().center())
         self._real_window.move(frame_rect.topLeft())
 
     def set_background_color(self, color):

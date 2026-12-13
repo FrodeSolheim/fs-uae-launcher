@@ -86,12 +86,7 @@ class Settings(object):
         self._provider.save(self, extra)
 
     def log_key_value(self, key, value, extra=""):
-        if (
-            "username" in key
-            or "password" in key
-            or "auth" in key
-            or "email" in key
-        ):
+        if "username" in key or "password" in key or "auth" in key or "email" in key:
             value = "*CENSORED*"
         if extra:
             extra = " " + extra
@@ -108,8 +103,14 @@ class SettingsProvider:
         cp = ConfigParser(interpolation=None)
         cp.optionxform = str
         path = settings.path
+        if settings.app and not path:
+            path = settings.app.get_settings_path()
         if not path:
-            path = fsboot.settings_file()
+            if verbose:
+                print("[SETTINGS] No settings path specified")
+            path = os.path.join(fsboot.base_dir(), "Data", "Settings.ini")
+            if verbose:
+                print("[SETTINGS] Using default", path)
         if os.path.exists(path):
             if verbose:
                 print("[SETTINGS] Loading from", path)
@@ -150,11 +151,14 @@ class SettingsProvider:
         for key in sorted(values.keys()):
             value = values[key]
             new_key = self.rewrite_key(key)
-            settings.set(new_key, value)
             if new_key != key:
-                # Saved under the new name only.
+                # Saved under the new name only, which wins when both are set.
                 settings.changed_keys.add(key)
-            elif key in file_keys:
+                if not values.get(new_key):
+                    settings.set(new_key, value)
+                continue
+            settings.set(key, value)
+            if key in file_keys:
                 settings.changed_keys.discard(key)
 
         version = cp.get("launcher", "version", fallback="0.0.0")
@@ -175,9 +179,7 @@ class SettingsProvider:
         """Merges the keys changed in this process, and the sections in extra
         (written whole), into the file as it is on disk, then replaces the
         file atomically. Other keys and sections are kept in their order."""
-        changed = {
-            key for key in settings.changed_keys if not key.startswith("__")
-        }
+        changed = {key for key in settings.changed_keys if not key.startswith("__")}
         if not changed and not extra:
             return
         updates: Dict[Tuple[str, str], str] = {
@@ -289,4 +291,7 @@ key_replacement_table = {
     "database_nes": "nes_database",
     "database_psx": "psx_database",
     "database_snes": "snes_database",
+    # Renamed in 3.3.0, as the configuration keys (launcher/launcher_config.py).
+    "x_whdload_args": "whdload_args",
+    "x_whdload_version": "whdload_version",
 }

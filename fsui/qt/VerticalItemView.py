@@ -1,5 +1,7 @@
 import weakref
-from fsui.qt import Qt, QSize, QAbstractListModel, QListView, QBrush, Signal
+
+from fsui.qt import QAbstractListModel, QBrush, QListView, QSize, Qt, Signal
+
 from .widget_mixin import WidgetMixin
 
 
@@ -139,6 +141,4 @@ class VerticalItemView(QListView, WidgetMixin):
         # self.model.set_item_count(count)
         # self.update()
         # self.invalidate()
-        self.dataChanged(
-            self.model.createIndex(0, 0), self.model.createIndex(count, 0)
-        )
+        self.dataChanged(self.model.createIndex(0, 0), self.model.createIndex(count, 0))

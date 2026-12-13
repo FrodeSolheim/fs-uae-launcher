@@ -59,9 +59,7 @@ class SaveHandler(object):
         return value
 
     def register_changes(self, original_dir, changes_dir):
-        self.change_handlers.append(
-            (GameChangeHandler(original_dir), changes_dir)
-        )
+        self.change_handlers.append((GameChangeHandler(original_dir), changes_dir))
 
     def prepare(self):
         self.create_save_ini()
@@ -119,9 +117,7 @@ class SaveHandler(object):
         # FIXME: Correct?
         variant_uuid = self.get("variant_uuid")
         if variant_uuid:
-            save_dir = os.path.join(
-                saves_dir, "UUID", variant_uuid[:2], variant_uuid
-            )
+            save_dir = os.path.join(saves_dir, "UUID", variant_uuid[:2], variant_uuid)
             return save_dir
         return None
 
@@ -130,7 +126,7 @@ class SaveHandler(object):
         if save_dir:
             return save_dir
         # saves_dir = FSGSDirectories.saves_dir()
-        assert False, "save_dir_path not implemented for this case"
+        raise AssertionError("save_dir_path not implemented for this case")
 
     def finish(self):
         for change_handler, changes_dir in self.change_handlers:
@@ -144,7 +140,7 @@ class SaveHandler(object):
             print("[SAVES] Save dir does not exist, no need to clean up")
             return
         erase = True
-        for dir_path, dir_name, file_names in os.walk(save_dir):
+        for _dir_path, _dir_name, file_names in os.walk(save_dir):
             for file_name in file_names:
                 if file_name != "Save.ini":
                     erase = False
@@ -162,7 +158,7 @@ class SaveHandler(object):
     def cleanup_sub_dir(self, sub_dir):
         """Check if there are any files in this directory sub tree. If not,
         then remove the directory."""
-        for dir_path, dir_name, file_names in os.walk(sub_dir):
+        for _dir_path, _dir_name, file_names in os.walk(sub_dir):
             for _ in file_names:
                 # At least one file was found
                 return
@@ -173,7 +169,7 @@ class SaveHandler(object):
 
     @property
     def fsgs(self):
-        warnings.warn("Use .fsgc instead", DeprecationWarning)
+        warnings.warn("Use .fsgc instead", DeprecationWarning, stacklevel=2)
         return self.fsgc
 
     def get_name(self):
@@ -211,9 +207,7 @@ class SaveHandler(object):
             letter = self.get_letter(config_name)
         # We use an existing state dir in a "letter" dir if it already
         # exists (legacy support).
-        path = os.path.join(
-            FSGSDirectories.get_save_states_dir(), letter, config_name
-        )
+        path = os.path.join(FSGSDirectories.get_save_states_dir(), letter, config_name)
         if os.path.exists(path):
             return path
         # If not, we use a direct sub-folder of save states dir.

@@ -1,7 +1,7 @@
-from .Button import Button
-from .Panel import Panel
 from ..common.i18n import gettext
 from ..common.layout import HorizontalLayout, VerticalLayout
+from .Button import Button
+from .Panel import Panel
 
 
 class DialogButtons(Panel):

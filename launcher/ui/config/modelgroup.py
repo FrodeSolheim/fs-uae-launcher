@@ -27,9 +27,7 @@ class ModelGroup(fsui.Group):
         self.layout = fsui.VerticalLayout()
 
         self.model_ids = [x["id"] for x in Amiga.models if "/" not in x["id"]]
-        self.model_titles = [
-            x["title"] for x in Amiga.models if "/" not in x["id"]
-        ]
+        self.model_titles = [x["title"] for x in Amiga.models if "/" not in x["id"]]
 
         self.sub_model_ids = []
         self.sub_model_titles = []
@@ -58,9 +56,7 @@ class ModelGroup(fsui.Group):
         self.layout.add(self.model_title_layout, fill=True)
 
         if openretro or settings.get(Option.PLATFORMS_FEATURE) == "1":
-            heading_label = fsui.HeadingLabel(
-                self, gettext("Platform & Model")
-            )
+            heading_label = fsui.HeadingLabel(self, gettext("Platform & Model"))
             self.model_title_layout.add(heading_label, margin=10)
             # platform_group = ConfigWidgetFactory(
             #     check=False, label=False).create(self, Option.PLATFORM)
@@ -93,9 +89,9 @@ class ModelGroup(fsui.Group):
         self.layout.add(self.model_layout, fill=True)
 
         if openretro or settings.get(Option.PLATFORMS_FEATURE) == "1":
-            platform_group = ConfigWidgetFactory(
-                check=False, label=False
-            ).create(self, Option.PLATFORM)
+            platform_group = ConfigWidgetFactory(check=False, label=False).create(
+                self, Option.PLATFORM
+            )
             self.model_layout.add(platform_group, margin=10)
             pass
 
@@ -107,9 +103,7 @@ class ModelGroup(fsui.Group):
         self.model_layout.add(self.sub_model_choice, expand=True, margin=10)
         AmigaShowBehavior(self.sub_model_choice)
 
-        ConfigBehavior(
-            self, [Option.ACCURACY, Option.AMIGA_MODEL, Option.PLATFORM]
-        )
+        ConfigBehavior(self, [Option.ACCURACY, Option.AMIGA_MODEL, Option.PLATFORM])
 
         self.model_choice.on_changed = self.on_model_changed
         self.sub_model_choice.on_changed = self.on_sub_model_changed
@@ -169,7 +163,7 @@ class ModelGroup(fsui.Group):
         self.sub_model_ids.clear()
         self.sub_model_titles.clear()
 
-        for i, config in enumerate(Amiga.models):
+        for _i, config in enumerate(Amiga.models):
             if config["id"] == model_id:
                 self.sub_model_ids.append("")
                 self.sub_model_titles.append(config["subtitle"])
@@ -185,8 +179,7 @@ class ModelGroup(fsui.Group):
         for title in self.sub_model_titles:
             self.sub_model_choice.add_item(title)
         self.sub_model_choice.enable(
-            LauncherConfig.get(Option.PLATFORM) in AMIGA_PLATFORMS
-            and len(self.sub_model_ids) > 1
+            LauncherConfig.get(Option.PLATFORM) in AMIGA_PLATFORMS and len(self.sub_model_ids) > 1
         )
         return sub_model_index
 
@@ -203,14 +196,12 @@ class ModelGroup(fsui.Group):
         model_index = 0
         sub_model_index = 0
         self.sub_model_updating = True
-        for i, config in enumerate(Amiga.models_config):
+        for _i, config in enumerate(Amiga.models_config):
             if config == value:
                 # self.model_choice.set_index(i)
                 # find main model index
                 model_index = self.model_ids.index(model_id)
-                sub_model_index = self.update_sub_models(
-                    model_id, sub_model_id
-                )
+                sub_model_index = self.update_sub_models(model_id, sub_model_id)
                 # model_index = i
                 break
         # else:

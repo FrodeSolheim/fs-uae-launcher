@@ -71,17 +71,11 @@ class FloppiesGroup(fsui.Group):
                 margin_right=20,
             )
 
-        self.multi_select_button = fsui.Button(
-            self, gettext("Multi-Select...")
-        )
+        self.multi_select_button = fsui.Button(self, gettext("Multi-Select..."))
         if self.cd_mode:
-            self.multi_select_button.set_tooltip(
-                gettext("Add Multiple CD-ROMs at Once")
-            )
+            self.multi_select_button.set_tooltip(gettext("Add Multiple CD-ROMs at Once"))
         else:
-            self.multi_select_button.set_tooltip(
-                gettext("Add Multiple Floppies at Once")
-            )
+            self.multi_select_button.set_tooltip(gettext("Add Multiple Floppies at Once"))
         if behavior_class:
             behavior_class(self.multi_select_button)
         self.multi_select_button.activated.connect(self.on_multi_select_button)

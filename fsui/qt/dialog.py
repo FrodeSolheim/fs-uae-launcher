@@ -1,4 +1,4 @@
-from fsui.qt import Qt, QDialog
+from fsui.qt import QDialog, Qt
 from fsui.qt.helpers import QParent
 from fsui.qt.windowbase import WindowBase
 

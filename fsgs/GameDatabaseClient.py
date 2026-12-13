@@ -87,8 +87,7 @@ class GameDatabaseClient(object):
         # print((game_id, key, value))
         cursor.execute(
             self.database.query(
-                "SELECT value FROM value WHERE game = %s AND name = %s AND "
-                "status = 1"
+                "SELECT value FROM value WHERE game = %s AND name = %s AND status = 1"
             ),
             (game_id, key),
         )
@@ -105,8 +104,7 @@ class GameDatabaseClient(object):
         if status == 1:
             cursor.execute(
                 self.database.query(
-                    "UPDATE value SET status = 0 WHERE game = %s AND name = %s "
-                    "AND status = %s"
+                    "UPDATE value SET status = 0 WHERE game = %s AND name = %s AND status = %s"
                 ),
                 (game_id, key, status),
             )
@@ -173,10 +171,7 @@ class GameDatabaseClient(object):
         original_game_id = game_id
         while game_id:
             cursor.execute(
-                self.database.query(
-                    "SELECT name, value FROM value WHERE game = %s AND "
-                    "status = 1"
-                ),
+                self.database.query("SELECT name, value FROM value WHERE game = %s AND status = 1"),
                 (game_id,),
             )
             parent_uuid = ""
@@ -214,9 +209,7 @@ class GameDatabaseClient(object):
         cursor = self.database.cursor()
         values = []
         cursor.execute(
-            self.database.query(
-                "SELECT name, value FROM value WHERE game = %s and status = -1"
-            ),
+            self.database.query("SELECT name, value FROM value WHERE game = %s and status = -1"),
             (game_id,),
         )
         for row in cursor:
@@ -250,7 +243,7 @@ class GameDatabaseClient(object):
         x_name = values.get("x_name", "")
         try:
             status = int(values.get("_status", "0"))
-        except:
+        except Exception:
             status = 0
         parent_uuid = values.get("parent_uuid", "")
 
@@ -344,9 +337,7 @@ class GameDatabaseClient(object):
     def update_game_stamp(self, game_id):
         cursor = self.database.cursor()
         cursor.execute(
-            self.database.query(
-                "UPDATE game SET update_stamp = %s WHERE id = %s"
-            ),
+            self.database.query("UPDATE game SET update_stamp = %s WHERE id = %s"),
             (create_update_stamp(), game_id),
         )
 
@@ -404,9 +395,7 @@ class GameDatabaseClient(object):
     def get_user_id(self, username, password):
         cursor = self.database.cursor()
         cursor.execute(
-            self.database.query(
-                "SELECT id FROM user WHERE username = %s and password = %s"
-            ),
+            self.database.query("SELECT id FROM user WHERE username = %s and password = %s"),
             (username, password),
         )
         row = cursor.fetchone()
@@ -424,9 +413,7 @@ class GameDatabaseClient(object):
 
     def get_game_database_version(self):
         cursor = self.database.cursor()
-        result = cursor.execute(
-            self.database.query("SELECT games_version from metadata")
-        )
+        result = cursor.execute(self.database.query("SELECT games_version from metadata"))
         return result.fetchone()[0]
 
     def set_game_database_version(self, version):
@@ -441,9 +428,7 @@ class GameDatabaseClient(object):
 
     def delete_old_values(self):
         cursor = self.database.cursor()
-        cursor.execute(
-            self.database.query("DELETE FROM value WHERE status = 0")
-        )
+        cursor.execute(self.database.query("DELETE FROM value WHERE status = 0"))
 
     def clear_database(self):
         cursor = self.database.cursor()

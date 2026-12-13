@@ -1,6 +1,3 @@
-import platform
-import sys
-
 import fsbc.debug
 import fsbc.logging
 
@@ -32,11 +29,7 @@ def initialize_application(
     enable_logging=True,
     enable_exception_handler=True,
 ):
-    global \
-        init_called, \
-        unicode_patched, \
-        logging_enabled, \
-        exception_handler_enabled
+    global init_called, unicode_patched, logging_enabled, exception_handler_enabled
     init_called = True
 
     if name and enable_logging:

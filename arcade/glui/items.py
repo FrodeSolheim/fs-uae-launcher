@@ -2,9 +2,9 @@ import math
 import os
 import random
 
+from OpenGL import GL as gl
+
 from arcade.glui.constants import (
-    ROW_NAME,
-    ROW_PLATFORM,
     TOP_ITEM_ARROW,
     TOP_ITEM_LEFT,
 )
@@ -17,12 +17,10 @@ from fsgs.Database import Database
 
 # from numpy import array, float32
 from fsgs.platform import PlatformHandler
-from fsgs.util.gamenameutil import GameNameUtil
 
 from .errordialog import show_exception
 from .font import BitmapFont
 from .opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
 from .render import Render
 
 LIGHTING = False
@@ -226,9 +224,7 @@ class MenuItem(object):
         name = self.get_resource_name()
         if name:
             try:
-                return resources.resource_filename(
-                    os.path.join("items", name + ".png")
-                )
+                return resources.resource_filename(os.path.join("items", name + ".png"))
             except Exception:
                 pass
         return None
@@ -331,7 +327,7 @@ class MenuItem(object):
             search=search, database_only=True, list_uuid=list_uuid
         ):
             item = GameItem(game)
-            for filter in filters:
+            for _filter in filters:
                 pass
                 # if not filter(game):
                 #     break
@@ -656,17 +652,14 @@ class PlatformMenuItem(MenuItem):
         new_menu.update_path(menu_path)
         with Database.instance() as database:
             cursor = database.cursor()
-            cursor.execute(
-                "SELECT DISTINCT platform FROM game WHERE have >= 3 "
-                "ORDER BY platform"
-            )
+            cursor.execute("SELECT DISTINCT platform FROM game WHERE have >= 3 ORDER BY platform")
             items = []
             for row in cursor:
                 if not row[0]:
                     continue
                 item = PlatformItem(row[0])
                 items.append((item.sort_title, item))
-            for sort_title, item in sorted(items):
+            for _sort_title, item in sorted(items):
                 new_menu.append(item)
         return new_menu
 
@@ -1173,8 +1166,6 @@ class GameItem(MenuItem):
 
     @memoize
     def get_image_path(self):
-        cmp_name = GameNameUtil.create_cmpname(self.name)
-
         # FIXME: FIXME: DISABLED TEMPORARILY
         # FIXME: USING 512-size only for now
 

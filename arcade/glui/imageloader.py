@@ -5,12 +5,10 @@ from functools import lru_cache
 from uuid import uuid4
 from zipfile import ZipFile
 
-import requests
-
 from arcade.glui.texturemanager import TextureManager
 from arcade.resources import logger
 from fsgs.FSGSDirectories import FSGSDirectories
-from fsgs.network import openretro_url_prefix
+from fsgs.network import http_get, openretro_url_prefix
 from fsui.qt import QImage
 
 error_set = set()
@@ -43,12 +41,10 @@ def get_file_for_sha1_cached(sha1, size_arg, cache_ext):
     url = "{}/image/{}{}".format(openretro_url_prefix(), sha1, size_arg)
     print("[IMAGES]", url)
 
-    r = requests.get(url, stream=True)
+    r = http_get(url, stream=True)
     try:
         r.raise_for_status()
-        cache_file_partial = "{}.{}.partial".format(
-            cache_file, str(uuid4())[:8]
-        )
+        cache_file_partial = "{}.{}.partial".format(cache_file, str(uuid4())[:8])
         if not os.path.exists(os.path.dirname(cache_file_partial)):
             os.makedirs(os.path.dirname(cache_file_partial))
         with open(cache_file_partial, "wb") as f:
@@ -104,9 +100,7 @@ def load_image(relative_path):
         return pixels, (im.width(), im.height())
 
     except Exception as e:
-        print(
-            "[IMAGES] Error loading", repr(relative_path), repr(path), repr(e)
-        )
+        print("[IMAGES] Error loading", repr(relative_path), repr(path), repr(e))
         error_set.add(relative_path)
         return None, (0, 0)
 

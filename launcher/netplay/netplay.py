@@ -3,10 +3,9 @@ import traceback
 import uuid
 from urllib.parse import parse_qs
 
-import requests
-
 from fsgs.amiga.amiga import Amiga
 from fsgs.context import fsgs
+from fsgs.network import http_get
 
 from ..launcher_config import LauncherConfig
 from ..server.Server import Server
@@ -81,8 +80,7 @@ class Netplay:
             del self.players[nick]
         except Exception:
             print(
-                "[NETPLAY] Warning, tried to remove player "
-                "(but wasn't in list):",
+                "[NETPLAY] Warning, tried to remove player (but wasn't in list):",
                 nick,
             )
         else:
@@ -91,14 +89,10 @@ class Netplay:
     def start_netplay_game(self):
         if self.set_ready():
             if self.is_op():
-                self.game_info(
-                    "you are marked as ready, initiating game start"
-                )
+                self.game_info("you are marked as ready, initiating game start")
                 self.initiate_start_sequence()
             else:
-                self.game_info(
-                    "you are marked as ready (only ops can start game)"
-                )
+                self.game_info("you are marked as ready (only ops can start game)")
         else:
             self.game_info("you are not ready")
 
@@ -111,9 +105,7 @@ class Netplay:
         if not self.game_channel:
             self.game_info("cannot start - no game channel")
         self.start_sequence = str(uuid.uuid4())
-        message = "__prestart {0} {1}".format(
-            self.start_sequence, self.get_config_hash()
-        )
+        message = "__prestart {0} {1}".format(self.start_sequence, self.get_config_hash())
         self.irc.channel(self.game_channel).privmsg(message)
         # in case one wants to try a single-player game for testing
         self.on_ackstart()
@@ -135,15 +127,11 @@ class Netplay:
         want_players = int(LauncherConfig.get("__netplay_players") or "0")
         if player_count != want_players:
             self.game_warning(
-                "cannot start game, wanted {0} players, has {1}".format(
-                    want_players, player_count
-                )
+                "cannot start game, wanted {0} players, has {1}".format(want_players, player_count)
             )
             return
         self.game_info("sending game start command to all clients!")
-        message = "__start {0} {1}".format(
-            self.start_sequence, self.get_config_hash()
-        )
+        message = "__start {0} {1}".format(self.start_sequence, self.get_config_hash())
         self.irc.channel(self.game_channel).privmsg(message)
         self.do_start_game()
 
@@ -176,14 +164,11 @@ class Netplay:
         if not LauncherConfig.get("__netplay_addresses"):
             self.game_warning("cannot set ready - no server configured")
             self.game_info(
-                "an operator needs to use /startgame or "
-                "/hostgame (or /customgame) first"
+                "an operator needs to use /startgame or /hostgame (or /customgame) first"
             )
             return False
         if not LauncherConfig.get("__netplay_host"):
-            self.game_warning(
-                "cannot set ready - no connection to game server"
-            )
+            self.game_warning("cannot set ready - no connection to game server")
             return False
         LauncherConfig.set("__netplay_ready", "1")
         # check in case an component has force __netplay_ready back to 0
@@ -194,9 +179,7 @@ class Netplay:
             self.game_warning("problem connecting to game server: " + value)
         elif key == "__netplay_host":
             if value:
-                self.game_info(
-                    "successfully connected to net play host: " + value
-                )
+                self.game_info("successfully connected to net play host: " + value)
         if not self.irc.running:
             return
         if not self.game_channel:
@@ -208,8 +191,7 @@ class Netplay:
     def game_message(self, message, color=None):
         if not self.game_channel:
             self.irc.warning(
-                "game message received (but not "
-                "currently in a game channel): " + message
+                "game message received (but not currently in a game channel): " + message
             )
             return
         self.irc.channel(self.game_channel).message(message, color)
@@ -335,9 +317,7 @@ class Netplay:
             self.irc.warning("check: you need to be an operator")
             return
         for arg in args:
-            self.print_check_request(
-                self.irc.my_nick, arg, LauncherConfig.get(arg)
-            )
+            self.print_check_request(self.irc.my_nick, arg, LauncherConfig.get(arg))
             message = "__check {0} {1}".format(arg, LauncherConfig.get(arg))
             self.irc.channel(self.game_channel).privmsg(message)
 
@@ -442,9 +422,7 @@ class Netplay:
             return
         result = self.parse_server_args(args, 25101)
         if not result:
-            self.irc.warning(
-                "usage: /startgame <host>[:<port>] [<players>] [<password>]"
-            )
+            self.irc.warning("usage: /startgame <host>[:<port>] [<players>] [<password>]")
             return
         host, port, players, password = result
 
@@ -456,14 +434,10 @@ class Netplay:
             host, port, players, password
         )
         try:
-            r = requests.get(url)
+            r = http_get(url)
             r.raise_for_status()
         except Exception:
-            channel.warning(
-                "Problem starting game server: {0}".format(
-                    traceback.format_exc()
-                )
-            )
+            channel.warning("Problem starting game server: {0}".format(traceback.format_exc()))
         else:
             result = r.text
             print(result)
@@ -484,8 +458,7 @@ class Netplay:
                 ]
             )
             channel.info(
-                "started game id: {0} password: {1} "
-                "server: {2} port: {3}".format(
+                "started game id: {0} password: {1} server: {2} port: {3}".format(
                     game_id, game_password, game_addresses, game_port
                 )
             )
@@ -497,8 +470,7 @@ class Netplay:
         result = self.parse_server_args(args, self.new_host_port())
         if not result:
             self.irc.warning(
-                "usage: /hostgame <address>[,<address2>][:<port>] "
-                "[<players>] [<password>]"
+                "usage: /hostgame <address>[,<address2>][:<port>] [<players>] [<password>]"
             )
             return
         addresses, port, players, password = result
@@ -544,8 +516,7 @@ class Netplay:
         result = self.parse_server_args(args, 25100)
         if not result:
             self.irc.warning(
-                "usage: /customgame <address>[,<address2>][:<port>] "
-                "[<players>] [<password>]"
+                "usage: /customgame <address>[,<address2>][:<port>] [<players>] [<password>]"
             )
             return
         addresses, port, players, password = result
@@ -615,13 +586,9 @@ class Netplay:
                     channel.privmsg("not the same config hash")
                     return
                 if LauncherConfig.get("__netplay_ready") != "1":
-                    channel.privmsg(
-                        "(op tried to start game, but I am not ready)"
-                    )
+                    channel.privmsg("(op tried to start game, but I am not ready)")
                     return
-                channel.privmsg(
-                    "__ackstart {0} {1}".format(seq, my_config_hash)
-                )
+                channel.privmsg("__ackstart {0} {1}".format(seq, my_config_hash))
         elif command == "__ackstart":
             start_sequence, config_hash = arg.split(" ")
             self.player(nick).set("start_sequence", start_sequence)
@@ -633,9 +600,7 @@ class Netplay:
                 start_sequence, config_hash = arg.split(" ")
                 my_config_hash = self.get_config_hash()
                 if my_config_hash != config_hash:
-                    channel.action(
-                        "could not start game (mismatching config hash)"
-                    )
+                    channel.action("could not start game (mismatching config hash)")
                     return
                 self.do_start_game()
         elif command == "__resetconfig":
@@ -649,9 +614,7 @@ class Netplay:
                 value = " ".join(args[1:])
                 my_value = LauncherConfig.get(key)
                 self.print_check_request(nick, key, value)
-                self.print_check_response(
-                    self.irc.my_nick, key, my_value, value
-                )
+                self.print_check_response(self.irc.my_nick, key, my_value, value)
                 channel.privmsg("__ackcheck {0} {1}".format(key, my_value))
         elif command == "__beginverify":
             if channel.is_op(nick):
@@ -662,14 +625,8 @@ class Netplay:
                 key = args[0]
                 value = " ".join(args[1:])
                 if LauncherConfig.get(key) != value:
-                    self.print_verify_response(
-                        self.irc.my_nick, key, LauncherConfig.get(key)
-                    )
-                    channel.privmsg(
-                        "__ackverify {0} {1}".format(
-                            key, LauncherConfig.get(key)
-                        )
-                    )
+                    self.print_verify_response(self.irc.my_nick, key, LauncherConfig.get(key))
+                    channel.privmsg("__ackverify {0} {1}".format(key, LauncherConfig.get(key)))
         elif command == "__endverify":
             pass
         elif command == "__ackcheck":
@@ -704,9 +661,7 @@ class Netplay:
         )
 
     def print_verify_response(self, nick, key, value):
-        self.irc.channel(self.game_channel).warning(
-            "{0} = {1} ({2})".format(key, value, nick)
-        )
+        self.irc.channel(self.game_channel).warning("{0} = {1} ({2})".format(key, value, nick))
 
     def set_config(self, key, value):
         # this config was received from a game channel operator
@@ -745,9 +700,7 @@ class Netplay:
                         ]
                     )
                 else:
-                    channel.action(
-                        "could not find kickstart for {0}".format(repr(value))
-                    )
+                    channel.action("could not find kickstart for {0}".format(repr(value)))
         elif key == "x_kickstart_ext_file_sha1":
             if not value:
                 LauncherConfig.set_multiple(
@@ -768,11 +721,7 @@ class Netplay:
                     ]
                 )
             else:
-                channel.action(
-                    "could not find (ext) kickstart for {0}".format(
-                        repr(value)
-                    )
-                )
+                channel.action("could not find (ext) kickstart for {0}".format(repr(value)))
 
     def set_file_config(self, key, value):
         channel = self.irc.channel(self.game_channel)
@@ -791,28 +740,16 @@ class Netplay:
             LauncherConfig.set_multiple([(set_key, path), (key, value)])
         else:
             LauncherConfig.set_multiple([(set_key, ""), (key, "")])
-            channel.action(
-                "could not find {1} for for {0}".format(value, set_key)
-            )
+            channel.action("could not find {1} for for {0}".format(value, set_key))
 
     file_config = {}
     for i in range(Amiga.MAX_FLOPPY_DRIVES):
-        file_config["x_floppy_drive_{0}_sha1".format(i)] = (
-            "floppy_drive_{0}".format(i)
-        )
+        file_config["x_floppy_drive_{0}_sha1".format(i)] = "floppy_drive_{0}".format(i)
     for i in range(Amiga.MAX_FLOPPY_IMAGES):
-        file_config["x_floppy_image_{0}_sha1".format(i)] = (
-            "floppy_image_{0}".format(i)
-        )
+        file_config["x_floppy_image_{0}_sha1".format(i)] = "floppy_image_{0}".format(i)
     for i in range(Amiga.MAX_CDROM_DRIVES):
-        file_config["x_cdrom_drive_{0}_sha1".format(i)] = (
-            "cdrom_drive_{0}".format(i)
-        )
+        file_config["x_cdrom_drive_{0}_sha1".format(i)] = "cdrom_drive_{0}".format(i)
     for i in range(Amiga.MAX_CDROM_IMAGES):
-        file_config["x_cdrom_image_{0}_sha1".format(i)] = (
-            "cdrom_image_{0}".format(i)
-        )
+        file_config["x_cdrom_image_{0}_sha1".format(i)] = "cdrom_image_{0}".format(i)
     for i in range(Amiga.MAX_HARD_DRIVES):
-        file_config["x_hard_drive_{0}_sha1".format(i)] = (
-            "hard_drive_{0}".format(i)
-        )
+        file_config["x_hard_drive_{0}_sha1".format(i)] = "hard_drive_{0}".format(i)

@@ -98,11 +98,7 @@ class Config(ContextAware):
                 #         changed_key, changed_value))
                 return
             if self.log_config:
-                print(
-                    "[CONFIG] set {0} to {1}".format(
-                        changed_key, changed_value
-                    )
-                )
+                print("[CONFIG] set {0} to {1}".format(changed_key, changed_value))
             # if changed_key == "__changed" and changed_value == "1":
             #     print("Stack trace for event causing __changed = 1:")
             #     traceback.print_stack()
@@ -129,7 +125,7 @@ class Config(ContextAware):
                 if not key.startswith("__implicit_"):
                     change("__changed", "1")
                     break
-            for priority, key in sorted(changed_keys):
+            for _priority, key in sorted(changed_keys):
                 # for listener in cls.config_listeners:
                 #     listener.on_config(key, cls.get(key))
 

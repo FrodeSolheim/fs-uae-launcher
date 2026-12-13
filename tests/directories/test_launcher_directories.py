@@ -1,14 +1,16 @@
-"""FS-UAE Launcher finds its directories through Paths.ini.
+"""FS-UAE Launcher finds its base directory and the folders in it.
 
 Runs FS-UAE Launcher's list-dirs tool (no GUI) in an isolated per-user
 environment (HOME, XDG_CONFIG_HOME, XDG_DATA_HOME in a temporary
-directory) and checks the directories it uses, what it writes and what it
-creates. Linux and macOS only, where the environment isolates the per-user
-locations. Run from the repository's root with:
+directory) and checks the directories it uses and what it creates. Linux
+and macOS only, where the environment isolates the per-user locations. Run
+from the repository's root with:
 
   python3 -m unittest discover -s tests/directories -v
 """
 
+import ast
+import json
 import os
 import shutil
 import subprocess
@@ -44,11 +46,10 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             QT_QPA_PLATFORM="offscreen",
         )
 
-    def run_launcher(
-        self, *args: str, launcher: Path = LAUNCHER
-    ) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [sys.executable, str(launcher), *args],
+    def list_dirs(self, *args: str, launcher: Path = LAUNCHER) -> dict[str, str]:
+        """The directories list-dirs prints, by name."""
+        process = subprocess.run(
+            [sys.executable, str(launcher), "list-dirs", *args],
             cwd=self.root,
             env=self.env,
             stdout=subprocess.PIPE,
@@ -56,258 +57,189 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             text=True,
             timeout=60,
         )
-
-    def list_dirs(
-        self, *args: str, launcher: Path = LAUNCHER
-    ) -> dict[str, str]:
-        """The directories list-dirs prints, by name."""
-        process = self.run_launcher("list-dirs", *args, launcher=launcher)
         self.assertEqual(process.returncode, 0, process.stderr)
         dirs = {}
         for line in process.stdout.splitlines():
             name, _, value = line.partition(" ")
-            if name.endswith(("_dir", "_file", "_ini", "lookup")):
+            if name.endswith(("_dir", "_dirs", "_file")):
                 dirs[name] = value
         return dirs
 
-    def test_new_system_uses_the_data_directory(self) -> None:
+    def assert_folders(self, dirs: dict[str, str], base: Path) -> None:
+        """The folders of FS-UAE Launcher's base directory base."""
+        self.assertEqual(dirs["base_dir"], str(base))
+        expected = {
+            "kickstarts_dir": "Kickstarts",
+            "configurations_dir": "Configurations",
+            "floppies_dir": "Floppies",
+            "hard_drives_dir": "Hard Drives",
+            "cdroms_dir": "CD-ROMs",
+            "save_states_dir": "Save States",
+            "controllers_dir": "Controllers",
+            "themes_dir": "Themes",
+            "cache_dir": "Cache",
+            "logs_dir": "Cache/Logs",
+            "data_dir": "Data",
+            "plugins_dir": "System",
+            "settings_file": "Data/Settings.ini",
+        }
+        self.assertEqual(
+            {key: dirs[key] for key in expected},
+            {key: str(base / name) for key, name in expected.items()},
+        )
+
+    def test_home_fs_uae(self) -> None:
+        base = self.home / "FS-UAE"
+        base.mkdir()
+
         dirs = self.list_dirs()
 
-        self.assertEqual(dirs["lookup"], "data_dir")
-        self.assertEqual(dirs["base_dir"], str(self.data_dir))
-        self.assertEqual(dirs["paths_ini"], str(self.data_dir / "Paths.ini"))
-        self.assertEqual(dirs["kickstarts_dir"], str(self.data_dir / "ROMs"))
+        self.assert_folders(dirs, base)
         self.assertEqual(
-            dirs["hard_drives_dir"], str(self.data_dir / "Hard drives")
+            ast.literal_eval(dirs["kickstarts_dirs"]),
+            [str(base / "Kickstarts")],
         )
-        self.assertEqual(
-            dirs["save_states_dir"], str(self.data_dir / "Save states")
+        self.assertFalse((base / "ROMs").exists())
+        self.assertFalse((base / "Logs").exists())
+        self.assertFalse((base / "Paths.ini").exists())
+        self.assertFalse((self.home / ".local").exists())
+
+    @unittest.skipIf(shutil.which("xdg-user-dir") is None, "no xdg-user-dir")
+    @unittest.skipUnless(sys.platform == "linux", "xdg-user-dir is for Linux")
+    def test_documents_fs_uae_on_a_new_system(self) -> None:
+        self.config_home.mkdir()
+        (self.config_home / "user-dirs.dirs").write_text(
+            'XDG_DOCUMENTS_DIR="$HOME/Dokumenter"\n', "UTF-8"
         )
-        self.assertEqual(
-            dirs["settings_file"], str(self.data_dir / "Settings.ini")
-        )
-        paths_ini = (self.data_dir / "Paths.ini").read_text("UTF-8")
-        self.assertIn("\nbase_dir = .\n", paths_ini)
+
+        dirs = self.list_dirs()
+
+        base = self.home / "Dokumenter/FS-UAE"
+        self.assert_folders(dirs, base)
+        self.assertTrue((base / "Kickstarts").is_dir())
         self.assertFalse((self.home / "FS-UAE").exists())
-        self.assertFalse((self.config_home / "fs-uae").exists())
-        self.assertFalse((self.config_home / "fs-uae-launcher").exists())
 
-    def make_legacy_base_dir(self, base: Path) -> None:
-        for name in (
-            "Kickstarts",
-            "Hard Drives",
-            "Save States",
-            "Data/Devs/Keyboards",
-            "Data/Databases",
-            "System",
-        ):
-            (base / name).mkdir(parents=True)
-        (base / "WHDLoad.key").write_bytes(b"")
-        (base / "Data/Settings.ini").write_text(
-            "[settings]\nfullscreen = 1\n", "UTF-8"
-        )
+    def test_home_fs_uae_before_documents(self) -> None:
+        base = self.home / "FS-UAE"
+        base.mkdir()
+        (self.home / "Documents/FS-UAE").mkdir(parents=True)
 
-    def test_legacy_base_dir_keeps_its_folders(self) -> None:
-        legacy = self.home / "FS-UAE"
-        self.make_legacy_base_dir(legacy)
+        self.assert_folders(self.list_dirs(), base)
 
-        dirs = self.list_dirs()
-
-        self.assertEqual(dirs["lookup"], "data_dir")
-        self.assertEqual(dirs["paths_ini"], str(self.data_dir / "Paths.ini"))
-        self.assertEqual(dirs["base_dir"], str(legacy))
-        self.assertEqual(dirs["kickstarts_dir"], str(legacy / "Kickstarts"))
-        self.assertEqual(dirs["hard_drives_dir"], str(legacy / "Hard Drives"))
-        self.assertEqual(dirs["save_states_dir"], str(legacy / "Save States"))
-        self.assertEqual(
-            dirs["keyboards_dir"], str(legacy / "Data/Devs/Keyboards")
-        )
-        self.assertEqual(dirs["databases_dir"], str(legacy / "Data/Databases"))
-        self.assertEqual(dirs["plugins_dir"], str(legacy / "System"))
-        self.assertEqual(dirs["whdload_dir"], str(legacy))
-        self.assertEqual(
-            dirs["settings_file"], str(legacy / "Data/Settings.ini")
-        )
-        self.assertEqual(dirs["covers_dir"], str(legacy / "Covers"))
-        self.assertEqual(dirs["downloads_dir"], str(legacy / "Downloads"))
-        paths_ini = (self.data_dir / "Paths.ini").read_text("UTF-8")
-        self.assertIn(f"\nbase_dir = {legacy}\n", paths_ini)
-        self.assertIn("\nroms_dir = Kickstarts\n", paths_ini)
-        # The startup directories missing in it get their new names there.
-        self.assertTrue((legacy / "Floppies").is_dir())
-        self.assertFalse((legacy / "ROMs").exists())
-
-    def test_existing_paths_ini_is_read(self) -> None:
+    def test_paths_ini_is_not_read(self) -> None:
+        base = self.home / "FS-UAE"
+        base.mkdir()
         self.data_dir.mkdir(parents=True)
-        (self.data_dir / "Paths.ini").write_text(
-            "[paths]\nbase_dir = ../Amiga\nroms_dir = ~/ROMs\n"
-            "settings_file = Prefs/Launcher.ini\n",
-            "UTF-8",
-        )
-        base = self.data_dir / "../Amiga"
+        text = "[paths]\nbase_dir = .\nroms_dir = ROMs\n"
+        (self.data_dir / "Paths.ini").write_text(text, "UTF-8")
+        (base / "Paths.ini").write_text("[paths]\nbase_dir = ..\n", "UTF-8")
 
         dirs = self.list_dirs()
 
-        self.assertEqual(dirs["kickstarts_dir"], str(self.home / "ROMs"))
-        self.assertTrue((self.home / "ROMs").is_dir())
-        self.assertTrue(
-            os.path.samefile(dirs["floppies_dir"], base / "Floppies")
-        )
-        self.assertTrue(
-            dirs["settings_file"].endswith("/Amiga/Prefs/Launcher.ini")
-        )
+        self.assert_folders(dirs, base)
+        self.assertEqual(os.listdir(self.data_dir), ["Paths.ini"])
+        self.assertEqual((self.data_dir / "Paths.ini").read_text(), text)
 
-    def test_portable_directory(self) -> None:
+    def test_environment_variable(self) -> None:
+        chosen = self.root / "Environment"
+        self.env["FS_UAE_BASE_DIR"] = str(chosen)
+
+        self.assert_folders(self.list_dirs(), chosen)
+        self.assertFalse((self.home / "FS-UAE").exists())
+
+    def test_base_dir_option_before_environment(self) -> None:
+        option = self.root / "Option"
+        self.env["FS_UAE_BASE_DIR"] = str(self.root / "Environment")
+
+        self.assert_folders(self.list_dirs("--base-dir=Option"), option)
+        self.assertFalse((self.root / "Environment").exists())
+
+    def test_base_dir_files(self) -> None:
+        (self.home / "FS-UAE").mkdir()
+        # fs-uae-launcher's is read before fs-uae's.
+        for app_name in ("fs-uae", "fs-uae-launcher"):
+            with self.subTest(app_name=app_name):
+                folder = self.config_home / app_name
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "base-dir").write_text(f"~/From {app_name}\n", "UTF-8")
+
+                self.assert_folders(self.list_dirs(), self.home / f"From {app_name}")
+
+    def make_portable(self) -> tuple[Path, Path]:
+        """A portable folder, and FS-UAE Launcher in a folder below it."""
         portable = self.root / "Portable"
-        legacy_dir = portable / "Kickstarts"
-        legacy_dir.mkdir(parents=True)
+        portable.mkdir()
         (portable / "Portable.ini").write_bytes(b"")
         program_dir = portable / "Programs/Launcher"
         program_dir.mkdir(parents=True)
         launcher = program_dir / "fs-uae-launcher"
         launcher.symlink_to(LAUNCHER)
+        return portable, launcher
+
+    def test_portable_before_environment(self) -> None:
+        portable, launcher = self.make_portable()
+        self.env["FS_UAE_BASE_DIR"] = str(self.root / "Environment")
 
         dirs = self.list_dirs(launcher=launcher)
 
-        self.assertEqual(dirs["lookup"], "portable")
-        self.assertEqual(dirs["base_dir"], str(portable))
-        self.assertEqual(dirs["paths_ini"], str(portable / "Paths.ini"))
-        self.assertEqual(dirs["kickstarts_dir"], str(legacy_dir))
-        paths_ini = (portable / "Paths.ini").read_text("UTF-8")
-        self.assertIn("\nbase_dir = .\n", paths_ini)
-        self.assertIn("\nroms_dir = Kickstarts\n", paths_ini)
-        self.assertFalse((self.home / ".local").exists())
-
-    def test_base_dir_option_detects_in_memory(self) -> None:
-        chosen = self.root / "Chosen"
-        self.make_legacy_base_dir(chosen)
-        self.data_dir.mkdir(parents=True)
-        (self.data_dir / "Paths.ini").write_text(
-            "[paths]\nbase_dir = .\nroms_dir = /nowhere/ROMs\n", "UTF-8"
-        )
-
-        dirs = self.list_dirs(f"--base-dir={chosen}")
-
-        self.assertEqual(dirs["lookup"], "chosen")
-        self.assertEqual(dirs["base_dir"], str(chosen))
-        self.assertEqual(dirs["kickstarts_dir"], str(chosen / "Kickstarts"))
-        self.assertEqual(
-            dirs["settings_file"], str(chosen / "Data/Settings.ini")
-        )
-        self.assertFalse((chosen / "Paths.ini").exists())
-
-    def test_base_dir_option_before_environment(self) -> None:
-        option = self.root / "Option"
-        (option / "Kickstarts").mkdir(parents=True)
-        self.env["FS_UAE_BASE_DIR"] = str(self.root / "Environment")
-
-        dirs = self.list_dirs(f"--base-dir={option}")
-
-        self.assertEqual(dirs["base_dir"], str(option))
-        self.assertEqual(dirs["kickstarts_dir"], str(option / "Kickstarts"))
+        self.assert_folders(dirs, portable)
         self.assertFalse((self.root / "Environment").exists())
+        self.assertFalse((self.home / "FS-UAE").exists())
 
-    def test_relative_chosen_base_dir_is_made_absolute(self) -> None:
-        for args, env in [
-            (["--base-dir=Option"], {}),
-            ([], {"FS_UAE_BASE_DIR": "Environment"}),
-        ]:
-            with self.subTest(args=args, env=env):
-                self.env.update(env)
-
-                dirs = self.list_dirs(*args)
-
-                name = "Option" if args else "Environment"
-                self.assertEqual(dirs["base_dir"], str(self.root / name))
-                self.assertEqual(
-                    dirs["kickstarts_dir"], str(self.root / name / "ROMs")
-                )
-
-    def test_environment_chooses_the_base_dir(self) -> None:
-        chosen = self.root / "Environment"
-        self.env["FS_UAE_BASE_DIR"] = str(chosen)
-
-        dirs = self.list_dirs()
-
-        self.assertEqual(dirs["lookup"], "chosen")
-        self.assertEqual(dirs["base_dir"], str(chosen))
-        self.assertEqual(dirs["kickstarts_dir"], str(chosen / "ROMs"))
-        self.assertFalse((self.home / ".local").exists())
-
-    def test_openretro_mode_keeps_its_own_lookup(self) -> None:
-        self.data_dir.mkdir(parents=True)
-        (self.data_dir / "Paths.ini").write_text(
-            "[paths]\nbase_dir = .\n", "UTF-8"
+    def test_portable_ini_moves_folders(self) -> None:
+        portable, launcher = self.make_portable()
+        (portable / "Portable.ini").write_text(
+            "[directories]\nkickstarts_dir = Amiga/Kickstarts\n", "UTF-8"
         )
+
+        dirs = self.list_dirs(launcher=launcher)
+
+        self.assertEqual(dirs["kickstarts_dir"], str(portable / "Amiga/Kickstarts"))
+        self.assertEqual(dirs["floppies_dir"], str(portable / "Floppies"))
+
+    def test_openretro_mode(self) -> None:
         openretro = self.home / "OpenRetro"
+        (openretro / "ROMs").mkdir(parents=True)
 
         dirs = self.list_dirs("--openretro")
 
         self.assertEqual(dirs["base_dir"], str(openretro))
         self.assertEqual(dirs["kickstarts_dir"], str(openretro / "Media/ROMs"))
+        self.assertEqual(dirs["configurations_dir"], str(openretro / "Data/Configs"))
         self.assertEqual(
-            dirs["settings_file"], str(openretro / "Data/Settings.ini")
+            ast.literal_eval(dirs["kickstarts_dirs"]),
+            [str(openretro / "Media/ROMs")],
         )
-        self.assertFalse((openretro / "Paths.ini").exists())
+        self.assertFalse((self.home / "FS-UAE").exists())
 
-    def test_invalid_paths_ini_is_an_error(self) -> None:
-        self.data_dir.mkdir(parents=True)
-        paths_ini = self.data_dir / "Paths.ini"
-        text = "[paths]\nbase_dir = .\nroms_dir\n"
-        paths_ini.write_text(text, "UTF-8")
+    def test_openretro_base_dir_variable(self) -> None:
+        self.env["OPENRETRO_BASE_DIR"] = str(self.root / "Retro")
+        self.env["FS_UAE_BASE_DIR"] = str(self.root / "Environment")
 
-        process = self.run_launcher("list-dirs")
+        dirs = self.list_dirs("--openretro")
 
-        self.assertNotEqual(process.returncode, 0)
-        self.assertIn(f"{paths_ini}, line 3: ", process.stderr)
-        self.assertEqual(paths_ini.read_text("UTF-8"), text)
-        self.assertNotIn("Traceback", process.stderr)
-        self.assertEqual(os.listdir(self.data_dir), ["Paths.ini"])
+        self.assertEqual(dirs["base_dir"], str(self.root / "Retro"))
+        self.assertFalse((self.root / "Environment").exists())
 
-    def test_startup_creates_the_startup_directories(self) -> None:
-        self.run_python("")
+    def test_roms_searched_after_kickstarts(self) -> None:
+        base = self.home / "FS-UAE"
+        for name in ("ROMs", "roms"):
+            with self.subTest(name=name):
+                shutil.rmtree(base, ignore_errors=True)
+                (base / name).mkdir(parents=True)
 
-        self.assertEqual(
-            sorted(os.listdir(self.data_dir)),
-            [
-                "CD-ROMs",
-                "Configurations",
-                "Floppies",
-                "Hard drives",
-                "Paths.ini",
-                "Plugins",
-                "ROMs",
-            ],
-        )
+                dirs = self.list_dirs()
 
-    def test_startup_directory_that_cannot_be_created(self) -> None:
-        self.data_dir.mkdir(parents=True)
-        paths_ini = self.data_dir / "Paths.ini"
-        paths_ini.write_text(
-            "[paths]\nbase_dir = .\nfloppies_dir = File/Floppies\n",
-            "UTF-8",
-        )
-        (self.data_dir / "File").write_bytes(b"")
-
-        process = self.run_launcher("list-dirs")
-
-        self.assertNotEqual(process.returncode, 0)
-        self.assertIn(str(self.data_dir / "File/Floppies"), process.stderr)
-        self.assertIn(f"Its location is set in {paths_ini}", process.stderr)
-        # It quits at startup.
-        self.assertNotIn("Traceback", process.stderr)
-        self.assertNotIn("\nlookup ", process.stdout)
+                self.assertEqual(
+                    ast.literal_eval(dirs["kickstarts_dirs"]),
+                    [str(base / "Kickstarts"), str(base / name)],
+                )
 
     def run_python(self, code: str) -> list[str]:
-        """Runs code after FS-UAE Launcher's startup, from the test's root
+        """Runs code with FS-UAE Launcher's modules, from the test's root
         (not in development mode, so side by side is the root). Returns
         what code prints with print_result()."""
-        code = (
-            "import fsboot\n"
-            "assert fsboot.init_directories() is None\n"
-            "def print_result(value):\n"
-            "    print('result', value)\n" + code
-        )
+        code = "def print_result(value):\n    print('result', value)\n" + code
         env = dict(self.env, PYTHONPATH=str(ROOT_DIR))
         process = subprocess.run(
             [sys.executable, "-c", code],
@@ -319,11 +251,39 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(process.returncode, 0, process.stderr)
-        return [
-            line[7:]
-            for line in process.stdout.splitlines()
-            if line.startswith("result ")
-        ]
+        return [line[7:] for line in process.stdout.splitlines() if line.startswith("result ")]
+
+    def test_kickstarts_found_in_kickstarts_and_roms(self) -> None:
+        base = self.root / "Base"
+        self.env["FS_UAE_BASE_DIR"] = str(base)
+        (base / "Kickstarts").mkdir(parents=True)
+        (base / "ROMs").mkdir()
+        in_kickstarts = base / "Kickstarts/first.rom"
+        in_kickstarts.write_bytes(b"\x11" * 1024)
+        in_roms = base / "ROMs/second.rom"
+        in_roms.write_bytes(b"\x22" * 1024)
+
+        (scanned, looked_up) = self.run_python(
+            "import json\n"
+            "from fsgs.FSGSDirectories import FSGSDirectories\n"
+            "from fsgs.amiga.launchhandler import LaunchHandler\n"
+            "from fsgs.filedatabase import FileDatabase\n"
+            "from launcher.startup_scan import StartupScan\n"
+            "StartupScan.kickstart_startup_scan()\n"
+            "database = FileDatabase.get_instance()\n"
+            "print_result(json.dumps(sorted(\n"
+            "    path\n"
+            "    for folder in FSGSDirectories.get_kickstarts_dirs()\n"
+            "    for path in database.find_local_roms(folder)\n"
+            ")))\n"
+            "print_result(json.dumps([\n"
+            "    LaunchHandler.lookup_rom_from_src(name)\n"
+            "    for name in ('first.rom', 'second.rom', 'third.rom')\n"
+            "]))\n"
+        )
+
+        self.assertEqual(json.loads(scanned), [str(in_kickstarts), str(in_roms)])
+        self.assertEqual(json.loads(looked_up), [str(in_kickstarts), str(in_roms), None])
 
     def find_executable(self, name: str = "fs-uae") -> str:
         """The executable FS-UAE Launcher finds for name, or "None"."""
@@ -333,9 +293,7 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         )
         return found
 
-    def add_plugin(
-        self, plugins_dir: Path, plugin: str = "Hatari", name: str = "hatari"
-    ) -> str:
+    def add_plugin(self, plugins_dir: Path, plugin: str = "Hatari", name: str = "hatari") -> str:
         """The emulator name as the plugin plugin in plugins_dir."""
         from fsgs.plugins.pluginexecutablefinder import arch_name, os_name
 
@@ -348,20 +306,8 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         exe.write_bytes(b"")
         return str(exe)
 
-    def test_plugin_found_in_plugins_dir_first(self) -> None:
-        base = self.data_dir
-        base.mkdir(parents=True)
-        (base / "Paths.ini").write_text(
-            "[paths]\nbase_dir = .\nplugins_dir = My plugins\n", "UTF-8"
-        )
-        expected = self.add_plugin(base / "My plugins")
-        self.add_plugin(base / "System")
-        self.add_plugin(base / "Plugins")
-
-        self.assertEqual(self.find_executable("hatari"), expected)
-
-    def test_plugin_found_in_legacy_plugin_dirs_in_order(self) -> None:
-        base = self.data_dir
+    def test_plugin_found_in_plugin_dirs_in_order(self) -> None:
+        base = self.home / "FS-UAE"
         cases = [
             (["System", "Plugins", "Data/Plugins"], "System"),
             (["Plugins", "Data/Plugins"], "Plugins"),
@@ -371,22 +317,13 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
             with self.subTest(dirs=dirs):
                 shutil.rmtree(base, ignore_errors=True)
                 base.mkdir(parents=True)
-                (base / "Paths.ini").write_text(
-                    "[paths]\nbase_dir = .\nplugins_dir = New\n", "UTF-8"
-                )
                 found = {name: self.add_plugin(base / name) for name in dirs}
 
-                self.assertEqual(
-                    self.find_executable("hatari"), found[expected_dir]
-                )
+                self.assertEqual(self.find_executable("hatari"), found[expected_dir])
 
     def test_fs_uae_is_not_a_plugin(self) -> None:
-        base = self.data_dir
-        base.mkdir(parents=True)
-        (base / "Paths.ini").write_text(
-            "[paths]\nbase_dir = .\nplugins_dir = My plugins\n", "UTF-8"
-        )
-        for plugins_dir in ["My plugins", "System", "Plugins", "Data/Plugins"]:
+        base = self.home / "FS-UAE"
+        for plugins_dir in ["System", "Plugins", "Data/Plugins"]:
             for name in ["fs-uae", "fs-uae-device-helper"]:
                 self.add_plugin(base / plugins_dir, "FS-UAE", name)
 

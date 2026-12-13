@@ -16,7 +16,5 @@ class MainPanel(fsui.Panel):
         self.removable_media_group = RemovableMediaGroup(self, 2, main=True)
         self.layout.add(self.removable_media_group, fill=True)
         self.layout.add_spacer(10)
-        self.input_group = InputGroup(
-            self, refresh_button=True, autofire_button=False
-        )
+        self.input_group = InputGroup(self, refresh_button=True, autofire_button=False)
         self.layout.add(self.input_group, fill=True)

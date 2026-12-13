@@ -25,9 +25,7 @@ class LibraryPathTestCase(unittest.TestCase):
             "HOME": "/home/user",
         }
         fsboot.restore_library_path(env)
-        self.assertEqual(
-            env, {"LD_LIBRARY_PATH": "/opt/lib", "HOME": "/home/user"}
-        )
+        self.assertEqual(env, {"LD_LIBRARY_PATH": "/opt/lib", "HOME": "/home/user"})
 
     def test_empty_old_value_is_restored(self) -> None:
         env = {

@@ -100,11 +100,14 @@ class FileDatabase(BaseDatabase):
             path = base_dir + path[2:]
         return path
 
-    def find_local_roms(self):
+    def find_local_roms(self, dir_path):
+        """The files in the database under dir_path (normalised with
+        get_real_case), by path."""
         if not self.connection:
             self.init()
-        a = "$/Kickstarts/"
-        b = "$/Kickstarts" + "\u0030"  # one more than forward slash
+        prefix = self.encode_path(dir_path).rstrip("/")
+        a = prefix + "/"
+        b = prefix + "\u0030"  # one more than forward slash
         query = "SELECT id, path FROM file WHERE path >= ? AND path < ?"
         cursor = self.internal_cursor()
         cursor.execute(query, (a, b))
@@ -124,9 +127,7 @@ class FileDatabase(BaseDatabase):
             for row in cursor:
                 delete_ids.append(row[0])
         for id in delete_ids:
-            cursor.execute(
-                "DELETE FROM file WHERE id = ? OR parent = ?", (id, id)
-            )
+            cursor.execute("DELETE FROM file WHERE id = ? OR parent = ?", (id, id))
         self.last_file_delete = int(time.time())
 
     def check_sha1(self, sha1):
@@ -154,8 +155,7 @@ class FileDatabase(BaseDatabase):
                 pass
             sha1 = unhexlify(sha1.encode("ASCII"))
             cursor.execute(
-                "SELECT id, path, sha1, mtime, size, parent "
-                "FROM file WHERE sha1 = ? LIMIT 1",
+                "SELECT id, path, sha1, mtime, size, parent FROM file WHERE sha1 = ? LIMIT 1",
                 (sqlite3.Binary(sha1),),
             )
         elif name:
@@ -168,8 +168,7 @@ class FileDatabase(BaseDatabase):
         else:
             path = self.encode_path(path)
             cursor.execute(
-                "SELECT id, path, sha1, mtime, size, parent "
-                "FROM file WHERE path = ? LIMIT 1",
+                "SELECT id, path, sha1, mtime, size, parent FROM file WHERE path = ? LIMIT 1",
                 (path,),
             )
         row = cursor.fetchone()
@@ -227,8 +226,7 @@ class FileDatabase(BaseDatabase):
         if sha1:
             sha1 = unhexlify(sha1)
         cursor.execute(
-            "INSERT INTO file (path, sha1, mtime, size, parent) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO file (path, sha1, mtime, size, parent) VALUES (?, ?, ?, ?, ?)",
             (path, sqlite3.Binary(sha1), mtime, size, parent),
         )
         self.last_file_insert = int(time.time())
@@ -236,9 +234,7 @@ class FileDatabase(BaseDatabase):
 
     def get_last_event_stamps(self):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "SELECT last_file_insert, last_file_delete FROM metadata"
-        )
+        cursor.execute("SELECT last_file_insert, last_file_delete FROM metadata")
         row = cursor.fetchone()
         result = {"last_file_insert": row[0], "last_file_delete": row[0]}
         return result
@@ -284,9 +280,5 @@ class FileDatabase(BaseDatabase):
             cursor.execute("CREATE INDEX file_path ON file(path)")
             cursor.execute("CREATE INDEX file_parent ON file(parent)")
 
-        cursor.execute(
-            "ALTER TABLE metadata ADD COLUMN last_file_insert INTEGER"
-        )
-        cursor.execute(
-            "ALTER TABLE metadata ADD COLUMN last_file_delete INTEGER"
-        )
+        cursor.execute("ALTER TABLE metadata ADD COLUMN last_file_insert INTEGER")
+        cursor.execute("ALTER TABLE metadata ADD COLUMN last_file_delete INTEGER")

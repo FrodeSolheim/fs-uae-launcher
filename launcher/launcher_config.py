@@ -47,8 +47,8 @@ cfg = [
     ("kickstart_ext_file", ""),
     ("x_kickstart_ext_file", "", "no_save"),
     ("x_kickstart_ext_file_sha1", "", "checksum", "sync", "no_save"),
-    (Option.X_WHDLOAD_ARGS, "", "checksum", "sync"),
-    (Option.X_WHDLOAD_VERSION, "", "checksum", "sync"),
+    (Option.WHDLOAD_ARGS, "", "checksum", "sync"),
+    (Option.WHDLOAD_VERSION, "", "checksum", "sync"),
     # (Option.WHDLOAD_SPLASH_DELAY, "", "checksum", "sync"),
     # (Option.WHDLOAD_QUIT_KEY, "", "checksum", "sync"),
     ("floppy_drive_count", "", "checksum", "sync"),
@@ -194,9 +194,7 @@ for _i in range(Amiga.MAX_CDROM_IMAGES):
     )
 for _i in range(Amiga.MAX_HARD_DRIVES):
     cfg.append(("hard_drive_{0}".format(_i), ""))
-    cfg.append(
-        ("hard_drive_{0}_label".format(_i), "", "checksum", "sync", "custom")
-    )
+    cfg.append(("hard_drive_{0}_label".format(_i), "", "checksum", "sync", "custom"))
     cfg.append(
         (
             "hard_drive_{0}_priority".format(_i),
@@ -206,9 +204,22 @@ for _i in range(Amiga.MAX_HARD_DRIVES):
             "custom",
         )
     )
-    cfg.append(
-        ("x_hard_drive_{0}_sha1".format(_i), "", "checksum", "sync", "no_save")
-    )
+    cfg.append(("x_hard_drive_{0}_sha1".format(_i), "", "checksum", "sync", "no_save"))
+
+# Configuration keys renamed in 3.3.0, old name to new, as FS-UAE 5 has them.
+renamed_keys = {
+    "x_whdload_args": Option.WHDLOAD_ARGS,
+    "x_whdload_version": Option.WHDLOAD_VERSION,
+}
+
+
+def rename_old_keys(config):
+    """Gives a loaded configuration's old keys their new names. When both
+    are set, the new one wins and the old one is dropped."""
+    for old, new in renamed_keys.items():
+        value = config.pop(old, "")
+        if value and not config.get(new):
+            config[new] = value
 
 
 class LauncherConfig(object):
@@ -280,12 +291,12 @@ class LauncherConfig(object):
     @classmethod
     def add_listener(cls, listener):
         # deprecated
-        Signal("fsgs:config").connect(getattr(listener, "on_config"))
+        Signal("fsgs:config").connect(listener.on_config)
 
     @classmethod
     def remove_listener(cls, listener):
         # deprecated
-        Signal("fsgs:config").disconnect(getattr(listener, "on_config"))
+        Signal("fsgs:config").disconnect(listener.on_config)
 
     @classmethod
     def set(cls, key, value):
@@ -327,9 +338,7 @@ class LauncherConfig(object):
     @classmethod
     def update_kickstart_in_config_dict(cls, config_dict):
         print("update_kickstart_in_config")
-        model = config_dict.setdefault(
-            "amiga_model", cls.default_config["amiga_model"]
-        )
+        model = config_dict.setdefault("amiga_model", cls.default_config["amiga_model"])
 
         kickstart_file = config_dict.setdefault("kickstart_file", "")
         if kickstart_file:
@@ -353,9 +362,7 @@ class LauncherConfig(object):
                 config_dict["x_kickstart_file_sha1"] = Amiga.INTERNAL_ROM_SHA1
 
         if config_dict.setdefault("kickstart_ext_file", ""):
-            config_dict["x_kickstart_ext_file"] = config_dict[
-                "kickstart_ext_file"
-            ]
+            config_dict["x_kickstart_ext_file"] = config_dict["kickstart_ext_file"]
             # FIXME: set checksum
         else:
             checksums = Amiga.get_model_config(model)["ext_roms"]
@@ -401,6 +408,8 @@ class LauncherConfig(object):
 
     @classmethod
     def load(cls, config):
+        config = dict(config)
+        rename_old_keys(config)
         update_config = {}
         for key, value in cls.default_config.items():
             update_config[key] = value
@@ -548,7 +557,7 @@ class LauncherConfig(object):
         name = name.replace("/", "-")
         name = name.replace("\\", "-")
         name = name.replace('"', "'")
-        for i in range(3):
+        for _i in range(3):
             name = name.replace("  ", " ")
         while name.endswith("."):
             name = name[:-1]
@@ -632,9 +641,7 @@ class LauncherConfig(object):
             print("__config_name was set")
             config_name = values.get("__config_name", "")
         else:
-            config_name = "{0} ({1})".format(
-                values.get("game_name"), values.get("variant_name")
-            )
+            config_name = "{0} ({1})".format(values.get("game_name"), values.get("variant_name"))
         LauncherSettings.set("config_path", "")
         if config_name:
             config_name = cls.create_fs_name(config_name)
@@ -673,7 +680,7 @@ class LauncherConfig(object):
         # FIXME: parent
         checksum_tool = ChecksumTool(None)
 
-        def fix_file_checksum(sha1_key, key, base_dir, is_rom=False):
+        def fix_file_checksum(sha1_key, key, base_dirs, is_rom=False):
             path = config.get(key, "")
             # hack to synchronize URLs
             # print(repr(path))
@@ -690,9 +697,13 @@ class LauncherConfig(object):
                 return
             if not os.path.exists(path):
                 print(repr(path), "does not exist")
-                path = os.path.join(base_dir, path)
-                if not os.path.exists(path):
-                    print(repr(path), "does not exist")
+                for base_dir in base_dirs:
+                    base_path = os.path.join(base_dir, path)
+                    if os.path.exists(base_path):
+                        path = base_path
+                        break
+                    print(repr(base_path), "does not exist")
+                else:
                     return
             if os.path.isdir(path):
                 # could set a fake checksum here or something, to indicate
@@ -715,44 +726,44 @@ class LauncherConfig(object):
             fix_file_checksum(
                 "x_floppy_drive_{0}_sha1".format(i),
                 "floppy_drive_{0}".format(i),
-                FSGSDirectories.get_floppies_dir(),
+                [FSGSDirectories.get_floppies_dir()],
             )
         for i in range(Amiga.MAX_FLOPPY_IMAGES):
             fix_file_checksum(
                 "x_floppy_image_{0}_sha1".format(i),
                 "floppy_image_{0}".format(i),
-                FSGSDirectories.get_floppies_dir(),
+                [FSGSDirectories.get_floppies_dir()],
             )
         for i in range(Amiga.MAX_CDROM_DRIVES):
             fix_file_checksum(
                 "x_cdrom_drive_{0}_sha1".format(i),
                 "cdrom_drive_{0}".format(i),
-                FSGSDirectories.get_cdroms_dir(),
+                [FSGSDirectories.get_cdroms_dir()],
             )
         for i in range(Amiga.MAX_CDROM_IMAGES):
             fix_file_checksum(
                 "x_cdrom_image_{0}_sha1".format(i),
                 "cdrom_image_{0}".format(i),
-                FSGSDirectories.get_cdroms_dir(),
+                [FSGSDirectories.get_cdroms_dir()],
             )
         for i in range(Amiga.MAX_HARD_DRIVES):
             fix_file_checksum(
                 "x_hard_drive_{0}_sha1".format(i),
                 "hard_drive_{0}".format(i),
-                FSGSDirectories.get_hard_drives_dir(),
+                [FSGSDirectories.get_hard_drives_dir()],
             )
 
         # FIXME: need to handle checksums for Cloanto here
         fix_file_checksum(
             "x_kickstart_file_sha1",
             "x_kickstart_file",
-            FSGSDirectories.get_kickstarts_dir(),
+            FSGSDirectories.get_kickstarts_dirs(),
             is_rom=True,
         )
         fix_file_checksum(
             "x_kickstart_ext_file_sha1",
             "x_kickstart_ext_file",
-            FSGSDirectories.get_kickstarts_dir(),
+            FSGSDirectories.get_kickstarts_dirs(),
             is_rom=True,
         )
 

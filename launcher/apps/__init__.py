@@ -2,17 +2,8 @@
 import sys
 
 import launcher.version
-from fsgs import OPENRETRO_DEFAULT_DATABASES, openretro
+from fsgs import OPENRETRO_DEFAULT_DATABASES
 from launcher.option import Option
-
-try:
-    import typing
-except ImportError:
-    # Workaround to make import typing work without having it on the
-    # default python path (would confuse mypy).
-    import fstd.typing
-
-    sys.modules["typing"] = fstd.typing
 
 
 def find_app(app):
@@ -53,38 +44,6 @@ def find_app(app):
     else:
         return None
     return app_main
-
-
-# Tools that print to the terminal and show no windows.
-NO_GUI_APPS = [
-    "list-dirs",
-    "list-plugins",
-    "dump-game-database",
-    "game-database-dumper",
-    "fs-uae-netplay-server",
-]
-
-
-def init_directories(app_name, gui=True):
-    """Resolves the directories once, and creates the startup directories.
-    On an error, shows it and quits."""
-    import fsboot
-
-    message = fsboot.init_directories()
-    if message is None:
-        return
-    print(message, file=sys.stderr)
-    if gui and app_name not in NO_GUI_APPS:
-        # Not init_qt(), which reads the settings.
-        from fsui.qt.qt import QApplication, QMessageBox
-
-        _ = QApplication.instance() or QApplication(sys.argv)
-        QMessageBox.critical(
-            None,
-            "FS-UAE Launcher",
-            message + "\n\nFS-UAE Launcher cannot start because of this.",
-        )
-    sys.exit(1)
 
 
 def main():
@@ -138,15 +97,12 @@ def main():
         sys.exit(amitools.tools.xdftool.main())
 
     app_main = None
-    # The app named by the first argument, which is not used as app_name.
-    app_arg = ""
     if app_main is None:
         if app_name:
             app_main = find_app(app_name)
         elif len(sys.argv) > 1:
             app_main = find_app(sys.argv[1])
             if app_main is not None:
-                app_arg = sys.argv[1]
                 # Remove app name from sys.argv
                 del sys.argv[1]
 
@@ -158,8 +114,6 @@ def main():
     #         app_name = "openretro-launcher"
     #     elif app_name == "fs-uae-arcade":
     #         app_name = "openretro-arcade"
-
-    init_directories(app_name or app_arg, gui="--no-gui" not in sys.argv)
 
     import socket
 

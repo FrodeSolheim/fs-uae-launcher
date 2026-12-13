@@ -8,10 +8,10 @@ import zlib
 from typing import Dict, List
 from urllib.parse import unquote
 
-import fsboot
 from fsbc.paths import Paths
 from fsbc.resources import Resources
 from fsbc.task import TaskFailure, current_task
+from fsgameutil import whdloadsupport
 from fsgs.amiga import whdload
 from fsgs.amiga.adffileextractor import ADFFileExtractor
 from fsgs.amiga.amiga import Amiga
@@ -21,7 +21,7 @@ from fsgs.amiga.rommanager import ROMManager
 from fsgs.amiga.roms import CD32_FMV_ROM, PICASSO_IV_74_ROM
 from fsgs.amiga.workbench import WorkbenchExtractor
 from fsgs.archive import Archive
-from fsgs.download import Downloader
+from fsgs.download import Downloader, whdload_support_fetch
 from fsgs.drivers.gamedriver import GameDriver
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.GameChangeHandler import GameChangeHandler
@@ -35,6 +35,10 @@ from fsgs.knownfiles import (
 from fsgs.network import is_http_url
 from fsgs.option import Option
 from fsgs.res import gettext
+
+
+class _Cancelled(Exception):
+    """The launch was cancelled while support archives were downloaded."""
 
 
 class LaunchHandler(object):
@@ -60,9 +64,7 @@ class LaunchHandler(object):
 
         self.game_paths = game_paths
         self.hd_requirements = set()
-        for req in (
-            self.config.get("hd_requirements", "").replace(",", ";").split(";")
-        ):
+        for req in self.config.get("hd_requirements", "").replace(",", ";").split(";"):
             req = req.strip()
             if req:
                 self.hd_requirements.add(req)
@@ -72,9 +74,7 @@ class LaunchHandler(object):
         self.temp_dir = temp_dir
         self.change_handler = None
 
-        self.use_relative_paths = (
-            self.config.get(Option.RELATIVE_TEMP_FEATURE, "") == "1"
-        )
+        self.use_relative_paths = self.config.get(Option.RELATIVE_TEMP_FEATURE, "") == "1"
 
     @property
     def stop_flag(self):
@@ -108,7 +108,14 @@ class LaunchHandler(object):
         self.config["floppy_overlays_dir"] = ""
         self.config["flash_memory_dir"] = ""
         self.change_handler = GameChangeHandler(self.temp_dir)
-        self.prepare_directories()
+
+        self.config["cdroms_dir"] = FSGSDirectories.get_cdroms_dir()
+        self.config["configurations_dir"] = FSGSDirectories.get_configurations_dir()
+        self.config["controllers_dir"] = FSGSDirectories.get_controllers_dir()
+        self.config["hard_drives_dir"] = FSGSDirectories.get_hard_drives_dir()
+        self.config["kickstarts_dir"] = FSGSDirectories.get_kickstarts_dir()
+        self.config["save_states_dir"] = FSGSDirectories.get_save_states_dir()
+        self.config["themes_dir"] = FSGSDirectories.get_themes_dir()
 
         self.prepare_roms()
         if self.stop_flag:
@@ -148,27 +155,6 @@ class LaunchHandler(object):
 
         print("calling LaunchHandler.on_complete")
         self.on_complete()
-
-    def prepare_directories(self):
-        """base_dir only when FS-UAE Launcher runs with a chosen base
-        directory or in portable mode (that directory, so that FS-UAE 3 makes
-        the same lookup), and always the directories FS-UAE 3 has, as
-        absolute paths, which an older FS-UAE 3 uses as they are."""
-        # An empty value is not written.
-        self.config["base_dir"] = fsboot.fs_uae_3_base_dir() or ""
-        for key, path in (
-            ("kickstarts_dir", FSGSDirectories.get_kickstarts_dir()),
-            ("configurations_dir", FSGSDirectories.get_configurations_dir()),
-            ("controllers_dir", FSGSDirectories.get_controllers_dir()),
-            ("hard_drives_dir", FSGSDirectories.get_hard_drives_dir()),
-            ("cdroms_dir", FSGSDirectories.get_cdroms_dir()),
-            ("save_states_dir", FSGSDirectories.get_save_states_dir()),
-            ("themes_dir", FSGSDirectories.get_themes_dir()),
-            ("cache_dir", FSGSDirectories.get_cache_dir()),
-            ("logs_dir", FSGSDirectories.get_logs_dir()),
-            ("plugins_dir", FSGSDirectories.get_plugins_dir()),
-        ):
-            self.config[key] = os.path.abspath(path)
 
     def prepare_roms(self):
         print("LaunchHandler.prepare_roms")
@@ -252,34 +238,12 @@ class LaunchHandler(object):
 
             dest = os.path.join(self.temp_dir, os.path.basename(src))
 
-            def lookup_rom_from_src(src):
-                parts = src.split(":", 1)
-                if len(parts) == 2 and len(parts[0]) > 1:
-                    # src has a scheme (not a Windows drive letter). Assume
-                    # we can find this file.
-                    return src
-                archive = Archive(src)
-                if archive.exists(src):
-                    return src
-                dirs = [self.fsgs.amiga.get_kickstarts_dir()]
-                for dir_ in dirs:
-                    path = os.path.join(dir_, src)
-                    print("[ROM] Checking", repr(path))
-                    archive = Archive(path)
-                    if archive.exists(path):
-                        return path
-                return None
-
             org_src = src
-            src = lookup_rom_from_src(src)
+            src = self.lookup_rom_from_src(src)
             if not src and org_src == "cyberstormppc.rom":
-                src = lookup_rom_from_src(
-                    "ralphschmidt-cyberstorm-ppc-4471.rom"
-                )
+                src = self.lookup_rom_from_src("ralphschmidt-cyberstorm-ppc-4471.rom")
                 if not src:
-                    for (
-                        dir_
-                    ) in FSGSDirectories.get_amiga_forever_directories():
+                    for dir_ in FSGSDirectories.get_amiga_forever_directories():
                         path = os.path.join(
                             dir_,
                             "Shared",
@@ -302,14 +266,10 @@ class LaunchHandler(object):
                     stream = self.fsgs.file.open(src)
                     if stream is None:
                         raise FileNotFoundError(src)
-                except FileNotFoundError:
+                except FileNotFoundError as e:
                     raise TaskFailure(
-                        gettext(
-                            "Cannot find required ROM file: {name}".format(
-                                name=repr(org_src)
-                            )
-                        )
-                    )
+                        gettext("Cannot find required ROM file: {name}".format(name=repr(org_src)))
+                    ) from e
             with open(dest, "wb") as f:
                 if stream:
                     print("[ROM] From stream => {}".format(dest))
@@ -327,6 +287,24 @@ class LaunchHandler(object):
                     self.config[config_key] = dest
         if use_temp_kickstarts_dir:
             self.config["kickstarts_dir"] = self.temp_dir
+
+    @staticmethod
+    def lookup_rom_from_src(src):
+        parts = src.split(":", 1)
+        if len(parts) == 2 and len(parts[0]) > 1:
+            # src has a scheme (not a Windows drive letter). Assume
+            # we can find this file.
+            return src
+        archive = Archive(src)
+        if archive.exists(src):
+            return src
+        for dir_ in FSGSDirectories.get_kickstarts_dirs():
+            path = os.path.join(dir_, src)
+            print("[ROM] Checking", repr(path))
+            archive = Archive(path)
+            if archive.exists(path):
+                return path
+        return None
 
     @staticmethod
     def expand_default_path(src, default_dir):
@@ -353,15 +331,11 @@ class LaunchHandler(object):
         if not src:
             return
 
-        src, archive = self.expand_default_path(
-            src, self.fsgs.amiga.get_floppies_dir()
-        )
+        src, archive = self.expand_default_path(src, self.fsgs.amiga.get_floppies_dir())
         dst_name = os.path.basename(src)
         current_task.set_progress(dst_name)
 
-        if self.config["writable_floppy_images"] == "1" and os.path.isfile(
-            src
-        ):
+        if self.config["writable_floppy_images"] == "1" and os.path.isfile(src):
             # the config value directly refers to a local file, and the config
             # value already refers to the file, but since we may have
             # changed floppy_dir and the path may be relative, we set the
@@ -415,9 +389,7 @@ class LaunchHandler(object):
     def prepare_cdroms(self):
         print("LaunchHandler.prepare_cdroms")
         if not self.config.get("cdrom_drive_count", ""):
-            if self.config.get("cdrom_drive_0", "") or self.config.get(
-                "cdrom_image_0", ""
-            ):
+            if self.config.get("cdrom_drive_0", "") or self.config.get("cdrom_image_0", ""):
                 self.config["cdrom_drive_count"] = "1"
 
         cdrom_drive_0 = self.config.get("cdrom_drive_0", "")
@@ -427,9 +399,7 @@ class LaunchHandler(object):
             for file_item in file_list:
                 src = self.fsgs.file.find_by_sha1(file_item["sha1"])
 
-                src, archive = self.expand_default_path(
-                    src, self.fsgs.amiga.get_cdroms_dir()
-                )
+                src, archive = self.expand_default_path(src, self.fsgs.amiga.get_cdroms_dir())
                 dst_name = file_item["name"]
                 current_task.set_progress(dst_name)
 
@@ -440,9 +410,7 @@ class LaunchHandler(object):
             for cue_sheet in cue_sheets:
                 # FIXME: Try to get this to work with the PyCharm type checker
                 # noinspection PyTypeChecker
-                with open(
-                    os.path.join(self.temp_dir, cue_sheet["name"]), "wb"
-                ) as f:
+                with open(os.path.join(self.temp_dir, cue_sheet["name"]), "wb") as f:
                     # noinspection PyTypeChecker
                     f.write(cue_sheet["data"].encode("UTF-8"))
 
@@ -450,17 +418,13 @@ class LaunchHandler(object):
                 key = "cdrom_drive_{0}".format(i)
                 value = self.config.get(key, "")
                 if value:
-                    self.config[key] = os.path.join(
-                        self.temp_dir, os.path.basename(value)
-                    )
+                    self.config[key] = os.path.join(self.temp_dir, os.path.basename(value))
 
             for i in range(Amiga.MAX_CDROM_IMAGES):
                 key = "cdrom_image_{0}".format(i)
                 value = self.config.get(key, "")
                 if value:
-                    self.config[key] = os.path.join(
-                        self.temp_dir, os.path.basename(value)
-                    )
+                    self.config[key] = os.path.join(self.temp_dir, os.path.basename(value))
 
         cdroms = []
         for i in range(Amiga.MAX_CDROM_DRIVES):
@@ -558,17 +522,13 @@ class LaunchHandler(object):
             workbench = "Minimal Workbench v1.3"
 
         print("Try to find pre-configured hard drive", workbench)
-        src_dir = os.path.join(
-            self.fsgs.amiga.get_hard_drives_dir(), workbench
-        )
+        src_dir = os.path.join(self.fsgs.amiga.get_hard_drives_dir(), workbench)
         if src_dir and os.path.exists(src_dir):
             print("found", src_dir)
             self.copy_folder_tree(src_dir, dir_path)
         else:
             print(" - not found -")
-            raise Exception(
-                "Did not found pre-configured hard drive " + repr(workbench)
-            )
+            raise Exception("Did not found pre-configured hard drive " + repr(workbench))
 
         self.config["hard_drive_{0}".format(i)] = dir_path
 
@@ -712,9 +672,7 @@ class LaunchHandler(object):
             # In case a relative path points to an existing file.
             pass
         else:
-            src, _archive = self.expand_default_path(
-                src, self.fsgs.amiga.get_hard_drives_dir()
-            )
+            src, _archive = self.expand_default_path(src, self.fsgs.amiga.get_hard_drives_dir())
 
         dir_name = "DH{0}".format(i)
         dir_path = os.path.join(self.temp_dir, dir_name)
@@ -733,7 +691,7 @@ class LaunchHandler(object):
     #         os.makedirs(fonts_dir)
 
     def copy_hd_files(self):
-        whdload_args = self.config.get("x_whdload_args", "").strip()
+        whdload_args = self.config.get(Option.WHDLOAD_ARGS, "").strip()
         hdinst_args = self.config.get("x_hdinst_args", "").strip()
         hd_startup = self.config.get("hd_startup", "").strip()
 
@@ -789,9 +747,7 @@ class LaunchHandler(object):
 
         if "workbench" in self.hd_requirements:
             if not workbench_version:
-                raise Exception(
-                    "Unsupported workbench version for hd_requirements"
-                )
+                raise Exception("Unsupported workbench version for hd_requirements")
             extractor = WorkbenchExtractor(self.fsgs)
             extractor.install_version(workbench_version, dest_dir)
             # install_workbench_files(self.fsgs, dest_dir, workbench_version)
@@ -814,12 +770,11 @@ class LaunchHandler(object):
         elif hd_startup:
             self.write_startup_sequence(s_dir, hd_startup)
 
-        if "xpkmaster.library" in self.hd_requirements:
+        if "xpkmaster.library" in self.hd_requirements and not whdload_args:
+            # A WHDLoad launch has them from xpk_User.lha.
             self.copy_xpkmaster_files(dest_dir)
 
-        system_configuration_file = os.path.join(
-            devs_dir, "system-configuration"
-        )
+        system_configuration_file = os.path.join(devs_dir, "system-configuration")
         if not os.path.exists(system_configuration_file):
             with open(system_configuration_file, "wb") as f:
                 f.write(system_configuration)
@@ -850,7 +805,7 @@ class LaunchHandler(object):
             self.install_whdload_file(sha1, dest_dir, rel_path)
 
     def copy_whdload_files(self, dest_dir, s_dir):
-        whdload_args = self.config.get("x_whdload_args", "").strip()
+        whdload_args = self.config.get(Option.WHDLOAD_ARGS, "").strip()
         if not whdload_args:
             return
         print("[WHDLOAD] LaunchHandler.copy_whdload_files")
@@ -867,7 +822,7 @@ class LaunchHandler(object):
         slave_original_name = whdload_args.split(" ", 1)[0]
         slave = slave_original_name.lower()
         found_slave = False
-        for dir_path, dir_names, file_names in os.walk(dest_dir):
+        for dir_path, _dir_names, file_names in os.walk(dest_dir):
             for name in file_names:
                 if name.lower() == slave:
                     print("[WHDLOAD] Found", name)
@@ -884,8 +839,9 @@ class LaunchHandler(object):
                 break
         if not found_slave:
             raise Exception(
-                "Did not find the specified WHDLoad slave {}. "
-                "Check the WHDLoad arguments".format(repr(slave_original_name))
+                "Did not find the specified WHDLoad slave {}. Check the WHDLoad arguments".format(
+                    repr(slave_original_name)
+                )
             )
         print("[WHDLOAD] Slave directory:", repr(whdload_dir))
         print("[WHDLOAD] Slave arguments:", whdload_args)
@@ -910,50 +866,41 @@ class LaunchHandler(object):
             "kick40068.A4000",
             ["5fe04842d04a489720f0f4bb0e46948199406f49"],
         )
-        whdload.create_prefs_file(
-            self.config, os.path.join(s_dir, "WHDLoad.prefs")
+        whdload.create_prefs_file(self.config, os.path.join(s_dir, "WHDLoad.prefs"))
+
+        whdload_version = (
+            self.config.get(Option.WHDLOAD_VERSION, "").strip() or whdload.default_whdload_version
         )
-
-        whdload_version = self.config["x_whdload_version"]
-        if not whdload_version:
-            whdload_version = whdload.default_whdload_version
-
-        for key, value in whdload.binaries[whdload_version].items():
-            self.install_whdload_file(key, dest_dir, value)
+        if not self.install_whdload_support_files(whdload_version, dest_dir):
+            return
         for key, value in whdload.support_files.items():
             self.install_whdload_file(key, dest_dir, value)
 
         if self.config.get("__netplay_game", ""):
             print("[WHDLOAD] Key file is not copied in net play mode")
         else:
-            key_file = os.path.join(
-                FSGSDirectories.get_whdload_dir(), "WHDLoad.key"
-            )
+            key_file = os.path.join(self.fsgs.amiga.get_base_dir(), "WHDLoad.key")
             if os.path.exists(key_file):
                 print("found WHDLoad.key at ", key_file)
                 shutil.copy(key_file, os.path.join(s_dir, "WHDLoad.key"))
             else:
-                print("[WHDLOAD] Key file not found:", key_file)
+                print("[WHDLOAD] Key file not found in base dir (FS-UAE dir)")
 
             # temporary feature, at least until it's possible to set more
             # WHDLoad settings directly in the Launcher
-            prefs_file = os.path.join(
-                FSGSDirectories.get_whdload_dir(), "WHDLoad.prefs"
-            )
+            prefs_file = os.path.join(self.fsgs.amiga.get_base_dir(), "WHDLoad.prefs")
             if os.path.exists(prefs_file):
                 print("found WHDLoad.prefs at ", prefs_file)
                 shutil.copy(prefs_file, os.path.join(s_dir, "WHDLoad.prefs"))
             else:
-                print("[WHDLOAD] Prefs file not found:", prefs_file)
+                print("[WHDLOAD] Key file not found in base dir (FS-UAE dir)")
 
         if self.config.get("__netplay_game", ""):
             print("[WHDLOAD] WHDLoad base dir is not copied in net play mode")
         else:
             src_dir = self.get_whdload_dir()
             if src_dir and os.path.exists(src_dir):
-                print(
-                    "[WHDLOAD] WHDLoad base dir exists, copying resources..."
-                )
+                print("[WHDLOAD] WHDLoad base dir exists, copying resources...")
                 self.copy_folder_tree(src_dir, dest_dir)
 
         # icon = self.config.get("__whdload_icon", "")
@@ -968,16 +915,12 @@ class LaunchHandler(object):
             create_slave_icon(icon_path, whdload_args)
             self.write_startup_sequence(
                 s_dir,
-                'cd "{0}"\n'
-                "kgiconload {1}\n"
-                "uae-configuration SPC_QUIT 1\n".format(
+                'cd "{0}"\nkgiconload {1}\nuae-configuration SPC_QUIT 1\n'.format(
                     whdload_dir, os.path.basename(icon)
                 ),
             )
         else:
-            self.write_startup_sequence(
-                s_dir, whdload_sequence.format(whdload_dir, whdload_args)
-            )
+            self.write_startup_sequence(s_dir, whdload_sequence.format(whdload_dir, whdload_args))
 
     def get_whdload_dir(self):
         path = self.config.get(Option.WHDLOAD_BOOT_DIR)
@@ -992,16 +935,10 @@ class LaunchHandler(object):
             with open(startup_sequence, "wb") as f:
                 if "setpatch" in self.hd_requirements:
                     if self.setpatch_installed:
-                        f.write(
-                            setpatch_found_sequence.replace(
-                                "\r\n", "\n"
-                            ).encode("ISO-8859-1")
-                        )
+                        f.write(setpatch_found_sequence.replace("\r\n", "\n").encode("ISO-8859-1"))
                     else:
                         f.write(
-                            setpatch_not_found_sequence.replace(
-                                "\r\n", "\n"
-                            ).encode("ISO-8859-1")
+                            setpatch_not_found_sequence.replace("\r\n", "\n").encode("ISO-8859-1")
                         )
                 f.write(command.replace("\r\n", "\n").encode("ISO-8859-1"))
 
@@ -1010,6 +947,47 @@ class LaunchHandler(object):
         user_startup = os.path.join(s_dir, "User-Startup")
         with open(user_startup, "ab") as f:
             f.write(command.replace("\r\n", "\n").encode("ISO-8859-1"))
+
+    def install_whdload_support_files(self, version, dest_dir):
+        """Writes C/WHDLoad of this version, the Kickstart relocation tables,
+        the XPK libraries and C/OSEmu.400 into dest_dir, from the support
+        archives (fsgameutil's whdloadsupport), downloading the missing ones
+        into the user resources folder. Returns False when the launch was
+        cancelled meanwhile."""
+        print("[WHDLOAD] Version", version)
+        roots = whdload.resource_roots()
+        shown = ""
+
+        def progress(download):
+            nonlocal shown
+            if self.stop_flag:
+                raise _Cancelled()
+            text = gettext("Downloading {0}...").format(download.archive)
+            if download.total:
+                text += " {0}%".format(download.done * 100 // download.total)
+            if text != shown:
+                shown = text
+                current_task.set_progress(text)
+
+        try:
+            whdloadsupport.ensure_support_archives(
+                version,
+                roots=roots,
+                download_root=whdload.user_resources_dir(),
+                fetch=whdload_support_fetch(),
+                progress=progress,
+            )
+            files = whdloadsupport.read_support_files(version, roots=roots)
+        except _Cancelled:
+            return False
+        except (whdloadsupport.WHDLoadSupportError, ValueError) as e:
+            raise TaskFailure(str(e)) from e
+        for rel_path, data in files.items():
+            path = os.path.join(dest_dir, *rel_path.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(data)
+        return True
 
     def install_whdload_file(self, sha1, dest_dir, rel_path):
         abs_path = os.path.join(dest_dir, rel_path)
@@ -1097,9 +1075,7 @@ class LaunchHandler(object):
     def init_changes(self):
         print("LaunchHandler.init_changes")
         self.on_progress(gettext("Restoring changes..."))
-        self.change_handler.init(
-            self.get_state_dir(), ignore=["*.uss", "*.sdf"]
-        )
+        self.change_handler.init(self.get_state_dir(), ignore=["*.uss", "*.sdf"])
 
     def update_changes(self):
         print("LaunchHandler.update_changes")
@@ -1173,9 +1149,7 @@ class LaunchHandler(object):
         current_task.set_progress("__run__")
         config = self.create_config()
         if self.use_relative_paths:
-            process, config_file = FSUAE.start_with_config(
-                config, cwd=self.temp_dir
-            )
+            process, config_file = FSUAE.start_with_config(config, cwd=self.temp_dir)
         else:
             process, config_file = FSUAE.start_with_config(config)
         pid_file = self.fsgc.settings[Option.EMULATOR_PID_FILE]
@@ -1289,8 +1263,7 @@ def amiga_filename_to_host_filename(amiga_name, ascii_only=False):
     elif check in ["LPT", "COM"] and length >= 4 and amiga_name[3].isdigit():
         dot_pos = 5
     if dot_pos > -1 and (
-        length == (dot_pos - 1)
-        or (length > dot_pos and amiga_name[dot_pos] == ".")
+        length == (dot_pos - 1) or (length > dot_pos and amiga_name[dot_pos] == ".")
     ):
         replace_1 = 2
 

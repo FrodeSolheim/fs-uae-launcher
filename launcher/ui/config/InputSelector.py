@@ -23,9 +23,7 @@ class InputSelector(fsui.Group):
         self.port = port
         self.device_option_key = "joystick_port_{0}".format(port)
         self.mode_option_key = "joystick_port_{0}_mode".format(port)
-        self.autofire_mode_option_key = "joystick_port_{0}_autofire".format(
-            port
-        )
+        self.autofire_mode_option_key = "joystick_port_{0}_autofire".format(port)
 
         fsui.Group.__init__(self, parent)
         self.layout = fsui.HorizontalLayout()
@@ -36,9 +34,7 @@ class InputSelector(fsui.Group):
             non_amiga_port_gui_index = 1
         else:
             non_amiga_port_gui_index = port
-        self.layout.add(
-            InputPortTypeChoice(self, fsgs, non_amiga_port_gui_index)
-        )
+        self.layout.add(InputPortTypeChoice(self, fsgs, non_amiga_port_gui_index))
 
         self.joystick_mode_values = [
             "nothing",
@@ -106,9 +102,7 @@ class InputSelector(fsui.Group):
             self.autofire_button = None
 
         if port == 4:
-            self.help_button = HelpButton(
-                self, "https://fs-uae.net/custom-joystick-port"
-            )
+            self.help_button = HelpButton(self, "https://fs-uae.net/custom-joystick-port")
             self.layout.add(self.help_button, margin_left=10)
 
         self.initialize_from_config()
@@ -123,12 +117,8 @@ class InputSelector(fsui.Group):
         self.device_choice.set_items(devices)
 
     def initialize_from_config(self):
-        self.on_config(
-            self.device_option_key, LauncherConfig.get(self.device_option_key)
-        )
-        self.on_config(
-            self.mode_option_key, LauncherConfig.get(self.mode_option_key)
-        )
+        self.on_config(self.device_option_key, LauncherConfig.get(self.device_option_key))
+        self.on_config(self.mode_option_key, LauncherConfig.get(self.mode_option_key))
         self.on_config(
             self.autofire_mode_option_key,
             LauncherConfig.get(self.autofire_mode_option_key),
@@ -197,15 +187,11 @@ class InputSelector(fsui.Group):
             return
 
         if key == "amiga_model":
-            value = LauncherConfig.get(
-                "joystick_port_{0}_mode".format(self.port)
-            )
+            value = LauncherConfig.get("joystick_port_{0}_mode".format(self.port))
             self.set_value_or_default(value)
 
         if key == self.mode_option_key or key == "amiga_model":
-            value = DeviceManager.get_calculated_port_mode(
-                LauncherConfig, self.port
-            )
+            value = DeviceManager.get_calculated_port_mode(LauncherConfig, self.port)
             for i, config in enumerate(self.joystick_mode_values):
                 if config == value:
                     if self.mode_choice is not None:
@@ -225,19 +211,11 @@ class InputSelector(fsui.Group):
         elif key == self.autofire_mode_option_key:
             if self.autofire_button is not None:
                 if value == "1":
-                    self.autofire_button.set_tooltip(
-                        gettext("Auto-Fire is On")
-                    )
-                    self.autofire_button.set_icon_name(
-                        "16x16/lightning_red.png"
-                    )
+                    self.autofire_button.set_tooltip(gettext("Auto-Fire is On"))
+                    self.autofire_button.set_icon_name("16x16/lightning_red.png")
                 else:
-                    self.autofire_button.set_tooltip(
-                        gettext("Auto-Fire is Off")
-                    )
-                    self.autofire_button.set_icon_name(
-                        "16x16/lightning_off.png"
-                    )
+                    self.autofire_button.set_tooltip(gettext("Auto-Fire is Off"))
+                    self.autofire_button.set_icon_name("16x16/lightning_off.png")
 
         # this is intended to catch all config changes for all ports (both
         # mode and device) to update the defaults
@@ -262,13 +240,9 @@ class InputSelector(fsui.Group):
             else:
                 config[key] = LauncherConfig.get(key)
             key = "joystick_port_{0}_mode".format(port)
-            config[key] = DeviceManager.get_calculated_port_mode(
-                LauncherConfig, port
-            )
+            config[key] = DeviceManager.get_calculated_port_mode(LauncherConfig, port)
         device = DeviceManager.get_device_for_port(config, self.port)
-        default_description = gettext("Default ({0})").format(
-            fix_device_name(device.name)
-        )
+        default_description = gettext("Default ({0})").format(fix_device_name(device.name))
         # print("default_description = ", default_description)
 
         if had_default is None:
@@ -303,9 +277,7 @@ class InputPortTypeChoice(fsui.Choice):
         self.fsgc.signal.disconnect("config", self.on_config)
 
     def __changed(self):
-        self.fsgc.config.set(
-            self._config_key, self._choice_values[self.get_index()]
-        )
+        self.fsgc.config.set(self._config_key, self._choice_values[self.get_index()])
 
     def on_config(self, key, value):
         if key == Option.PLATFORM:
@@ -378,9 +350,7 @@ class InputPortDeviceChoice(fsui.ComboBox):
         self.fsgc.signal.connect("config", self.on_config)
         # Must check platform before device option key
         self.on_config(Option.PLATFORM, self.fsgc.config.get(Option.PLATFORM))
-        self.on_config(
-            self.device_option_key, LauncherConfig.get(self.device_option_key)
-        )
+        self.on_config(self.device_option_key, LauncherConfig.get(self.device_option_key))
         # self.changed.connect(self.__changed)
         self.set_index(0)
 
@@ -429,9 +399,7 @@ class InputPortDeviceChoice(fsui.ComboBox):
                     self.port = 1
             self._platform = value
             self.update_enabled()
-            self.device_option_key = "{}_port_{}".format(
-                self._platform, self.port
-            )
+            self.device_option_key = "{}_port_{}".format(self._platform, self.port)
             # Disable the control if the type option does not exist
             try:
                 Option.get("{}_port_{}_type".format(self._platform, self.port))

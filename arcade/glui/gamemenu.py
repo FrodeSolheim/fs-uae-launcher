@@ -1,10 +1,10 @@
+from OpenGL import GL as gl
+
 from arcade.glui.font import BitmapFont
 from arcade.glui.inputmenu import InputMenu
 from arcade.glui.menu import Menu
 from arcade.glui.navigatable import Navigatable
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
-
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
@@ -100,9 +100,7 @@ class GameMenu(Menu):
             self.top.left.append(GameCenterItem())
         # self.top.left.append(HomeItem())
         # self.top.left.append(MenuItem(item.title))
-        self.top.set_selected_index(
-            len(self.top.left) + len(self.top.right) - 1
-        )
+        self.top.set_selected_index(len(self.top.left) + len(self.top.right) - 1)
 
         self.context = None
         self.controller = None
@@ -222,9 +220,9 @@ class GameMenu(Menu):
         # print("GameMenu.render")
         enter_transition.value = 1.0
         if enter_transition.start > 0:
-            enter_transition.value = (
-                State.get().time - enter_transition.start
-            ) / (enter_transition.end - enter_transition.start)
+            enter_transition.value = (State.get().time - enter_transition.start) / (
+                enter_transition.end - enter_transition.start
+            )
             # prevent render from stopping when animating
             Render.get().dirty = True
         # transition goes from 1.0 ... 0.0
@@ -239,9 +237,9 @@ class GameMenu(Menu):
 
         exit_transition.value = 0.0
         if exit_transition.start > 0:
-            exit_transition.value = (
-                State.get().time - exit_transition.start
-            ) / (exit_transition.end - exit_transition.start)
+            exit_transition.value = (State.get().time - exit_transition.start) / (
+                exit_transition.end - exit_transition.start
+            )
             # prevent render from stopping when animating
             Render.get().dirty = True
         # transition goes from 1.0 ... 0.0
@@ -403,9 +401,7 @@ class GameConfigList(Navigatable):
         old_index = self.index
         if self.index < len(self.items) - 1:
             new_index = self.index + 1
-            while (
-                new_index < len(self.items) - 1 and self.items[new_index].group
-            ):
+            while new_index < len(self.items) - 1 and self.items[new_index].group:
                 new_index += 1
         else:
             new_index = len(self.items) - 1
@@ -425,9 +421,7 @@ class GameConfigList(Navigatable):
             # Put chosen configuration at the top
             temp_config = self.game_item.configurations[0]
             # temp_config = self.game_item.configurations[self.index - 4 + 1]
-            self.game_item.configurations[0] = self.game_item.configurations[
-                self.index - 4
-            ]
+            self.game_item.configurations[0] = self.game_item.configurations[self.index - 4]
             self.game_item.configurations[self.index - 4] = temp_config
             # Put chosen variant item at the top
             temp = self.items[3]

@@ -107,8 +107,8 @@ class ADFFile(object):
         self.dos = False
         self.ofs = False
         self.ffs = False
-        self.warnings = []  # type: List[str]
-        self.file_map = {}  # type: Dict[str, FileInfo]
+        self.warnings: List[str] = []
+        self.file_map: Dict[str, FileInfo] = {}
         self.root_block_number = 880
         self.bitmap_pages = []
         self._parse()
@@ -130,9 +130,7 @@ class ADFFile(object):
         self.bitmap_pages = []
         if self.root_block_number != 880:
             self.warnings.append(
-                "Root block is at position {0}, not 880".format(
-                    self.root_block_number
-                )
+                "Root block is at position {0}, not 880".format(self.root_block_number)
             )
             self.root_block_number = 880
             self.warnings.append("Trying 880 anyway...")
@@ -143,17 +141,11 @@ class ADFFile(object):
         for i, usage in enumerate(self.block_usage):
             if "used" in usage:
                 if usage == ["block", "used"]:
-                    self.warnings.append(
-                        "block {0} marked as used but no actual usage".format(
-                            i
-                        )
-                    )
+                    self.warnings.append("block {0} marked as used but no actual usage".format(i))
             if "free" in usage:
                 if usage != ["block", "free"]:
                     self.warnings.append(
-                        "block {0} marked as used but used for {1}".format(
-                            i, repr(usage)
-                        )
+                        "block {0} marked as used but used for {1}".format(i, repr(usage))
                     )
 
     def _parse_root_block(self) -> None:
@@ -164,9 +156,7 @@ class ADFFile(object):
             print(type, T_HEADER)
             self.warnings.append("root block does not have T_HEADER type")
         if secondary_type != ST_ROOT:
-            self.warnings.append(
-                "root block does not have ST_ROOT secondary type"
-            )
+            self.warnings.append("root block does not have ST_ROOT secondary type")
 
         days = b.ulong(B_SIZE - 92)
         mins = b.ulong(B_SIZE - 88)
@@ -185,9 +175,7 @@ class ADFFile(object):
 
         bm_flag = b.ulong(B_SIZE - 200)
         if bm_flag != 0xFFFFFFFF:
-            self.warnings.append(
-                "bm_flag != 0xffffffff ({0:8x})".format(bm_flag)
-            )
+            self.warnings.append("bm_flag != 0xffffffff ({0:8x})".format(bm_flag))
             if bm_flag == 0:
                 self.warnings.append("bm_flag is ZERO")
         for i in range(25):
@@ -207,9 +195,7 @@ class ADFFile(object):
             if block_number:
                 if block_number >= B_COUNT:
                     self.warnings.append(
-                        "invalid block number {0} in bitmap pages".format(
-                            block_number
-                        )
+                        "invalid block number {0} in bitmap pages".format(block_number)
                     )
                     continue
                 self.block_usage[block_number].append("bitmap block")
@@ -220,16 +206,12 @@ class ADFFile(object):
                     continue
             else:
                 if block_number:
-                    self.warnings.append(
-                        "unexpected additional bitmap block..."
-                    )
+                    self.warnings.append("unexpected additional bitmap block...")
                 continue
 
             b = self.blocks[block_number]
             if not verify_block(b.data):
-                self.warnings.append(
-                    "bitmap block checksum is invalid (ignoring this block)"
-                )
+                self.warnings.append("bitmap block checksum is invalid (ignoring this block)")
                 continue
             for bit_index in range(1758):
                 long_index = bit_index // 32
@@ -254,8 +236,7 @@ class ADFFile(object):
                 # print(entry)
                 if entry >= B_COUNT:
                     self.warnings.append(
-                        "directory entry refers to an invalid block "
-                        "number {0}".format(entry)
+                        "directory entry refers to an invalid block number {0}".format(entry)
                     )
                     entry = 0
                     continue
@@ -290,18 +271,12 @@ class ADFFile(object):
         # print(file_info.path)
         file_key = file_info.path.lower()
         if file_key in self.file_map:
-            self.warnings.append(
-                "duplicate entries for file name {0}".format(file_key)
-            )
+            self.warnings.append("duplicate entries for file name {0}".format(file_key))
         self.file_map[file_key] = file_info
 
-        self.block_usage[block_number].append(
-            "header block for file " + file_info.path
-        )
+        self.block_usage[block_number].append("header block for file " + file_info.path)
         if not verify_block(b.data):
-            self.warnings.append(
-                "bad checksum for header for " + file_info.path
-            )
+            self.warnings.append("bad checksum for header for " + file_info.path)
 
         file_info.mode = b.ulong(B_SIZE - 192)
         file_info.size = b.ulong(B_SIZE - 188)
@@ -331,8 +306,7 @@ class ADFFile(object):
             seq_num = data_b.ulong(8)
             if seq_num != len(file_blocks_1):
                 self.warnings.append(
-                    "block {0:04d} expected seq_num {1} (found {2}) for "
-                    "file {3}".format(
+                    "block {0:04d} expected seq_num {1} (found {2}) for file {3}".format(
                         next_data, len(file_blocks_1), seq_num, file_info.path
                     )
                 )
@@ -341,8 +315,9 @@ class ADFFile(object):
 
             if not verify_block(data_b.data):
                 self.warnings.append(
-                    "block {1:04d} - bad checksum for data block #{0} for "
-                    "file {2}".format(k + 1, next_data, file_info.path)
+                    "block {1:04d} - bad checksum for data block #{0} for file {2}".format(
+                        k + 1, next_data, file_info.path
+                    )
                 )
             # self.block_usage[next_data].append(
             #     "block {2:04d} - data block #{0} for file {1}".format(
@@ -376,23 +351,23 @@ class ADFFile(object):
 
             if not verify_block(ext_b.data):
                 self.warnings.append(
-                    "block {2:04d} - bad checksum for extension block #{0} "
-                    "for file {1}".format(k, file_info.path, extension)
+                    "block {2:04d} - bad checksum for extension block #{0} for file {1}".format(
+                        k, file_info.path, extension
+                    )
                 )
             extension = ext_b.ulong(B_SIZE - 8)
             if extension:
                 self.block_usage[extension].append(
-                    "file extension block #{0} for file {1}".format(
-                        k, file_info.path
-                    )
+                    "file extension block #{0} for file {1}".format(k, file_info.path)
                 )
             k += 1
 
         if self.ofs:
             if file_blocks_1 != file_blocks_2:
                 self.warnings.append(
-                    "block list mismatch (extension vs OFS headers) for "
-                    "file {0}".format(file_info.path)
+                    "block list mismatch (extension vs OFS headers) for file {0}".format(
+                        file_info.path
+                    )
                 )
             if len(file_blocks_1) != len(file_blocks_2):
                 self.warnings.append(
@@ -413,9 +388,7 @@ class ADFFile(object):
 
         for i, bn in enumerate(file_blocks_2):
             self.block_usage[bn].append(
-                "data block #{0} for file {1}".format(
-                    i + 1, file_info.path, bn
-                )
+                "data block #{0} for file {1}".format(i + 1, file_info.path)
             )
 
     def _parse_directory(self, path: str, block_number: int) -> None:
@@ -432,18 +405,12 @@ class ADFFile(object):
         # print(file_info.path)
         file_key = file_info.path.lower()
         if file_key[:-1] in self.file_map:
-            self.warnings.append(
-                "Duplicate entries for file name {0}".format(file_key)
-            )
+            self.warnings.append("Duplicate entries for file name {0}".format(file_key))
         self.file_map[file_key] = file_info
 
-        self.block_usage[block_number].append(
-            "header block for file " + file_info.path
-        )
+        self.block_usage[block_number].append("header block for file " + file_info.path)
         if not verify_block(b.data):
-            self.warnings.append(
-                "bad checksum for header for " + file_info.path
-            )
+            self.warnings.append("bad checksum for header for " + file_info.path)
 
         file_info.mode = b.ulong(B_SIZE - 192)
         file_info.size = 0
@@ -486,9 +453,7 @@ class ADFFile(object):
                 start_index = 24
             max_bsize = B_SIZE - start_index
             read_size = min(bytes_left, max_bsize)
-            block_data = self.blocks[block_number].data[
-                start_index : start_index + read_size
-            ]
+            block_data = self.blocks[block_number].data[start_index : start_index + read_size]
             bytes_left -= len(block_data)
             data.append(block_data)
         assert bytes_left == 0

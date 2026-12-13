@@ -1,5 +1,6 @@
-from fsui.qt import QPixmap, QImage, QIcon
 from fsbc.resources import Resources
+from fsui.qt import QIcon, QImage, QPixmap
+
 from .Image import Image
 
 

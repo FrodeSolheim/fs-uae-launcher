@@ -33,9 +33,7 @@ class LaunchGroup(fsui.Group):
         #     self.monitor_button, fill=True, margin_right=10)
 
         self.screen_info_label = ScreenInfoLabel(self)
-        self.hori_layout.add(
-            self.screen_info_label, fill=True, expand=True, margin_right=10
-        )
+        self.hori_layout.add(self.screen_info_label, fill=True, expand=True, margin_right=10)
         # self.video_sync_checkbox = VideoSyncCheckBox(self)
         # self.hori_layout.add(self.video_sync_checkbox, margin_right=10)
         self.override_warning = OverrideWarning(self, Option.FULLSCREEN)
@@ -45,9 +43,7 @@ class LaunchGroup(fsui.Group):
         start_button = StartButton(self, gsc)
         self.hori_layout.add(start_button, fill=True, margin_left=10)
         # ConfigBehavior(self, [Option.FULLSCREEN])
-        gsc.config.add_behavior(
-            self, [Option.FULLSCREEN, "__running", "__progress"]
-        )
+        gsc.config.add_behavior(self, [Option.FULLSCREEN, "__running", "__progress"])
 
     def on___running_config(self, value):
         widgets = [
@@ -106,9 +102,7 @@ class ScreenInfoLabel(fsui.Label):
                 screen.geometryChanged.connect(self.on_screen_change)
                 screen.refreshRateChanged.connect(self.on_screen_change)
             qapplication.screenAdded.connect(self.on_screen_added)
-        SettingsBehavior(
-            self, ["fullscreen", "monitor", "assume_refresh_rate"]
-        )
+        SettingsBehavior(self, ["fullscreen", "monitor", "assume_refresh_rate"])
 
     def on_fullscreen_setting(self, _):
         self.update_info()
@@ -151,11 +145,7 @@ class ScreenInfoLabel(fsui.Label):
             pos_str = " ({}, {})".format(x, y)
         else:
             pos_str = ""
-        self.set_text(
-            "{}x{}{} @ {}Hz{}".format(
-                w, h, pos_str, refresh_rate, refresh_rate_override
-            )
-        )
+        self.set_text("{}x{}{} @ {}Hz{}".format(w, h, pos_str, refresh_rate, refresh_rate_override))
 
 
 class FullscreenToggleButton(fsui.ImageButton):
@@ -163,9 +153,7 @@ class FullscreenToggleButton(fsui.ImageButton):
         self.windowed_icon = fsui.Image("launcher:res/windowed_16.png")
         self.fullscreen_icon = fsui.Image("launcher:res/fullscreen_16.png")
         fsui.ImageButton.__init__(self, parent, self.windowed_icon)
-        self.set_tooltip(
-            gettext("Toggle Between Windowed and Full-Screen Mode")
-        )
+        self.set_tooltip(gettext("Toggle Between Windowed and Full-Screen Mode"))
         self.set_min_width(40)
         self.fullscreen_mode = False
         self.on_setting("fullscreen", app.settings["fullscreen"])
@@ -254,6 +242,11 @@ class LaunchDialog(fsui.Window):
     def __closed(self):
         LauncherConfig.set("__running", "")
         self.cancel()
+        if not self.has_parent:
+            # Started directly (no launcher window). Qt does not quit by itself
+            # when the last window is closed after it was hidden, as this dialog
+            # is while the emulator runs.
+            app.qapplication.quit()
         return False
 
     def on_progress(self, progress):
@@ -274,9 +267,7 @@ class LaunchDialog(fsui.Window):
                     print("[PROGRESS]", progress)
                 else:
                     self.sub_title_label.set_text(progress)
-                LauncherConfig.set(
-                    "__progress", "Preparing: {}".format(progress)
-                )
+                LauncherConfig.set("__progress", "Preparing: {}".format(progress))
 
         fsui.call_after(function)
 

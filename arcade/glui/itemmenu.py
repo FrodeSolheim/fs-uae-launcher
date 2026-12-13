@@ -1,5 +1,7 @@
 import math
 
+from OpenGL import GL as gl
+
 from arcade.glui.bottombar import (
     render_bottom_bar,
     render_bottom_bar_transparent,
@@ -7,8 +9,6 @@ from arcade.glui.bottombar import (
 from arcade.glui.displaylists import DisplayLists
 from arcade.glui.menu import Menu
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
-from OpenGL import GL as gl
-
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
@@ -118,11 +118,7 @@ def _render_menu(menu, what=None, skip_center_item=False):
 
         for item_index in list(yield_render_item_sequence()):
             if num_items < MIN_WRAPAROUND_ITEMS:
-                if not (
-                    0
-                    <= item_index - (i_position // num_items * num_items)
-                    < num_items
-                ):
+                if not (0 <= item_index - (i_position // num_items * num_items) < num_items):
                     continue
 
             rel_index = item_index - position  # selected
@@ -149,9 +145,7 @@ def _render_menu(menu, what=None, skip_center_item=False):
             else:
                 spec = 0.8 - rel_index / 1.0 * 0.75
             if LIGHTING:
-                gl.glMaterialfv(
-                    gl.GL_FRONT, gl.GL_SPECULAR, (spec, spec, spec, 1.0)
-                )
+                gl.glMaterialfv(gl.GL_FRONT, gl.GL_SPECULAR, (spec, spec, spec, 1.0))
 
             gl.glRotate(rotation, 0.0, 1.0, 0.0)
 
@@ -268,9 +262,9 @@ def render_item_shadows(itemdata, front=False, back=True):
     gl.glBindTexture(gl.GL_TEXTURE_2D, Texture.shadow2)
 
     for (
-        type_,
-        menu,
-        item_index,
+        _type,
+        _menu,
+        _item_index,
         pos,
         rotation,
         scale,

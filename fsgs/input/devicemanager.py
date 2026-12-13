@@ -45,7 +45,7 @@ class DeviceManager(object):
         elif event["type"] == "keyboard-device-added":
             return self.add_keyboard_device(event)
         else:
-            assert False
+            raise AssertionError(event)
 
     def add_joystick_device(self, event):
         device = Device()

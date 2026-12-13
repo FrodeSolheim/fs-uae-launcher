@@ -1,6 +1,7 @@
 import threading
 
 from OpenGL import GL as gl
+
 from arcade.glui.render import Render
 from arcade.glui.texture import Texture
 
@@ -54,9 +55,7 @@ class TextureManager(object):
                 texture = self.texture_dict[ip]
                 if texture is not None:
                     if texture is not Texture.default_item:
-                        Render.get().delete_texture_list.append(
-                            texture.texture
-                        )
+                        Render.get().delete_texture_list.append(texture.texture)
                 del self.image_dict[ip]
                 del self.texture_dict[ip]
             self.image_list = self.image_list[:CACHE_SIZE]
@@ -100,9 +99,7 @@ class TextureManager(object):
                         continue
 
                     texture = gl.glGenTextures(1)
-                    self.texture_dict[ip] = Texture(
-                        texture, size=(size[0], size[1])
-                    )
+                    self.texture_dict[ip] = Texture(texture, size=(size[0], size[1]))
                     self.delay_set.add(ip)
 
                     self.lock.release()
@@ -119,18 +116,10 @@ class TextureManager(object):
                         gl.GL_UNSIGNED_BYTE,
                         pixels,
                     )
-                    gl.glTexParameteri(
-                        target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR
-                    )
-                    gl.glTexParameteri(
-                        target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR
-                    )
-                    gl.glTexParameteri(
-                        target, gl.GL_TEXTURE_WRAP_S, gl.GL_CLAMP_TO_EDGE
-                    )
-                    gl.glTexParameteri(
-                        target, gl.GL_TEXTURE_WRAP_T, gl.GL_CLAMP_TO_EDGE
-                    )
+                    gl.glTexParameteri(target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+                    gl.glTexParameteri(target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR)
+                    gl.glTexParameteri(target, gl.GL_TEXTURE_WRAP_S, gl.GL_CLAMP_TO_EDGE)
+                    gl.glTexParameteri(target, gl.GL_TEXTURE_WRAP_T, gl.GL_CLAMP_TO_EDGE)
                     loaded += 1
 
                     self.lock.acquire()
@@ -144,7 +133,5 @@ class TextureManager(object):
                 texture = self.texture_dict[ip]
                 if texture is not None:
                     if texture is not Texture.default_item:
-                        Render.get().delete_texture_list.append(
-                            texture.texture
-                        )
+                        Render.get().delete_texture_list.append(texture.texture)
                 self.texture_dict[ip] = None

@@ -23,9 +23,7 @@ class ConfigPanel(Panel):
         if parent is None:
             parent = self
         parent.layout.add(
-            self.config_widget_factory.create(
-                parent, name, platforms=AMIGA_PLATFORMS
-            ),
+            self.config_widget_factory.create(parent, name, platforms=AMIGA_PLATFORMS),
             fill=fill,
             margin=10,
             margin_bottom=0,

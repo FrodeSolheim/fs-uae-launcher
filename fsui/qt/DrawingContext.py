@@ -1,6 +1,7 @@
 from typing import Tuple
-from fsui.qt import Qt, QPoint, QRect, QPen, QBrush, QLinearGradient, QColor
-from fsui.qt import QFont
+
+from fsui.qt import QBrush, QColor, QFont, QLinearGradient, QPen, QPoint, QRect, Qt
+
 from .Color import Color
 
 
@@ -18,9 +19,7 @@ class Font(object):
         return self.font
 
     def set_bold(self, bold=True):
-        self.font.setWeight(
-            QFont.Weight.DemiBold if bold else QFont.Weight.Normal
-        )
+        self.font.setWeight(QFont.Weight.DemiBold if bold else QFont.Weight.Normal)
 
     def adjust_size(self, increment=1):
         size = self.font.pointSize()
@@ -124,9 +123,7 @@ class DrawingContext(object):
         self.qpainter.setBrush(QBrush(c))
         self.qpainter.drawRect(x, y, w, h)
 
-    def rounded_rectangle(
-        self, x, y, w, h, c, radius, border_color=None, border_width=1.0
-    ):
+    def rounded_rectangle(self, x, y, w, h, c, radius, border_color=None, border_width=1.0):
         if border_color is not None:
             self.qpainter.setPen(QPen(border_color, border_width))
         else:

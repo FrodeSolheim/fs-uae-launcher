@@ -42,8 +42,7 @@ class SettingsMergeTest(unittest.TestCase):
         settings.save()
         self.assertEqual(
             self.read(),
-            "[settings]\nfullscreen = 0\nmonitor = right\n\n"
-            f"[launcher]\nversion = {VERSION}\n\n",
+            f"[settings]\nfullscreen = 0\nmonitor = right\n\n[launcher]\nversion = {VERSION}\n\n",
         )
 
     def test_other_sections_and_the_order_are_kept(self) -> None:
@@ -71,8 +70,7 @@ class SettingsMergeTest(unittest.TestCase):
         settings.save()
         self.assertEqual(
             self.read(),
-            "[settings]\nmonitor = left\n\n"
-            f"[launcher]\nversion = {VERSION}\n\n",
+            f"[settings]\nmonitor = left\n\n[launcher]\nversion = {VERSION}\n\n",
         )
 
     def test_a_missing_file_and_folder_are_created(self) -> None:
@@ -82,22 +80,16 @@ class SettingsMergeTest(unittest.TestCase):
         settings.save()
         self.assertEqual(
             self.read(),
-            "[settings]\nmonitor = right\n\n"
-            f"[launcher]\nversion = {VERSION}\n\n",
+            f"[settings]\nmonitor = right\n\n[launcher]\nversion = {VERSION}\n\n",
         )
-        self.assertEqual(
-            os.listdir(os.path.dirname(self.path)), ["Settings.ini"]
-        )
+        self.assertEqual(os.listdir(os.path.dirname(self.path)), ["Settings.ini"])
 
     def test_a_section_in_extra_replaces_the_section_on_disk(self) -> None:
         self.write(
-            "[settings]\nmonitor = left\n\n"
-            "[config]\nfloppy_drive_0 = a.adf\namiga_model = A500\n"
+            "[settings]\nmonitor = left\n\n[config]\nfloppy_drive_0 = a.adf\namiga_model = A500\n"
         )
         settings = self.settings()
-        settings.save(
-            extra={"config/amiga_model": "A1200", "config/empty": ""}
-        )
+        settings.save(extra={"config/amiga_model": "A1200", "config/empty": ""})
         self.assertEqual(
             self.read(),
             "[settings]\nmonitor = left\n\n"
@@ -140,18 +132,36 @@ class SettingsMergeTest(unittest.TestCase):
             f"[launcher]\nversion = {VERSION}\n\n",
         )
 
+    def test_x_whdload_version_becomes_whdload_version(self) -> None:
+        self.write("[settings]\nx_whdload_version = 18.5\n")
+        settings = self.settings()
+        self.assertEqual(settings.get("whdload_version"), "18.5")
+        settings.save()
+        self.assertEqual(
+            self.read(),
+            f"[settings]\nwhdload_version = 18.5\n\n[launcher]\nversion = {VERSION}\n\n",
+        )
+
+    def test_the_new_name_wins_over_the_old_one(self) -> None:
+        self.write("[settings]\nx_whdload_version = 18.5\nwhdload_version = 19.2\n")
+        settings = self.settings()
+        self.assertEqual(settings.get("whdload_version"), "19.2")
+        settings.save()
+        self.assertEqual(
+            self.read(),
+            f"[settings]\nwhdload_version = 19.2\n\n[launcher]\nversion = {VERSION}\n\n",
+        )
+
     def test_settings_from_before_2_9_10_lose_fullscreen_mode(self) -> None:
         self.write(
-            "[settings]\nfullscreen_mode = window\nmonitor = left\n\n"
-            "[launcher]\nversion = 2.8.3\n"
+            "[settings]\nfullscreen_mode = window\nmonitor = left\n\n[launcher]\nversion = 2.8.3\n"
         )
         settings = self.settings()
         self.assertEqual(settings.get("fullscreen_mode"), "")
         settings.save()
         self.assertEqual(
             self.read(),
-            "[settings]\nmonitor = left\n\n"
-            f"[launcher]\nversion = {VERSION}\n\n",
+            f"[settings]\nmonitor = left\n\n[launcher]\nversion = {VERSION}\n\n",
         )
 
     def test_a_file_that_cannot_be_read_is_not_written_over(self) -> None:

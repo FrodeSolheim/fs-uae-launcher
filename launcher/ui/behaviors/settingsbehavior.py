@@ -12,10 +12,7 @@ class SettingsBehavior:
         try:
             parent.destroyed.connect(self.on_parent_destroyed)
         except AttributeError:
-            print(
-                "WARNING: SettingsBehavior without remove_listener "
-                "implementation"
-            )
+            print("WARNING: SettingsBehavior without remove_listener implementation")
         for name in names:
             # Broadcast initial value
             self.on_setting(name, LauncherSettings.get(name))
@@ -30,7 +27,7 @@ class SettingsBehavior:
             try:
                 func = getattr(widget, "on_{0}_setting".format(key))
             except AttributeError:
-                func = getattr(widget, "on_settings")
+                func = widget.on_settings
                 func(key, value)
             else:
                 func(value)

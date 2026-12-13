@@ -22,10 +22,7 @@ class CustomOptionsPage(fsui.Panel):
         self.layout.add(label, fill=True, margin_bottom=10)
         label = fsui.MultiLineLabel(
             self,
-            gettext(
-                "The options specified here will apply to this configuration "
-                "only."
-            ),
+            gettext("The options specified here will apply to this configuration only."),
             760,
         )
         self.layout.add(label, fill=True, margin_bottom=10)

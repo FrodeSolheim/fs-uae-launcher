@@ -69,9 +69,7 @@ class Color(QColor, BaseColor):
             return "#{:02x}{:02x}{:02x}{:02x}".format(
                 self.red(), self.green(), self.blue(), self.alpha()
             )
-        return "#{:02x}{:02x}{:02x}".format(
-            self.red(), self.green(), self.blue()
-        )
+        return "#{:02x}{:02x}{:02x}".format(self.red(), self.green(), self.blue())
 
     def to_hsl(self):
         return HSLColor.from_rgb(self.red(), self.green(), self.blue())
@@ -117,9 +115,7 @@ class Color(QColor, BaseColor):
     def complement(self):
         r, g, b = self.Red(), self.Green(), self.Blue()
         baseval = max(r, max(g, b)) + min(r, min(g, b))
-        self.Set(
-            baseval - self.Red(), baseval - self.Green(), baseval - self.Blue()
-        )
+        self.Set(baseval - self.Red(), baseval - self.Green(), baseval - self.Blue())
         return self
 
     def complemented(self):
@@ -208,7 +204,7 @@ class HSLColor(BaseColor):
             return int(round(self.l * 100))
         raise IndexError("Invalid color component")
 
-    def set_components(self, h, s, l):
+    def set_components(self, h, s, l):  # noqa: E741
         self.h = h
         self.s = s
         self.l = l

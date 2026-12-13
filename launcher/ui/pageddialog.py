@@ -27,9 +27,7 @@ class PagedDialog(fsui.Window):
         self.list_view.set_min_width(240)
         self.list_view.item_selected.connect(self.on_select_item)
 
-        self.list_view.set_row_height(
-            self.window.theme.sidebar_list_row_height
-        )
+        self.list_view.set_row_height(self.window.theme.sidebar_list_row_height)
         self.list_view.setStyleSheet(
             """
         QListView {{
@@ -89,9 +87,7 @@ class PagedDialog(fsui.Window):
         if self.window.theme.has_close_buttons:
             self.button_layout.add_spacer(expand=True)
             self.close_button = CloseButton(self)
-            self.button_layout.add(
-                self.close_button, fill=True, margin_left=10
-            )
+            self.button_layout.add(self.close_button, fill=True, margin_left=10)
 
         self.current_page = None
 

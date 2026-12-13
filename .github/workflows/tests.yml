@@ -1,0 +1,65 @@
+# Runs tests/run.py (every file compiled and every module imported, then the
+# unit tests) on the oldest Python the launcher supports, Ubuntu 22.04's 3.10
+# (pyproject.toml's requires-python; the OBS packages run on the distributions'
+# own Python), and on the one the dists bundle (.python-version); and checks
+# the code with ruff (pyproject.toml).
+
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # What Qt's offscreen platform needs besides the PyQt6 wheel.
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libfontconfig1 libgl1 libxkbcommon0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.10"
+
+      - name: Run uv sync
+        run: uv sync --locked --no-dev
+
+      - name: Run the tests
+        run: uv run --locked --no-dev python tests/run.py -v
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.10"
+
+      - name: Run ruff check
+        run: uv run --locked --only-group lint ruff check
+
+      - name: Run ruff format --check
+        if: success() || failure()
+        run: uv run --locked --only-group lint ruff format --check

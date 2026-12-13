@@ -72,9 +72,7 @@ class DeviceManager:
         cls.devices.append(Device("none", gettext("No Host Device"), "none"))
         # cls.devices.append(Device("mouse", _("Mouse"), "mouse"))
         cls.init_fsuae()
-        for id, name, type in zip(
-            cls.device_ids, cls.device_names, cls.device_types
-        ):
+        for id, name, type in zip(cls.device_ids, cls.device_names, cls.device_types, strict=True):
             cls.devices.append(Device(id, name, type))
         # cls.devices.append(
         #     Device("keyboard", _("Cursor Keys and Right Ctrl/Alt"),
@@ -94,9 +92,7 @@ class DeviceManager:
     def init_fsuae(cls):
         print("DeviceManager: finding connected joysticks")
         try:
-            p = FSUAEDeviceHelper.start_with_args(
-                ["--list"], stdout=subprocess.PIPE
-            )
+            p = FSUAEDeviceHelper.start_with_args(["--list"], stdout=subprocess.PIPE)
             joysticks, errors = p.communicate()
         except Exception:
             print("exception while listing joysticks and devices")
@@ -195,15 +191,9 @@ class DeviceManager:
     def get_preferred_joysticks(cls):
         prefs = []
         if LauncherSettings.get("primary_joystick"):
-            prefs.append(
-                Device.create_cmp_id(LauncherSettings.get("primary_joystick"))
-            )
+            prefs.append(Device.create_cmp_id(LauncherSettings.get("primary_joystick")))
         if LauncherSettings.get("secondary_joystick"):
-            prefs.append(
-                Device.create_cmp_id(
-                    LauncherSettings.get("secondary_joystick")
-                )
-            )
+            prefs.append(Device.create_cmp_id(LauncherSettings.get("secondary_joystick")))
         return prefs
 
     @classmethod
@@ -338,9 +328,7 @@ class DeviceManager:
                 # mode = cls.get_calculated_port_mode(config, port)
                 # mode = "gamepad"
                 try:
-                    option = Option.get(
-                        "{}_port_{}_type".format(platform, port)
-                    )
+                    option = Option.get("{}_port_{}_type".format(platform, port))
                     mode = option["default"]
                 except KeyError:
                     # FIXME: How to handle?

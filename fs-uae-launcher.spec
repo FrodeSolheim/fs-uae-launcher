@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-%define fsbuild_version 3.2.36
+%define fsbuild_version 3.3.0
 
 %define name fs-uae-launcher
 %define version %{fsbuild_version}
@@ -34,10 +34,11 @@ BuildArch: noarch
 Vendor: Frode Solheim <frode@solheim.dev>
 Requires: fs-uae
 Requires: python3-qt5
-Requires: python3-lhafile
+Requires: python3-lhafile >= 0.4.1
 Requires: python3-requests
 Requires: python3-setuptools
-BuildRequires: python3-devel
+BuildRequires: python3-devel >= 3.10
+BuildRequires: python3-lhafile >= 0.4.1
 BuildRequires: python3-setuptools
 
 %if 0%{?suse_version}

@@ -75,9 +75,7 @@ class GameDatabase(BaseDatabase):
 
     def add_game(self, game_id, game_uuid, game_data):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(game_uuid),)
-        )
+        cursor.execute("DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(game_uuid),))
         cursor.execute(
             "INSERT INTO game (id, uuid, data) VALUES (?, ?, ?)",
             (game_id, sqlite3.Binary(game_uuid), sqlite3.Binary(game_data)),
@@ -85,12 +83,8 @@ class GameDatabase(BaseDatabase):
 
     def delete_game(self, game_id, game_uuid):
         cursor = self.internal_cursor()
-        cursor.execute(
-            "DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(game_uuid),)
-        )
-        cursor.execute(
-            "DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(DUMMY_UUID),)
-        )
+        cursor.execute("DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(game_uuid),))
+        cursor.execute("DELETE FROM game WHERE uuid = ?", (sqlite3.Binary(DUMMY_UUID),))
         cursor.execute(
             "INSERT INTO game (id, uuid, data) VALUES (?, ?, ?)",
             (game_id, sqlite3.Binary(DUMMY_UUID), ""),
@@ -99,9 +93,7 @@ class GameDatabase(BaseDatabase):
     @staticmethod
     def binary_uuid_to_str(data):
         s = hexlify(data).decode("ASCII")
-        return "{}-{}-{}-{}-{}".format(
-            s[0:8], s[8:12], s[12:16], s[16:20], s[20:32]
-        )
+        return "{}-{}-{}-{}-{}".format(s[0:8], s[8:12], s[12:16], s[16:20], s[20:32])
 
     def get_all_uuids(self):
         cursor = self.internal_cursor()
@@ -110,11 +102,7 @@ class GameDatabase(BaseDatabase):
         for row in cursor:
             data = row[0]
             if len(data) != 16:
-                print(
-                    "WARNING: Invalid UUID ({} bytes) found: {}".format(
-                        len(data), repr(data)
-                    )
-                )
+                print("WARNING: Invalid UUID ({} bytes) found: {}".format(len(data), repr(data)))
                 continue
             result.add(self.binary_uuid_to_str(data))
         return result
@@ -136,9 +124,7 @@ class GameDatabase(BaseDatabase):
             if not row:
                 raise LookupError("Cannot find game uuid {}".format(game_uuid))
         else:
-            cursor.execute(
-                "SELECT uuid, data FROM game WHERE id = ?", (game_id,)
-            )
+            cursor.execute("SELECT uuid, data FROM game WHERE id = ?", (game_id,))
             row = cursor.fetchone()
             if not row:
                 raise LookupError("Cannot find game id {}".format(game_id))
@@ -168,18 +154,12 @@ class GameDatabase(BaseDatabase):
             else:
                 cursor.execute(
                     "SELECT data FROM game WHERE uuid = ?",
-                    (
-                        sqlite3.Binary(
-                            unhexlify(next_parent_uuid.replace("-", ""))
-                        ),
-                    ),
+                    (sqlite3.Binary(unhexlify(next_parent_uuid.replace("-", ""))),),
                 )
                 row = cursor.fetchone()
                 if not row:
                     raise IncompleteGameException(
-                        "Could not find parent {0} of game {1}".format(
-                            next_parent_uuid, game_uuid
-                        )
+                        "Could not find parent {0} of game {1}".format(next_parent_uuid, game_uuid)
                     )
                 data = zlib.decompress(row[0])
                 data = data.decode("UTF-8")

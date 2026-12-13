@@ -11,17 +11,13 @@ class ScanSettingsPage(SettingsPage):
         icon = fsui.Icon("indexing-settings", "pkg:workspace")
         gettext("File Database Settings")
         title = gettext("File Database")
-        subtitle = gettext(
-            "Choose what folders you want to scan for Amiga files"
-        )
+        subtitle = gettext("Choose what folders you want to scan for Amiga files")
         self.add_header(icon, title, subtitle)
 
         self.layout.add(
             fsui.MultiLineLabel(
                 self,
-                gettext(
-                    "Choose what folders you want to scan for Amiga files"
-                ),
+                gettext("Choose what folders you want to scan for Amiga files"),
             ),
             fill=True,
             margin_bottom=10,
