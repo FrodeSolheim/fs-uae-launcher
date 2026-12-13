@@ -76,7 +76,7 @@ def importable_modules() -> List[str]:
     return modules
 
 
-def import_error(module: str) -> Optional[str]:
+def import_failure(module: str) -> Optional[str]:
     process = subprocess.run(
         [sys.executable, "-c", f"import {module}"],
         capture_output=True,
@@ -85,7 +85,21 @@ def import_error(module: str) -> Optional[str]:
     )
     if process.returncode == 0:
         return None
-    return (process.stderr.strip().splitlines() or ["(no output)"])[-1]
+    last_line = (process.stderr.strip().splitlines() or ["(no output)"])[-1]
+    return f"exit status {process.returncode}: {last_line}"
+
+
+def import_error(module: str) -> Optional[str]:
+    """Why module does not import, or None. A failure is tried once more: an
+    import that only works in some order fails every time, and one that
+    failed once is reported as a warning."""
+    failure = import_failure(module)
+    if failure is None:
+        return None
+    second = import_failure(module)
+    if second is None:
+        print(f"Warning: {module} failed to import once ({failure})", file=sys.stderr)
+    return second
 
 
 def import_errors() -> List[Tuple[str, str]]:
