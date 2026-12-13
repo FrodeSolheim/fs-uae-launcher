@@ -92,7 +92,7 @@ def import_errors() -> List[Tuple[str, str]]:
     modules = importable_modules()
     with ThreadPoolExecutor(os.cpu_count()) as executor:
         errors = list(executor.map(import_error, modules))
-    return [(m, e) for m, e in zip(modules, errors) if e is not None]
+    return [(m, e) for m, e in zip(modules, errors, strict=True) if e is not None]
 
 
 def test_modules() -> List[str]:

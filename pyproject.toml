@@ -59,7 +59,7 @@ select = [
 # Rules with findings in the existing code, not fixed yet: remove a rule when
 # its findings are fixed; the list only shrinks.
 ignore = [
-    "B006", "B007", "B019", "B028", "B904", "B905",
+    "B007", "B028", "B904",
     "E402", "E722",
     "F403", "F405",
 ]

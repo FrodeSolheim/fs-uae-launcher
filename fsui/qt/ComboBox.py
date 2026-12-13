@@ -4,7 +4,7 @@ from .widget_mixin import WidgetMixin
 
 
 class ComboBox(QComboBox, WidgetMixin):
-    def __init__(self, parent, items=[], read_only=False):
+    def __init__(self, parent, items=(), read_only=False):
         QComboBox.__init__(self, parent.get_container())
         # self = QComboBox(parent.get_container())
         # Widget.__init__(self, parent)

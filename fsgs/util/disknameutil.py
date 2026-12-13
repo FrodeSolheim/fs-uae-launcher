@@ -9,7 +9,7 @@ from fsgs.util.gamenameutil import GameNameUtil
 
 class DiskNameUtil(object):
     @classmethod
-    def find_disks(cls, path, base_names=None, script=None, file_list=None, black_list={}):
+    def find_disks(cls, path, base_names=None, script=None, file_list=None, black_list=None):
         disks = [path]
         print("")
         print("FIRST DISK", path)

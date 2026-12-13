@@ -5,7 +5,6 @@ import shutil
 import struct
 from base64 import b64decode
 from binascii import hexlify
-from functools import lru_cache
 
 from fsbc.paths import Paths
 from fsbc.system import System
@@ -460,7 +459,6 @@ class MednafenInputMapper(InputMapper):
         # print(key)
         return "keyboard 0x0 {}".format(key.sdl2_scan_code)
 
-    @lru_cache()
     def unique_id(self, device, _):
         try:
             return self.id_map[device.id]
@@ -468,7 +466,6 @@ class MednafenInputMapper(InputMapper):
             print("id_map:", self.id_map)
             raise
 
-    @lru_cache()
     def calculate_unique_id(self, device, version=2):
         """Implements the joystick ID algorithm in mednafen.
         Was src/drivers/joystick.cpp:GetJoystickUniqueID

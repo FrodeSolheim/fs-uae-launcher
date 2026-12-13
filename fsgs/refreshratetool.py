@@ -367,7 +367,9 @@ class RefreshRateTool(object):
         self._get_current_mode_x(modes=modes)
         return modes
 
-    def _get_current_mode_x(self, modes=[]):
+    def _get_current_mode_x(self, modes=None):
+        if modes is None:
+            modes = []
         modes[:] = []
         mode = {"width": 0, "height": 0, "refresh": 0.0, "bpp": 0, "flags": 0}
         args = ["/usr/bin/env", "xrandr", "-q"]

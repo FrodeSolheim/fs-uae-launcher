@@ -10,7 +10,7 @@ class GameChangeHandler(object):
     def __init__(self, path):
         self._preserve_changes_dir = path
 
-    def init(self, state_dir, ignore=[]):
+    def init(self, state_dir, ignore=()):
         print("\n" + "-" * 79 + "\n" + "CHANGEHANDLER INIT")
         print(self._preserve_changes_dir)
         path = self._preserve_changes_dir

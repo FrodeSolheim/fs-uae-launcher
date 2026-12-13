@@ -72,7 +72,7 @@ class DeviceManager:
         cls.devices.append(Device("none", gettext("No Host Device"), "none"))
         # cls.devices.append(Device("mouse", _("Mouse"), "mouse"))
         cls.init_fsuae()
-        for id, name, type in zip(cls.device_ids, cls.device_names, cls.device_types):
+        for id, name, type in zip(cls.device_ids, cls.device_names, cls.device_types, strict=True):
             cls.devices.append(Device(id, name, type))
         # cls.devices.append(
         #     Device("keyboard", _("Cursor Keys and Right Ctrl/Alt"),
