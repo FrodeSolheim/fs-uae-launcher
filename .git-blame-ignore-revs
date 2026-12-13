@@ -1,0 +1,8 @@
+# Commits that only reformat the code, which git blame skips with:
+#
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# (GitHub uses this file by itself.)
+
+# Formatted with ruff (line length 100) and imports sorted.
+a02cee38c1d9b8b5a5fd8c91fe2c9a41b44b8ada
