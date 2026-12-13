@@ -272,6 +272,67 @@ class LauncherDirectoriesTestCase(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stderr)
         return [line[7:] for line in process.stdout.splitlines() if line.startswith("result ")]
 
+    def test_looking_for_base_dir_files_creates_no_folders(self) -> None:
+        (self.home / "FS-UAE").mkdir()
+
+        self.list_dirs()
+
+        self.assertFalse((self.config_home / "fs-uae").exists())
+        self.assertFalse((self.config_home / "fs-uae-launcher").exists())
+
+    def test_base_dir_source(self) -> None:
+        (self.home / "FS-UAE").mkdir()
+        code = "import fsboot\nprint_result(fsboot.base_dir_source())\n"
+        self.assertEqual(self.run_python(code), ["default"])
+        self.assertEqual(
+            self.run_python("import sys\nsys.argv.append('--base-dir=Option')\n" + code),
+            ["option"],
+        )
+        self.env["FS_UAE_BASE_DIR"] = str(self.root / "Environment")
+        self.assertEqual(self.run_python(code), ["environment"])
+        del self.env["FS_UAE_BASE_DIR"]
+        (self.config_home / "fs-uae").mkdir(parents=True)
+        (self.config_home / "fs-uae/base-dir").write_text("~/Chosen\n", "UTF-8")
+        self.assertEqual(self.run_python(code), ["file"])
+
+    def test_save_base_dir(self) -> None:
+        (self.home / "FS-UAE").mkdir()
+        chosen = self.home / "Chosen"
+        # The launcher's own base-dir file would hide FS-UAE 3's: removed.
+        launcher_file = self.config_home / "fs-uae-launcher/base-dir"
+        launcher_file.parent.mkdir(parents=True)
+        launcher_file.write_text("~/Old\n", "UTF-8")
+
+        results = self.run_python(
+            "import fsboot\n"
+            "print_result(fsboot.base_dir())\n"
+            f"fsboot.save_base_dir({str(chosen)!r})\n"
+            "print_result(fsboot.next_base_dir())\n"
+        )
+
+        self.assertEqual(results, [str(self.home / "Old"), str(chosen)])
+        self.assertEqual((self.config_home / "fs-uae/base-dir").read_text("UTF-8"), f"{chosen}\n")
+        self.assertFalse(launcher_file.exists())
+        self.assertEqual(self.list_dirs()["base_dir"], str(chosen))
+
+    def test_save_base_dir_none_goes_back_to_the_default(self) -> None:
+        base = self.home / "FS-UAE"
+        base.mkdir()
+        file = self.config_home / "fs-uae/base-dir"
+        file.parent.mkdir(parents=True)
+        file.write_text("~/Chosen\n", "UTF-8")
+
+        results = self.run_python(
+            "import fsboot\n"
+            "print_result(fsboot.next_base_dir())\n"
+            "fsboot.save_base_dir(None)\n"
+            "print_result(fsboot.next_base_dir())\n"
+        )
+
+        self.assertEqual(results, [str(self.home / "Chosen"), str(base)])
+        self.assertFalse(file.exists())
+        self.assertEqual(self.list_dirs()["base_dir"], str(base))
+
     def test_kickstarts_found_in_kickstarts_and_roms(self) -> None:
         base = self.root / "Base"
         self.env["FS_UAE_BASE_DIR"] = str(base)

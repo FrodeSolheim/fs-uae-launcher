@@ -20,6 +20,16 @@ _values: Dict[str, str] = {}
 # Found Plugin/Python code override directory
 _plugin_code_override = False
 
+# What chose the base directory: "option" (--base-dir), "portable"
+# (Portable.ini), "environment" (FS_UAE_BASE_DIR or OPENRETRO_BASE_DIR),
+# "file" (a base-dir file) or "default"; set by base_dir().
+_base_dir_source = ""
+
+# The file holding the base directory the user chose (the data folder,
+# chosen in the settings dialog), in the config folder of FS-UAE 3, which
+# reads it too: ~/.config/fs-uae/base-dir on Linux.
+BASE_DIR_FILE = "base-dir"
+
 logger = logging.getLogger("BOOT")
 perf_counter_epoch = time.perf_counter()
 
@@ -258,10 +268,12 @@ def app_data_dir(app: str) -> str:
 
 @lru_cache()
 def app_config_dir(app: str) -> str:
-    # if not app:
-    #     app = get_app_id()
+    """The config folder of app, which is not created here. On Windows,
+    fs-uae's is spelled FS-UAE when it is created (by save_base_dir): it is
+    %APPDATA%\\FS-UAE, the same folder as FS-UAE 5's default data folder,
+    since names on Windows ignore case."""
     if sys.platform == "win32":
-        path = app_data_dir(app)
+        path = app_data_dir("FS-UAE" if app == "fs-uae" else app)
     elif sys.platform == "darwin":
         path = os.path.join(home_dir(), "Library", "Preferences", app)
     else:
@@ -269,18 +281,24 @@ def app_config_dir(app: str) -> str:
         path = os.environ.get("XDG_CONFIG_HOME", path)
         path = os.path.join(path, app)
         # path = unicode_path(path)
-    if not os.path.isdir(path):
-        os.makedirs(path)
     return path
+
+
+def custom_path_app_names() -> list[str]:
+    if get("openretro") == "1":
+        return ["openretro"]
+    return ["fs-uae-launcher", "fs-uae"]
 
 
 @lru_cache()
 def custom_path(name: str) -> Optional[str]:
-    if get("openretro") == "1":
-        app_names = ["openretro"]
-    else:
-        app_names = ["fs-uae-launcher", "fs-uae"]
-    for app_name in app_names:
+    return read_custom_path(name)
+
+
+def read_custom_path(name: str) -> Optional[str]:
+    """The path in the file name in the first of the config folders that has
+    it (as custom_path, but read again each time)."""
+    for app_name in custom_path_app_names():
         key_path = os.path.join(app_config_dir(app_name), name)
         logger.debug("Checking %s", repr(key_path))
         if os.path.exists(key_path):
@@ -303,6 +321,7 @@ def custom_path(name: str) -> Optional[str]:
 
 
 def _getBaseDirectoryBeforeNormalization() -> str:
+    global _base_dir_source
     path: Optional[str]
     logger.debug("Find base_dir")
     for arg in sys.argv[1:]:
@@ -311,10 +330,12 @@ def _getBaseDirectoryBeforeNormalization() -> str:
             path = os.path.abspath(path)
             logger.debug("Using base_dir via argv: %r", path)
             sys.argv.remove(arg)
+            _base_dir_source = "option"
             return path
 
     path = portable_dir()
     if path:
+        _base_dir_source = "portable"
         return path
 
     if get("openretro") == "1":
@@ -322,6 +343,7 @@ def _getBaseDirectoryBeforeNormalization() -> str:
         path = os.environ.get("OPENRETRO_BASE_DIR", "")
         if path:
             logger.debug("Using base_dir via OPENRETRO_BASE_DIR: %r", path)
+            _base_dir_source = "environment"
             return path
 
     else:
@@ -329,13 +351,23 @@ def _getBaseDirectoryBeforeNormalization() -> str:
         path = os.environ.get("FS_UAE_BASE_DIR", "")
         if path:
             logger.debug("Using base_dir via FS_UAE_BASE_DIR: %r", path)
+            _base_dir_source = "environment"
             return path
 
-    path = custom_path("base-dir")
+    path = custom_path(BASE_DIR_FILE)
     if path:
         logger.debug("Using base_dir via custom path config: %r", path)
+        _base_dir_source = "file"
         return path
 
+    _base_dir_source = "default"
+    return default_base_dir()
+
+
+def default_base_dir() -> str:
+    """The base directory when nothing chooses one: ~/FS-UAE if it exists,
+    otherwise FS-UAE in the documents folder."""
+    path: Optional[str]
     if get("base_dir_name"):
         # path = os.path.join(documents_dir(True), get("base_dir_name"))
         path = os.path.join(home_dir(), get("base_dir_name"))
@@ -373,6 +405,47 @@ def base_dir() -> str:
 
 def getBaseDirectory() -> str:
     return base_dir()
+
+
+def base_dir_source() -> str:
+    """What chose the base directory: "option", "portable", "environment",
+    "file" or "default" (see _base_dir_source)."""
+    base_dir()
+    return _base_dir_source
+
+
+def next_base_dir() -> str:
+    """The base directory from the next start, when a base-dir file or the
+    default chose it this time: the chosen one if a base-dir file chooses
+    one now, otherwise the default."""
+    path = read_custom_path(BASE_DIR_FILE)
+    return os.path.normpath(path if path else default_base_dir())
+
+
+def save_base_dir(path: Optional[str]) -> None:
+    """Chooses the base directory path from the next start, writing it to
+    the base-dir file in FS-UAE 3's config folder (which FS-UAE 3 reads
+    too), or with None goes back to the default, removing the file. The
+    launcher's own base-dir file, which would come first, is removed
+    either way."""
+    names = custom_path_app_names()
+    for app_name in names[:-1]:
+        own = os.path.join(app_config_dir(app_name), BASE_DIR_FILE)
+        if os.path.exists(own):
+            logger.info("Removing %r", own)
+            os.remove(own)
+    file = os.path.join(app_config_dir(names[-1]), BASE_DIR_FILE)
+    if path is None:
+        if os.path.exists(file):
+            logger.info("Removing %r", file)
+            os.remove(file)
+        return
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    temp = file + ".tmp"
+    with open(temp, "w", encoding="UTF-8") as f:
+        f.write(os.path.abspath(path) + "\n")
+    os.replace(temp, file)
+    logger.info("Wrote %r to %r", path, file)
 
 
 @lru_cache()

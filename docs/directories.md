@@ -17,10 +17,22 @@ FS-UAE Launcher uses the first of these:
    it.
 3. The `FS_UAE_BASE_DIR` environment variable.
 4. The folder named in a `base-dir` file in `fs-uae-launcher`, then `fs-uae`,
-   in your user configuration folder (`~/.config` on Linux). `~/` and
-   `$HOME/` at the start mean your home folder.
+   in your user configuration folder (`~/.config` on Linux,
+   `~/Library/Preferences` on macOS, `%APPDATA%` on Windows, where the
+   `fs-uae` folder is spelled `FS-UAE` when FS-UAE Launcher creates it: it
+   is the same folder as FS-UAE 5's default data folder). `~/` and `$HOME/`
+   at the start mean your home folder. Looking for the files creates no
+   folders.
 5. `~/FS-UAE`, if it exists.
 6. `FS-UAE` in your Documents folder, created if needed.
+
+The Folders page in the settings dialog shows the folder in use. **Change…**
+writes another folder to the `base-dir` file in `fs-uae` (which FS-UAE 3
+reads too, so that it uses the same folder when started on its own), and
+**Use default** removes that file; either removes the one in
+`fs-uae-launcher`, which would come first. The choice is used from the next
+start, and nothing is moved. The page cannot change the folder when 1, 2 or
+3 above chose it (`fsboot.base_dir_source`, `save_base_dir`).
 
 ## The folders in it
 

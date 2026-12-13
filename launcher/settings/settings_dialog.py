@@ -9,6 +9,7 @@ from launcher.settings.advanced_settings_page import AdvancedSettingsPage
 from launcher.settings.advanced_video_settings import AdvancedVideoSettingsPage
 from launcher.settings.arcade_settings_page import ArcadeSettingsPage
 from launcher.settings.audio_settings_page import AudioSettingsPage
+from launcher.settings.directories_settings_page import DirectoriesSettingsPage
 from launcher.settings.fs_uae_settings_page import FSUAESettingsPage
 from launcher.settings.gamedatabasesettingspage import GameDatabaseSettingsPage
 from launcher.settings.gameplatformssettingspage import (
@@ -64,11 +65,11 @@ class SettingsDialog(PagedDialog):
             PluginsSettingsPage,
             fsui.Icon("settings", "pkg:workspace"),
         )
-        # self.add_page(
-        #     gettext("Directories"),
-        #     DirectoriesSettingsPage,
-        #     fsui.Icon("folder", "pkg:launcher"),
-        # )
+        self.add_page(
+            gettext("Folders"),
+            DirectoriesSettingsPage,
+            fsui.Icon("folder", "pkg:launcher"),
+        )
         self.add_page(
             gettext("Advanced"),
             AdvancedSettingsPage,
