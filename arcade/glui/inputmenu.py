@@ -260,7 +260,7 @@ class InputMenu(Menu):
                     print(" -- removing device_data for", data_key)
                     del self.device_data[data_key]
             for input_ in self.controller.ports:
-                if not input_["device_id"] in device_ids:
+                if input_["device_id"] not in device_ids:
                     print(" -- removing device from input", input_.device_id)
                     input_["device_id"] = None
 

@@ -58,8 +58,8 @@ class OptionUI(object):
             else:
                 default_desc = gettext("Default")
             choice_values.append(("", default_desc))
-            for option in option["values"]:
-                choice_values.append((option[0], gettext(option[1])))
+            for value in option["values"]:
+                choice_values.append((value[0], gettext(value[1])))
 
         elif option["type"].lower() == "string":
 

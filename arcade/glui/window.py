@@ -1479,7 +1479,7 @@ def fade_quit():
     while True:
         alpha = min(1.0, (get_current_time() - start) / duration)
 
-        def render_func():
+        def render_func(alpha=alpha):
             render_screen()
             Render.get().ortho_perspective()
             fs_emu_blending(True)

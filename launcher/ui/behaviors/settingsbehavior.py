@@ -27,7 +27,7 @@ class SettingsBehavior:
             try:
                 func = getattr(widget, "on_{0}_setting".format(key))
             except AttributeError:
-                func = getattr(widget, "on_settings")
+                func = widget.on_settings
                 func(key, value)
             else:
                 func(value)

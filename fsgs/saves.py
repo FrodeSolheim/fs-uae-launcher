@@ -126,7 +126,7 @@ class SaveHandler(object):
         if save_dir:
             return save_dir
         # saves_dir = FSGSDirectories.saves_dir()
-        assert False, "save_dir_path not implemented for this case"
+        raise AssertionError("save_dir_path not implemented for this case")
 
     def finish(self):
         for change_handler, changes_dir in self.change_handlers:
