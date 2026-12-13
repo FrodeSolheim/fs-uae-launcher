@@ -476,20 +476,20 @@ jobs:
 
       # The OBS package home:FrodeSolheim:dev/fs-uae-launcher fetches the
       # files of the dev pre-release with its source services, which a token
-      # that can only run them (OBS_DEV_TOKEN) triggers. Only when the
+      # that can only run them (OBS_SERVICE_TOKEN_DEV) triggers. Only when the
       # pre-release now has this build (not when a newer one is there).
       - name: Update the OBS package
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          OBS_TOKEN: ${{ secrets.OBS_DEV_TOKEN }}
+          OBS_TOKEN: ${{ secrets.OBS_SERVICE_TOKEN_DEV }}
         run: |
           if [ "$(gh api "repos/$GH_REPO/git/ref/tags/dev" --jq .object.sha)" != "$GITHUB_SHA" ]; then
               echo "The dev pre-release has a newer build; the OBS package is left as it is."
               exit 0
           fi
           if [ -z "$OBS_TOKEN" ]; then
-              echo "::warning::No OBS_DEV_TOKEN secret: the OBS package was not updated."
+              echo "::warning::No OBS_SERVICE_TOKEN_DEV secret: the OBS package was not updated."
               exit 0
           fi
           curl --fail-with-body --silent --show-error -X POST \

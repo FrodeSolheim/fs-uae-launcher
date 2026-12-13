@@ -219,8 +219,8 @@ rebuilds from it. For `home:FrodeSolheim:dev`:
 
 The `dev-release` job runs the services after replacing the files of the
 `dev` pre-release, with a token that can only do that, in the secret
-`OBS_DEV_TOKEN` (without it, the job warns and leaves the OBS package as it
-is). To set it up, once, in a checkout of the OBS package
+`OBS_SERVICE_TOKEN_DEV` (without it, the job warns and leaves the OBS
+package as it is). To set it up, once, in a checkout of the OBS package
 (`osc checkout home:FrodeSolheim:dev/fs-uae-launcher`):
 
 ```sh
@@ -231,7 +231,7 @@ osc commit -m "Sources from the dev pre-release on GitHub"
 osc token --create --operation runservice home:FrodeSolheim:dev fs-uae-launcher
 ```
 
-and put the token's string in the repository's secret `OBS_DEV_TOKEN`
+and put the token's string in the repository's secret `OBS_SERVICE_TOKEN_DEV`
 (Settings, Secrets and variables, Actions). `osc token --trigger <string>`
 runs the services by hand.
 
