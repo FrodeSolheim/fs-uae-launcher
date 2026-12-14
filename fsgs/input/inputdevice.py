@@ -9,6 +9,28 @@ from fsgs.context import fsgs
 from fsgs.FSGSDirectories import FSGSDirectories
 
 
+def manifest_config_paths(manifest: bytes) -> dict[str, str]:
+    """The built-in input configs (.ini and .conf) that res/input/manifest.txt lists, by name (and
+    by folder_name when in a folder), as fsgs: resource paths. The manifest's paths start with ./,
+    which is left out: the downloads have the resources in Resources/fsgs.zip, where a resource is
+    found only by its exact name (res/input/keyboard.conf, not res/input/./keyboard.conf)."""
+    configs = {}
+    for line in manifest.split(b"\n"):
+        path = line.decode("UTF-8").strip()
+        while path.startswith("./"):
+            path = path[2:]
+        if not path:
+            continue
+        _, ext = os.path.splitext(path)
+        if ext in [".ini", ".conf"]:
+            parts = path.split("/")
+            name, _ = os.path.splitext(parts[-1])
+            if len(parts) > 1:
+                configs[parts[-2] + "_" + name] = "fsgs:res/input/" + path
+            configs[name] = "fsgs:res/input/" + path
+    return configs
+
+
 class InputDeviceNotFoundException(Exception):
     pass
 
@@ -153,23 +175,9 @@ class InputDevice(object):
     @memoize
     def get_config_files():
         print("get_config_files")
-        configs = {}
         input_stream = Resources("fsgs").stream("res/input/manifest.txt")
         print("opened input manifest")
-        for line in input_stream.read().split(b"\n"):
-            line = line.decode("UTF-8")
-            path = line.strip()
-            if not path:
-                continue
-            _, ext = os.path.splitext(path)
-            if ext in [".ini", ".conf"]:
-                parts = path.split("/")
-                file_name = parts[-1]
-                name, _ = os.path.splitext(file_name)
-                if len(parts) > 1:
-                    configs[parts[-2] + "_" + name] = "fsgs:res/input/" + path
-                # print(" -", path)
-                configs[name] = "fsgs:res/input/" + path
+        configs = manifest_config_paths(input_stream.read())
 
         # FIXME: fix dependency
         controllers_dir = fsgs.amiga.get_controllers_dir()
