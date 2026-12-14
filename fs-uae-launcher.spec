@@ -62,6 +62,15 @@ BuildRequires: python3-setuptools
 %description
 FS-UAE Launcher is a graphical configuration program and launcher for FS-UAE.
 
+%package -n fs-uae-arcade
+Summary: Fullscreen game browser for FS-UAE
+Group: Applications/Emulators
+Requires: %{name} = %{version}-%{release}
+
+%description -n fs-uae-arcade
+FS-UAE Arcade is a fullscreen Amiga game browser for FS-UAE. It is part of FS-UAE Launcher: this
+package adds the fs-uae-arcade command that starts it.
+
 %prep
 %setup -n %{name}-%{unmangled_version}
 
@@ -78,7 +87,7 @@ rm -rf %{buildroot}
 
 %files
 %defattr(-,root,root,-)
-%_bindir/*
+%_bindir/fs-uae-launcher
 %_datadir/%{name}/
 %_datadir/doc/%{name}/
 %_datadir/applications/*.desktop
@@ -104,5 +113,9 @@ rm -rf %{buildroot}
 %dir %_datadir/icons/hicolor/64x64/apps
 
 %doc
+
+%files -n fs-uae-arcade
+%defattr(-,root,root,-)
+%_bindir/fs-uae-arcade
 
 %changelog

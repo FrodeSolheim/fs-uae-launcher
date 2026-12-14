@@ -137,7 +137,14 @@ install-data: mo
 	mkdir -p $(DESTDIR)$(prefix)/share/doc/fs-uae-launcher
 	cp -a README COPYING $(DESTDIR)$(prefix)/share/doc/fs-uae-launcher
 
-install: install-data install-program
+# fs-uae-arcade, a wrapper that starts FS-UAE Arcade (the fs-uae-arcade packages).
+install-arcade:
+	install -d $(DESTDIR)$(prefix)/bin
+	printf '#!/bin/sh\n\nexec $(prefix)/bin/fs-uae-launcher --arcade "$$@"\n' \
+		> $(DESTDIR)$(prefix)/bin/fs-uae-arcade
+	chmod 755 $(DESTDIR)$(prefix)/bin/fs-uae-arcade
+
+install: install-data install-program install-arcade
 
 dist_dir := fs-uae-launcher-$(version)
 

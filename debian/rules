@@ -12,6 +12,7 @@ override_dh_auto_install:
 	# Use python-opengl from system instead
 	# rm -Rf $$(pwd)/debian/fs-uae-launcher/usr/share/fs-uae-launcher/OpenGL
 	rm -Rf debian/fs-uae-launcher/usr/share/fs-uae-launcher/OpenGL
+	make DESTDIR=$$(pwd)/debian/fs-uae-arcade prefix=/usr install-arcade
 
 override_dh_auto_build:
 	make mo

@@ -26,6 +26,7 @@ Description: Launcher and configuration program for FS-UAE.
 Package: fs-uae-arcade
 Architecture: all
 Depends:
- fs-uae-launcher
+ ${misc:Depends},
+ fs-uae-launcher (= ${binary:Version})
 Description: Arcade frontend for FS-UAE.
  FS-UAE Arcade is an arcade frontend for browsing and running Amiga games.
