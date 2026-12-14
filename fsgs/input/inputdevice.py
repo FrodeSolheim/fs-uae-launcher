@@ -31,6 +31,16 @@ def manifest_config_paths(manifest: bytes) -> dict[str, str]:
     return configs
 
 
+def guids_to_try(guid: str) -> list[str]:
+    """The GUIDs to look up a controller file by: the GUID, then the GUID without the CRC-16 of
+    the joystick's name that SDL 2.26 and newer put in bytes 2-3 (hex characters 5-8), as SDL does
+    with its own mappings. Most bundled files are named by GUIDs from before, with 0000 there."""
+    guids = [guid]
+    if len(guid) == 32 and guid[4:8] != "0000":
+        guids.append(guid[:4] + "0000" + guid[8:])
+    return guids
+
+
 class InputDeviceNotFoundException(Exception):
     pass
 
@@ -158,9 +168,15 @@ class InputDevice(object):
             host_platform = "linux"
         else:
             host_platform = "other"
-        return Resources("fsgs").stream(
-            "res/input/" + host_platform + "/" + guid + ".fs-uae-controller"
-        )
+        resources = Resources("fsgs")
+        for name in guids_to_try(guid):
+            try:
+                return resources.stream(
+                    "res/input/" + host_platform + "/" + name + ".fs-uae-controller"
+                )
+            except LookupError:
+                pass
+        raise LookupError(guid)
 
     # @classmethod
     # def get_builtin_config_file_for_device_guid(cls, guid):
