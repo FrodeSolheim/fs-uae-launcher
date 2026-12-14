@@ -7,6 +7,7 @@ from fsbc.system import linux, macosx, windows
 from fsbc.util import memoize
 from fsgs.context import fsgs
 from fsgs.FSGSDirectories import FSGSDirectories
+from fsgs.input.sdlmapping import sdl_mapping_to_config
 
 
 def manifest_config_paths(manifest: bytes) -> dict[str, str]:
@@ -70,6 +71,9 @@ class InputDeviceInfo(object):
 class InputDevice(object):
     MissingPlatformSupportException = MissingPlatformSupportException
 
+    # Configs made in memory (from SDL's mappings), by name.
+    config_texts: dict[str, str] = {}
+
     def __init__(
         self,
         platform,
@@ -83,9 +87,12 @@ class InputDevice(object):
         hats=0,
         balls=0,
         multiple=True,
+        sdl_mapping="",
     ):
         """
         sclist -- system controller list
+        sdl_mapping -- SDL's game controller mapping for the joystick, used when no config file
+        matches it
         """
         self.type = ""
         self.config = None
@@ -115,6 +122,7 @@ class InputDevice(object):
         self.axes = axes
         self.hats = hats
         self.balls = balls
+        self.sdl_mapping = sdl_mapping
         for sc in sclist:
             # print("---", name, "---", sc.id, sc.index)
             if name == sc.id:
@@ -222,9 +230,21 @@ class InputDevice(object):
         print("read_config", config_name)
         configs = self.get_config_files()
         print(config_name in configs)
-        try:
+        cp = ConfigParser()
+        if config_name in configs:
             path = configs[config_name]
-        except KeyError as e:
+            print(path, os.path.exists(path))
+            if path.startswith("fsgs:"):
+                print("reading config from stream", path)
+                input_stream = Resources("fsgs").stream(path.split(":", 1)[1])
+                input_stream = io.TextIOWrapper(input_stream, "UTF-8")
+                cp.read_file(input_stream)
+            else:
+                cp.read(path)
+        elif config_name in self.config_texts:
+            print("reading config from SDL's mapping", config_name)
+            cp.read_string(self.config_texts[config_name])
+        else:
             # traceback.print_stack()
             print(
                 "no config file found for",
@@ -235,20 +255,9 @@ class InputDevice(object):
             # raise InputDeviceNotFoundException(
             #         "no config found for " + repr(self.sdl_name))
             if platform:
-                raise MissingPlatformSupportException(
-                    "no config found for " + repr(self.sdl_name)
-                ) from e
+                raise MissingPlatformSupportException("no config found for " + repr(self.sdl_name))
             else:
                 return
-        cp = ConfigParser()
-        print(path, os.path.exists(path))
-        if path.startswith("fsgs:"):
-            print("reading config from stream", path)
-            input_stream = Resources("fsgs").stream(path.split(":", 1)[1])
-            input_stream = io.TextIOWrapper(input_stream, "UTF-8")
-            cp.read_file(input_stream)
-        else:
-            cp.read(path)
         if cp.has_option("device", "type"):
             self.type = cp.get("device", "type")
         if cp.has_option("device", "name"):
@@ -387,6 +396,25 @@ class InputDevice(object):
         while config_name.endswith("_"):
             config_name = config_name[:-1]
         # print("config_name =", config_name, "sdl_name", repr(self.sdl_name))
+        try:
+            self.read_config(config_name, config, platform, multiple)
+        except Exception:
+            sdl_config = self.configure_from_sdl_mapping(platform, multiple)
+            if sdl_config is None:
+                raise
+            return sdl_config
+        return config
+
+    def configure_from_sdl_mapping(self, platform, multiple=True):
+        """The config translated from SDL's mapping for the joystick, or None when it has none
+        (or nothing in it is the universal gamepad's)."""
+        text = sdl_mapping_to_config(self.sdl_mapping) if self.sdl_mapping else None
+        if text is None:
+            return None
+        config_name = "sdl_mapping_" + self.sdl_mapping.split(",", 1)[0]
+        print("config from SDL's mapping:", self.sdl_mapping)
+        self.config_texts[config_name] = text
+        config = {}
         self.read_config(config_name, config, platform, multiple)
         return config
 

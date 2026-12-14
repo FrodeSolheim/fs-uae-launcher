@@ -4,6 +4,7 @@ import sys
 import traceback
 
 from fsgs.amiga.fsuaedevicehelper import FSUAEDeviceHelper
+from fsgs.input.sdlmapping import sdl_mapping_from_buttons_line
 from launcher.i18n import gettext
 from launcher.launcher_settings import LauncherSettings
 from launcher.launcher_signal import LauncherSignal
@@ -56,6 +57,11 @@ class DeviceManager:
     @classmethod
     def joystick_guid(cls, device):
         return cls.joystick_data[device][4]
+
+    @classmethod
+    def joystick_sdl_mapping(cls, device):
+        """SDL's game controller mapping for the joystick, or an empty string."""
+        return cls.joystick_data[device][5]
 
     @classmethod
     def init(cls):
@@ -124,12 +130,14 @@ class DeviceManager:
                     axes,
                     balls,
                     guid,
+                    sdl_mapping_from_buttons_line(line),
                 )
                 continue
             if line.startswith("SDLName:"):
                 value = line.split(" ")[1]
                 # Strip quotes
                 cls.sdl_names[last_joystick] = value[1:-1]
+                continue
 
             device_type, name = line.split(" ", 1)
             # if name.lower() in ["keyboard", "mouse"]:
@@ -163,6 +171,7 @@ class DeviceManager:
                 2,
                 0,
                 "c6c1bc29b0124fe6890757bb09ef006f",
+                "",
             )
 
     @classmethod

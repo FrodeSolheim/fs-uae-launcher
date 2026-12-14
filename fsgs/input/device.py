@@ -20,6 +20,8 @@ class Device(object):
         self.hats = 0
         self.axes = 0
         self.buttons = 0
+        # SDL's game controller mapping for a joystick, or an empty string.
+        self.sdl_mapping = ""
         # self.event_id = ""
 
     def __lt__(self, other):
@@ -86,6 +88,7 @@ class Device(object):
                 buttons=self.buttons,
                 balls=self.balls,
                 multiple=multiple,
+                sdl_mapping=self.sdl_mapping,
             )
             config = device.get_config()
         except Exception as e:

@@ -15,6 +15,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - WHDLoad games can run with any WHDLoad version released on whdload.de, also one newer than the launcher. WHDLoad, the Kickstart relocation tables, the XPK libraries and OSEmu.400 come from their original archives (the WHDLoad release archive, skick346.lha, xpk_User.lha and jst.lha), looked for in Resources/WHDLoad in the data folder and in plugins, and downloaded there when missing, from files.fs-uae.net or else from whdload.de or Aminet. In offline mode, put them there yourself.
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
+- A controller that no config file matches is mapped from SDL's mapping for it (SDL's own, or SDL_GameControllerDB's, which FS-UAE 3 bundles), which FS-UAE 3's device helper passes on, translated to the universal gamepad as FS-UAE 3 does: FS-UAE Arcade's menu works with it, and the joystick configuration starts from it when there is no bundled config for the controller. Needs FS-UAE 3.3.
 
 ### Changed
 - The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.
@@ -39,6 +40,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
 
 ### Fixed
+- Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.
 - In the downloads (not the Linux packages), the built-in input configs were not found, so FS-UAE Arcade did not react to the keyboard, and the built-in gamepad configs were not used either: the paths in their list start with ./, which a resource in Resources/fsgs.zip is not found by.
 - The RPM package requires PyQt6 (it required PyQt5, which the launcher no longer uses) and PyOpenGL, as the Debian package does.

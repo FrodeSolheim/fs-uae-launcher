@@ -4,7 +4,7 @@ import threading
 import traceback
 import weakref
 from configparser import ConfigParser
-from io import TextIOWrapper
+from io import StringIO, TextIOWrapper
 
 import fsui
 from fsbc.application import Application
@@ -12,6 +12,7 @@ from fsbc.system import platform
 from fsgs.amiga.fsuaedevicehelper import FSUAEDeviceHelper
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.input.inputdevice import InputDevice
+from fsgs.input.sdlmapping import sdl_mapping_to_config
 from launcher.devicemanager import DeviceManager
 from launcher.i18n import gettext
 from launcher.ui.skin import Skin
@@ -153,10 +154,15 @@ class JoystickConfigWindow(fsui.Window):
             stream = InputDevice.get_builtin_config_for_device_guid(self.get_joystick_guid())
             print("found builtin config for", self.get_joystick_guid())
         except LookupError:
-            return {}
+            pass
         else:
             with TextIOWrapper(stream, "UTF-8") as f:
                 return self.read_existing_config_from_stream(f)
+        text = sdl_mapping_to_config(DeviceManager.joystick_sdl_mapping(self.device_name))
+        if text is None:
+            return {}
+        print("using SDL's mapping for", self.get_joystick_guid())
+        return self.read_existing_config_from_stream(StringIO(text))
 
     def read_existing_config_from_stream(self, f):
         existing_config = {}

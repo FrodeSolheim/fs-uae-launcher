@@ -55,6 +55,7 @@ class DeviceManager(object):
         device.buttons = event["buttons"]
         device.name = event["name"]
         device.id = event["id"]
+        device.sdl_mapping = event.get("mapping", "")
         device.type = Device.TYPE_JOYSTICK
         self.devices.append(device)
         print("[INPUT] Joystick device added:", device.name)

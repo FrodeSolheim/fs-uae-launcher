@@ -7,6 +7,7 @@ from fsgs.amiga.fsuaedevicehelper import FSUAEDeviceHelper
 from launcher.devicemanager import DeviceManager
 
 from .device import Device
+from .sdlmapping import sdl_mapping_from_buttons_line
 
 
 class EnumerateHelper(object):
@@ -68,6 +69,7 @@ class EnumerateHelper(object):
                 last_joystick.hats = int(parts[3])
                 last_joystick.axes = int(parts[5])
                 last_joystick.balls = int(parts[7])
+                last_joystick.sdl_mapping = sdl_mapping_from_buttons_line(line)
                 continue
             elif line.startswith("SDLName:"):
                 value = line.split(" ", 1)[1]

@@ -12,7 +12,7 @@ REPEAT_THRESHOLD = 0.300
 REPEAT_INTERVAL = 0.075
 
 
-def get_controller_config(name, sdl_name, axes=0, hats=0, buttons=0, balls=0):
+def get_controller_config(name, sdl_name, axes=0, hats=0, buttons=0, balls=0, sdl_mapping=""):
     try:
         # device id must end with #something (really a device number,
         # but can be anything
@@ -26,6 +26,7 @@ def get_controller_config(name, sdl_name, axes=0, hats=0, buttons=0, balls=0):
             hats=hats,
             buttons=buttons,
             balls=balls,
+            sdl_mapping=sdl_mapping,
         )
         config = device.get_config()
     except Exception:
@@ -196,6 +197,7 @@ class InputHandler(object):
             hats=joystick["hats"],
             buttons=joystick["buttons"],
             balls=joystick["balls"],
+            sdl_mapping=joystick.get("mapping", ""),
         )
 
     @classmethod
