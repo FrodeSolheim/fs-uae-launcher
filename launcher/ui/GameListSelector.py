@@ -55,18 +55,19 @@ class GameListSelector(fsui.Choice):
 
     def populate_list(self):
         database = Database.instance()
-        self.game_lists = database.get_game_lists()
-        if len(self.game_lists) > 0:
-            self.game_lists.insert(0, ["", self.ITEM_SEPARATOR])
+        self.game_lists = [
+            game_list
+            for game_list in database.get_game_lists()
+            if game_list[1] != Database.FAVORITES_LIST_NAME
+        ]
+        self.game_lists.insert(0, [Database.GAME_LIST_FAVORITES, gettext("Favorites")])
+        self.game_lists.insert(0, ["", self.ITEM_SEPARATOR])
         self.game_lists.insert(0, [Database.GAME_LIST_GAMES, gettext("Games")])
         self.game_lists.insert(0, [Database.GAME_LIST_CONFIGS, gettext("Configs")])
         self.game_lists.insert(0, ["", gettext("Configs and Games")])
         self.clear()
         for item in self.game_lists:
-            list_name = item[1]
-            if list_name == "Favorites":
-                list_name = gettext("Favorites")
-            self.add_item(list_name)
+            self.add_item(item[1])
 
     def selected_list_uuid(self):
         index = self.get_index()
