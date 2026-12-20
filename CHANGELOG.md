@@ -16,6 +16,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 - A controller that no config file matches is mapped from SDL's mapping for it (SDL's own, or SDL_GameControllerDB's, which FS-UAE 3 bundles), which FS-UAE 3's device helper passes on, translated to the universal gamepad as FS-UAE 3 does: FS-UAE Arcade's menu works with it, and the joystick configuration starts from it when there is no bundled config for the controller. Needs FS-UAE 3.3.
+- Genre, Year and Players filters in FS-UAE Arcade's "+" menu, next to Platform and Letter: Genre offers the main openretro.org genre tags (Adventure, Platform, Puzzle, Shooter, Sports, etc.), Year the years of the games, and Players 1 player, 2, 3 or 4 players, and 2 or 4 players at once; each offers only the choices that have games among those shown.
 
 ### Changed
 - The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.

@@ -26,6 +26,48 @@ from .render import Render
 LIGHTING = False
 DIRTY_WHILE_NOT_LOADED = True
 
+GENRES = [
+    ("action", "Action"),
+    ("actionadventure", "Action Adventure"),
+    ("adventure", "Adventure"),
+    ("arcade", "Arcade"),
+    ("beatemup", "Beat 'em up"),
+    ("board", "Board Game"),
+    ("breakout", "Breakout"),
+    ("cards", "Card Game"),
+    ("dungeoncrawler", "Dungeon Crawler"),
+    ("educational", "Educational"),
+    ("fighting", "Fighting"),
+    ("flight", "Flight"),
+    ("football", "Football"),
+    ("golf", "Golf"),
+    ("horror", "Horror"),
+    ("manager", "Management"),
+    ("maze", "Maze"),
+    ("pinball", "Pinball"),
+    ("platform", "Platform"),
+    ("pointandclick", "Point and Click"),
+    ("puzzle", "Puzzle"),
+    ("quiz", "Quiz"),
+    ("racing", "Racing"),
+    ("rpg", "Role-Playing"),
+    ("shootemup", "Shoot 'em up"),
+    ("shooter", "Shooter"),
+    ("simulation", "Simulation"),
+    ("sports", "Sports"),
+    ("strategy", "Strategy"),
+    ("text", "Text Adventure"),
+    ("wargame", "Wargame"),
+]
+PLAYER_COUNTS = [
+    ("1", "1 Player"),
+    ("2", "2 Players"),
+    ("2s", "2 Players at Once"),
+    ("3", "3 Players"),
+    ("4", "4 Players"),
+    ("4s", "4 Players at Once"),
+]
+
 
 def create_item_menu(name):
     from arcade.glui.itemmenu import ItemMenu
@@ -290,9 +332,11 @@ class MenuItem(object):
         categories = [
             PlatformMenuItem(),
             LetterMenuItem(),
+            GenreMenuItem(),
+            YearMenuItem(),
+            PlayersMenuItem(),
             ShuffleMenuItem(),
             ListMenuItem(),
-            # YearMenuItem(),
             # KeywordMenuItem(),
         ]
         if len(menu_path) == 0:
@@ -942,20 +986,63 @@ class LetterItem(AutoExpandItem):
         return "l:{0}".format(self.letter.lower()), []
 
 
+class GenreMenuItem(MenuItem):
+    def __init__(self):
+        MenuItem.__init__(self)
+        self.title = gettext("Genre")
+        self.path_title_active = "Choose Genre"
+
+    def get_resource_name(self):
+        return "genre"
+
+    def activate(self, menu):
+        new_menu = create_item_menu(gettext("Select Genre"))
+        menu_path = self.create_menu_path(menu)
+        new_menu.update_path(menu_path)
+        items = [GenreItem(tag, gettext(title)) for tag, title in GENRES]
+        for item in sorted(items, key=lambda item: item.title):
+            if self.generate_game_items(menu_path + [item]):
+                new_menu.append(item)
+        return new_menu
+
+
+class GenreItem(AutoExpandItem):
+    def __init__(self, tag, title):
+        AutoExpandItem.__init__(self)
+        self.tag = tag
+        self.title = title
+        self.path_title = title
+
+    def get_resource_name(self):
+        return "genre"
+
+    def get_category_filter(self):
+        def category_filter(category):
+            return category.__class__ != GenreMenuItem
+
+        return category_filter
+
+    def get_filter_clause(self):
+        return "tag:{0}".format(self.tag), []
+
+
 class YearMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Year")
         self.path_title_active = "Choose Year"
 
+    def get_resource_name(self):
+        return "year"
+
     def activate(self, menu):
-        print("YearMenuItem.activate")
-        menu = create_item_menu(gettext("Select Year"))
-        # for year in GameList().get().get_years(): # FIXME: GET YEARS FROM
-        # FILTERED GAME LIST
-        #     item = YearItem(year)
-        #     menu.append(item)
-        return menu
+        new_menu = create_item_menu(gettext("Select Year"))
+        menu_path = self.create_menu_path(menu)
+        new_menu.update_path(menu_path)
+        years = {game.year for game in self.generate_game_items(menu_path)}
+        for year in sorted(year for year in years if isinstance(year, int)):
+            new_menu.append(YearItem(year))
+        return new_menu
 
 
 class YearItem(AutoExpandItem):
@@ -964,6 +1051,12 @@ class YearItem(AutoExpandItem):
         self.year = year
         self.title = str(year)
         self.path_title = str(year)
+
+    def get_resource_name(self):
+        return "year"
+
+    def get_filter_clause(self):
+        return "year:{0}".format(self.year), []
 
     def get_category_filter(self):
         def category_filter(category):
@@ -979,6 +1072,46 @@ class YearItem(AutoExpandItem):
         #             return True
         #         return False
         #     return game_filter
+
+
+class PlayersMenuItem(MenuItem):
+    def __init__(self):
+        MenuItem.__init__(self)
+        self.title = gettext("Players")
+        self.path_title_active = "Choose Players"
+
+    def get_resource_name(self):
+        return "players"
+
+    def activate(self, menu):
+        new_menu = create_item_menu(gettext("Select Players"))
+        menu_path = self.create_menu_path(menu)
+        new_menu.update_path(menu_path)
+        for players, title in PLAYER_COUNTS:
+            item = PlayersItem(players, gettext(title))
+            if self.generate_game_items(menu_path + [item]):
+                new_menu.append(item)
+        return new_menu
+
+
+class PlayersItem(AutoExpandItem):
+    def __init__(self, players, title):
+        AutoExpandItem.__init__(self)
+        self.players = players
+        self.title = title
+        self.path_title = title
+
+    def get_resource_name(self):
+        return "players"
+
+    def get_category_filter(self):
+        def category_filter(category):
+            return category.__class__ != PlayersMenuItem
+
+        return category_filter
+
+    def get_filter_clause(self):
+        return "players:{0}".format(self.players), []
 
 
 class KeywordMenuItem(MenuItem):
