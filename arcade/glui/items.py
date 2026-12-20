@@ -2,8 +2,6 @@ import math
 import os
 import random
 
-from OpenGL import GL as gl
-
 from arcade.glui.constants import (
     TOP_ITEM_ARROW,
     TOP_ITEM_LEFT,
@@ -17,14 +15,21 @@ from fsgs.Database import Database
 
 # from numpy import array, float32
 from fsgs.platform import PlatformHandler
+from fsui.qt import QColor
 
+from .bottombar import FAVORITE_COLOR, FAVORITE_MARK
+from .cards import render_card_label, render_card_texture
 from .errordialog import show_exception
 from .font import BitmapFont
 from .opengl import fs_emu_blending, fs_emu_texturing
 from .render import Render
 
 LIGHTING = False
+FAVORITE_LABEL_COLOR = QColor.fromRgbF(*FAVORITE_COLOR)
 DIRTY_WHILE_NOT_LOADED = True
+
+PREVIEW_GAME_COUNT = 5
+PREVIEW_MOSAIC_SIZE = 4
 
 
 def create_item_menu(name):
@@ -125,36 +130,7 @@ def create_mesh(width, height, upsidedown):
 def render_cover(texture, width, height):
     if not texture:
         texture = Texture.missing_cover
-    texture.bind()
-    x = -width / 2.0
-    # y = height / 2.0 - 0.5 - height / 2.0
-    y = -0.5
-    # if reflection:
-
-    gl.glBegin(gl.GL_QUADS)
-    gl.glColor3f(0.33, 0.33, 0.33)
-    gl.glTexCoord2f(0.0, 1.0)
-    gl.glVertex2f(x, y)
-    gl.glTexCoord2f(1.0, 1.0)
-    gl.glVertex2f(x + width, y)
-    gl.glTexCoord2f(1.0, 0.0)
-    gl.glVertex2f(x + width, y - height)
-    gl.glTexCoord2f(0.0, 0.0)
-    gl.glVertex2f(x, y - height)
-    gl.glEnd()
-
-    # else:
-    gl.glBegin(gl.GL_QUADS)
-    gl.glColor3f(1.0, 1.0, 1.0)
-    gl.glTexCoord2f(0.0, 1.0)
-    gl.glVertex2f(x, y)
-    gl.glTexCoord2f(1.0, 1.0)
-    gl.glVertex2f(x + width, y)
-    gl.glTexCoord2f(1.0, 0.0)
-    gl.glVertex2f(x + width, y + height)
-    gl.glTexCoord2f(0.0, 0.0)
-    gl.glVertex2f(x, y + height)
-    gl.glEnd()
+    render_card_texture(texture, -width / 2.0, -0.5, width, height)
 
     # glPushMatrix()
     # glTranslatef(0.0, height / 2.0 - 0.5, 0.0)
@@ -173,6 +149,16 @@ def render_cover(texture, width, height):
     #     glDrawArrays(GL_QUADS, 0, count)
     # vbo.unbind()
     # glPopMatrix()
+
+
+def render_covers(textures, width, height):
+    if len(textures) < PREVIEW_MOSAIC_SIZE:
+        render_cover(textures[0] if textures else None, width, height)
+        return
+    for i, texture in enumerate(textures):
+        x = -width / 2.0 + width / 2.0 * (i % 2)
+        y = -0.5 + height / 2.0 * (1 - i // 2)
+        render_card_texture(texture, x, y, width / 2.0, height / 2.0)
 
 
 class MenuItem(object):
@@ -292,14 +278,15 @@ class MenuItem(object):
             PlatformMenuItem(),
             LetterMenuItem(),
             ShuffleMenuItem(),
+            ListMenuItem(),
             # YearMenuItem(),
             # KeywordMenuItem(),
         ]
-        if ListItem.get_game_lists():
-            categories.append(ListMenuItem())
         if len(menu_path) == 0:
             categories.insert(0, AllMenuItem())
-        return [item for item in categories if check(item)]
+        for item in categories:
+            item.parent_path = menu_path
+        return [item for item in categories if check(item) and item.is_offered()]
 
     def generate_game_items(self, menu_path):
         args = []
@@ -507,7 +494,58 @@ class MenuItem(object):
         # return None
 
 
-class AutoExpandItem(MenuItem):
+class CategoryItem(MenuItem):
+    """A filter or one of its choices: the card shows covers of the games it leads to, under
+    its title, and the bottom bar shows their screenshots."""
+
+    def __init__(self):
+        MenuItem.__init__(self)
+        self.parent_path = []
+        self._preview_games = None
+
+    def is_offered(self):
+        return True
+
+    def find_games(self):
+        return self.generate_game_items(self.parent_path + [self])
+
+    def get_preview_games(self):
+        if self._preview_games is None:
+            games = [game for game in self.find_games() if game.has_cover()]
+            if len(games) > PREVIEW_GAME_COUNT:
+                games = self.choose_preview_games(games)
+            self._preview_games = games
+        return self._preview_games
+
+    def choose_preview_games(self, games):
+        return random.Random(self.title).sample(games, PREVIEW_GAME_COUNT)
+
+    def get_preview_cover_games(self):
+        games = self.get_preview_games()
+        if len(games) >= PREVIEW_MOSAIC_SIZE:
+            return games[:PREVIEW_MOSAIC_SIZE]
+        return games[:1]
+
+    def get_image_files(self):
+        return [path for game in self.get_preview_cover_games() for path in game.get_image_files()]
+
+    def render(self, width, height, *args, **kwargs):
+        textures = [game.get_texture() for game in self.get_preview_cover_games()]
+        render_covers(textures, width, height)
+        self.render_label(width, height)
+
+    def render_label(self, width, height):
+        render_card_label(self.title, width, height)
+
+    def get_screen_texture(self, n):
+        games = self.get_preview_games()
+        if not games:
+            return MenuItem.get_screen_texture(self, n)
+        game = games[(n - 1) % len(games)]
+        return game.get_screen_texture((n - 1) // len(games) + 1)
+
+
+class AutoExpandItem(CategoryItem):
     def activate(self, menu):
         new_menu = create_item_menu(self.title)
         menu_path = self.create_menu_path(menu)
@@ -545,14 +583,14 @@ class NoLastPlayedItem(MenuItem):
         self.title = gettext("No Last Played")
 
 
-class ListMenuItem(MenuItem):
+class ListMenuItem(CategoryItem):
     def __init__(self):
-        MenuItem.__init__(self)
+        CategoryItem.__init__(self)
         self.title = gettext("List")
         self.path_title_active = "Choose List"
 
-    def get_resource_name(self):
-        return "list"
+    def is_offered(self):
+        return bool(ListItem.get_game_lists())
 
     def activate(self, menu):
         print("ListMenuItem.activate")
@@ -570,6 +608,7 @@ class ListMenuItem(MenuItem):
 
         for title, path in ListItem.get_game_lists():
             item = ListItem(title, path)
+            item.parent_path = menu_path
             new_menu.append(item)
         return new_menu
 
@@ -586,10 +625,11 @@ class ListItem(AutoExpandItem):
         # self.game_filter_set = set()
         self._list = None
 
-    def get_resource_name(self):
+    def render_label(self, width, height):
         if self.list_path == Database.GAME_LIST_FAVORITES:
-            return "favorites"
-        return "list"
+            render_card_label(f"{FAVORITE_MARK} {self.title}", width, height, FAVORITE_LABEL_COLOR)
+        else:
+            AutoExpandItem.render_label(self, width, height)
 
     @classmethod
     def create_favorites_item(cls):
@@ -641,31 +681,27 @@ class ListItem(AutoExpandItem):
     #     print(name)
 
 
-class PlatformMenuItem(MenuItem):
+class PlatformMenuItem(CategoryItem):
     def __init__(self):
-        MenuItem.__init__(self)
+        CategoryItem.__init__(self)
         self.title = gettext("Platform")
         self.path_title_active = "Choose Platform"
 
-    def get_resource_name(self):
-        return "platform"
+    def is_offered(self):
+        return len(self.find_platforms()) > 1
+
+    def find_platforms(self):
+        return {game.platform for game in self.find_games() if game.platform}
 
     def activate(self, menu):
         print("PlatformMenuItem.activate")
         new_menu = create_item_menu(gettext("Select Platform"))
         menu_path = self.create_menu_path(menu)
         new_menu.update_path(menu_path)
-        with Database.instance() as database:
-            cursor = database.cursor()
-            cursor.execute("SELECT DISTINCT platform FROM game WHERE have >= 3 ORDER BY platform")
-            items = []
-            for row in cursor:
-                if not row[0]:
-                    continue
-                item = PlatformItem(row[0])
-                items.append((item.sort_title, item))
-            for _sort_title, item in sorted(items):
-                new_menu.append(item)
+        items = [PlatformItem(platform) for platform in self.find_platforms()]
+        for item in sorted(items, key=lambda item: item.sort_title):
+            item.parent_path = menu_path
+            new_menu.append(item)
         return new_menu
 
 
@@ -829,6 +865,15 @@ class PlatformItem(AutoExpandItem):
     #         return False
     #     return game_filter
 
+    def get_image_files(self):
+        return MenuItem.get_image_files(self) or CategoryItem.get_image_files(self)
+
+    def render(self, width, height, *args, **kwargs):
+        if self.get_image_path():
+            MenuItem.render(self, width, height, *args, **kwargs)
+        else:
+            CategoryItem.render(self, width, height, *args, **kwargs)
+
     @memoize
     def get_resource_name(self):
         name = ""
@@ -847,9 +892,6 @@ class AllMenuItem(AutoExpandItem):
         self.title = gettext("All")
         self.path_title = "All Games"
 
-    def get_resource_name(self):
-        return "all"
-
     def get_category_filter(self):
         def category_filter(category):
             return False
@@ -862,15 +904,15 @@ class AllMenuItem(AutoExpandItem):
         #     return game_filter
 
 
-class ShuffleMenuItem(MenuItem):
+class ShuffleMenuItem(CategoryItem):
     def __init__(self):
-        MenuItem.__init__(self)
+        CategoryItem.__init__(self)
         self.title = gettext("Shuffle")
         self.path_title = "Shuffle"
         # FIXME: Sort game list in random order
 
-    def get_resource_name(self):
-        return "shuffle"
+    def choose_preview_games(self, games):
+        return random.sample(games, PREVIEW_GAME_COUNT)
 
     def activate(self, menu):
         new_menu = create_item_menu(self.title)
@@ -883,14 +925,11 @@ class ShuffleMenuItem(MenuItem):
         return new_menu
 
 
-class LetterMenuItem(MenuItem):
+class LetterMenuItem(CategoryItem):
     def __init__(self):
-        MenuItem.__init__(self)
+        CategoryItem.__init__(self)
         self.title = gettext("Letter")
         self.path_title_active = "Choose Letter"
-
-    def get_resource_name(self):
-        return "letter"
 
     def activate(self, menu):
         print("LetterMenuItem.activate")
@@ -899,7 +938,9 @@ class LetterMenuItem(MenuItem):
         new_menu.update_path(menu_path)
         for letter in "#ABCDEFGHIJKLMNOPQRSTUVWXYZ":
             item = LetterItem(letter)
-            new_menu.append(item)
+            item.parent_path = menu_path
+            if item.find_games():
+                new_menu.append(item)
         return new_menu
 
 
@@ -909,11 +950,6 @@ class LetterItem(AutoExpandItem):
         self.letter = letter
         self.title = letter
         self.path_title = letter
-
-    def get_resource_name(self):
-        if self.letter == "#":
-            return "0"
-        return self.letter.lower()
 
     def get_category_filter(self):
         def category_filter(category):
@@ -1168,6 +1204,9 @@ class GameItem(MenuItem):
 
     def get_default_texture(self):
         return Texture.missing_cover
+
+    def has_cover(self):
+        return bool(self.game_info[5])
 
     @memoize
     def get_image_path(self):

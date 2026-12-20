@@ -40,6 +40,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
+- FS-UAE Arcade's filter and list cards (All, Platform, Letter, Shuffle, List, each letter and each list) show the covers of the games they lead to, four of them, or one when there are fewer, under their title instead of a placeholder letter, and the bottom bar shows these games' screenshots instead of empty frames. Platform cards keep their picture and show their games' screenshots. The Platform filter is offered when the games shown are for several platforms, the List filter when there are lists, and the Letter filter lists the letters that have games. A menu with a single card no longer scrolls.
 
 ### Fixed
 

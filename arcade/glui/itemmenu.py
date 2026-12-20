@@ -1,4 +1,5 @@
 import math
+from itertools import islice
 
 from OpenGL import GL as gl
 
@@ -12,10 +13,12 @@ from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
-from arcade.glui.texturemanager import TextureManager
+from arcade.glui.texturemanager import CACHE_SIZE, TextureManager
 
 LIGHTING = False
 MIN_WRAPAROUND_ITEMS = 9
+BOTTOM_BAR_IMAGE_COUNT = 5
+CAROUSEL_IMAGE_COUNT = CACHE_SIZE - 2 * BOTTOM_BAR_IMAGE_COUNT
 MAX_ITEM_DISTANCE = 9
 ITEM_AREA = 0.9
 ITEM_BOTTOM = -0.5
@@ -128,7 +131,9 @@ def _render_menu(menu, what=None, skip_center_item=False):
 
     item_data = []
     if "ITEMS" in what:
-        TextureManager.get().load_images(list(yield_image_file_sequence()))
+        TextureManager.get().load_images(
+            list(islice(yield_image_file_sequence(), CAROUSEL_IMAGE_COUNT))
+        )
         # TextureManager.get().load_textures(1)
 
         center_item = None

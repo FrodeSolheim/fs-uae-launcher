@@ -123,6 +123,8 @@ class Menu(Navigatable):
         self.configuration_index = 0
 
     def go_left(self, count=1):
+        if len(self) < 2:
+            return
         # FIXME:
         from arcade.glui.window import set_items_brightness
 
@@ -130,6 +132,8 @@ class Menu(Navigatable):
         self.set_selected_index(self._selected_index - count)
 
     def go_right(self, count=1):
+        if len(self) < 2:
+            return
         from arcade.glui.window import set_items_brightness
 
         set_items_brightness(1.0, duration=0.300)
