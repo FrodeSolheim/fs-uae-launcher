@@ -45,6 +45,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - In the downloads (not the Linux packages), the built-in input configs were not found, so FS-UAE Arcade did not react to the keyboard, and the built-in gamepad configs were not used either: the paths in their list start with ./, which a resource in Resources/fsgs.zip is not found by.
 - The RPM package requires PyQt6 (it required PyQt5, which the launcher no longer uses) and PyOpenGL, as the Debian package does.
 - The fs-uae-arcade package, Debian and now RPM too, installs /usr/bin/fs-uae-arcade, which starts FS-UAE Arcade (fs-uae-launcher --arcade); make install installs it too. The Debian package, built from the launcher's source since 3.2.22, was empty, and replaced the older fs-uae-arcade package that had the command.
+- FS-UAE Arcade's notifications have the size of the other texts: their font kept the size computed for the small window that Arcade opens before going full-screen.
 
 - Fixed .7z archives, which could not be read.
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
