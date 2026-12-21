@@ -4,6 +4,13 @@ from fsbc.system import macosx
 from fsgs.util import sdl2
 from fsui.qt import QEvent, Qt, is_pyqt6, qflags, qvalue
 
+WHEEL_STEP_ANGLE = 120
+MOUSE_BUTTONS = {
+    Qt.MouseButton.LeftButton: "left",
+    Qt.MouseButton.RightButton: "right",
+    Qt.MouseButton.BackButton: "back",
+}
+
 
 class KeySym:
     def __init__(self):
@@ -62,7 +69,12 @@ class Event:
         x = (x * 1920) // window_size[0]
         y = 1080 - (y * 1080) // window_size[1]
         event["pos"] = x, y
+        event["button"] = MOUSE_BUTTONS.get(ev.button(), "")
         return event
+
+    @classmethod
+    def create_mouse_wheel_event(cls, steps):
+        return {"type": "mouse-wheel", "steps": steps}
 
     @classmethod
     def create_fake_mouse_event(cls, type_, x, y, window_size):

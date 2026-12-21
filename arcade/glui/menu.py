@@ -144,6 +144,19 @@ class Menu(Navigatable):
 
         enter_menu(result)
 
+    def find_mouse_target(self, pos):
+        """What a click at pos (in the 1920x1080 coordinate system) is for, or None."""
+        return None
+
+    def hover_mouse_target(self, target):
+        pass
+
+    def click_mouse_target(self, target):
+        pass
+
+    def scroll(self, steps):
+        pass
+
     def render(self):
         pass
 

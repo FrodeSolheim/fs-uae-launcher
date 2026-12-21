@@ -16,6 +16,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 - A controller that no config file matches is mapped from SDL's mapping for it (SDL's own, or SDL_GameControllerDB's, which FS-UAE 3 bundles), which FS-UAE 3's device helper passes on, translated to the universal gamepad as FS-UAE 3 does: FS-UAE Arcade's menu works with it, and the joystick configuration starts from it when there is no bundled config for the controller. Needs FS-UAE 3.3.
+- FS-UAE Arcade can be used with a mouse: a click on the card in the middle opens it and one on another card brings it to the middle, the wheel scrolls, a game's menu follows the pointer, a click on the controllers' page starts the game, and the right or back button goes back. The "+" in the top bar now opens its menu when it is clicked.
 
 ### Changed
 - The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.

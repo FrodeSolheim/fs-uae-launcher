@@ -16,6 +16,61 @@ from arcade.glui.texturemanager import TextureManager
 
 LIGHTING = False
 MIN_WRAPAROUND_ITEMS = 9
+MAX_ITEM_DISTANCE = 9
+ITEM_AREA = 0.9
+ITEM_BOTTOM = -0.5
+FOV_Y = 45.0
+ASPECT = 16.0 / 9.0
+
+
+def get_item_position(ip_distance):
+    inverse = ip_distance < 0
+    ip_distance = abs(ip_distance)
+    # y = 0.02 - 0.5
+    # y = 0.243
+    y = 0.293
+    z = -3.1
+    if ip_distance < 1.0:
+        x = ip_distance * 0.8
+        ip_rotation = -45.0 * ip_distance
+        z = z + 0.6 - 0.6 * ip_distance
+    else:
+        # x = 0.8 + 0.15 * (ip_distance - 1.0)
+        # x = 0.8 + 0.20 * (ip_distance - 1.0)
+        x = 0.8 + 0.33 * (ip_distance - 1.0)
+        ip_rotation = -45.0
+    if inverse:
+        return [-x, y, z], -ip_rotation
+    else:
+        return [x, y, z], ip_rotation
+
+
+def get_item_size(item):
+    height = math.sqrt(ITEM_AREA / item.ratio)
+    return item.ratio * height, height
+
+
+def is_item_shown(item_index, center_index, num_items):
+    if num_items >= MIN_WRAPAROUND_ITEMS:
+        return True
+    return 0 <= item_index - (center_index // num_items * num_items) < num_items
+
+
+def is_item_at(item, distance, pos):
+    """Whether the card at this distance from the center is drawn at pos (in the 1920x1080
+    coordinate system): where the line of sight through pos crosses the card's plane."""
+    (item_x, item_y, item_z), rotation = get_item_position(distance)
+    sin, cos = math.sin(math.radians(rotation)), math.cos(math.radians(rotation))
+    half_height = math.tan(math.radians(FOV_Y / 2))
+    sight_x = (pos[0] / 1920 * 2 - 1) * half_height * ASPECT
+    sight_y = (pos[1] / 1080 * 2 - 1) * half_height
+    depth = (sin * item_x + cos * item_z) / (sin * sight_x - cos)
+    if depth <= 0:
+        return False
+    x = cos * (depth * sight_x - item_x) + sin * (depth + item_z)
+    y = depth * sight_y - item_y
+    width, height = get_item_size(item)
+    return abs(x) <= width / 2 and ITEM_BOTTOM <= y <= ITEM_BOTTOM + height
 
 
 def render_menu(menu, what=None, skip_center_item=False):
@@ -45,33 +100,12 @@ def _render_menu(menu, what=None, skip_center_item=False):
 
     # glEnable(GL_DEPTH_TEST)
 
-    def get_item_position(ip_distance):
-        inverse = ip_distance < 0
-        ip_distance = abs(ip_distance)
-        # y = 0.02 - 0.5
-        # y = 0.243
-        y = 0.293
-        z = -3.1
-        if ip_distance < 1.0:
-            x = ip_distance * 0.8
-            ip_rotation = -45.0 * ip_distance
-            z = z + 0.6 - 0.6 * ip_distance
-        else:
-            # x = 0.8 + 0.15 * (ip_distance - 1.0)
-            # x = 0.8 + 0.20 * (ip_distance - 1.0)
-            x = 0.8 + 0.33 * (ip_distance - 1.0)
-            ip_rotation = -45.0
-        if inverse:
-            return [-x, y, z], -ip_rotation
-        else:
-            return [x, y, z], ip_rotation
-
     def yield_render_item_sequence():
         if not skip_center_item:
             yield i_position
         # if MenuGameTransition.value == 0: #< 0.00001:
         # for i in range(9, 0, -1):
-        for i in range(1, 10):
+        for i in range(1, MAX_ITEM_DISTANCE + 1):
             # if (i_position - i) >= min_item:
             yield i_position - i
             # if (i_position + i) <= max_item:
@@ -117,9 +151,8 @@ def _render_menu(menu, what=None, skip_center_item=False):
         fs_emu_blending(False)
 
         for item_index in list(yield_render_item_sequence()):
-            if num_items < MIN_WRAPAROUND_ITEMS:
-                if not (0 <= item_index - (i_position // num_items * num_items) < num_items):
-                    continue
+            if not is_item_shown(item_index, i_position, num_items):
+                continue
 
             rel_index = item_index - position  # selected
 
@@ -132,11 +165,10 @@ def _render_menu(menu, what=None, skip_center_item=False):
 
             gl.glTranslate(*pos)
             scale = 1.0
-            area = 0.9
+            area = ITEM_AREA
 
             item = menu[item_index % num_items]
-            height = math.sqrt(area / item.ratio)
-            width = item.ratio * height
+            width, height = get_item_size(item)
 
             if rel_index <= 0.0:
                 spec = 0.8
@@ -389,6 +421,31 @@ def render_item_shadow(ratio=1.0, brightness=1.0, area=None):
 class ItemMenu(Menu):
     def __init__(self, title=""):
         Menu.__init__(self, title)
+
+    def find_mouse_target(self, pos):
+        position = self.position
+        center = int(round(position))
+        for distance in range(MAX_ITEM_DISTANCE + 1):
+            for index in sorted({center - distance, center + distance}):
+                if is_item_shown(index, center, len(self)) and is_item_at(
+                    self[index % len(self)], index - position, pos
+                ):
+                    return index
+        return None
+
+    def click_mouse_target(self, target):
+        if target == self.get_selected_index():
+            self.activate()
+        elif target > self.get_selected_index():
+            self.go_right(target - self.get_selected_index())
+        else:
+            self.go_left(self.get_selected_index() - target)
+
+    def scroll(self, steps):
+        if steps > 0:
+            self.go_right(steps)
+        else:
+            self.go_left(-steps)
 
     def render(self):
         render_bottom_bar()
