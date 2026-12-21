@@ -11,13 +11,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from arcade.glui import imageloader
+from arcade.glui.bottombar import COORDS, MAIN_SCREEN_SIZE, get_screen_coords
+from arcade.glui.cards import COVER_SIZE
 from arcade.glui.items import (
     PREVIEW_GAME_COUNT,
+    SCREEN_COUNT,
+    GameItem,
     LetterItem,
     MenuItem,
     PlatformItem,
     ShuffleMenuItem,
 )
+from arcade.glui.texture import Texture
 from fsgs.Database import Database
 
 GAMES = [
@@ -32,6 +38,11 @@ GAMES = [
     ("Lemmings", True),
     ("Zool", True),
 ]
+
+
+def create_game(name, cover=None, title_picture=None, screens=()) -> GameItem:
+    screenshots = [*screens, *[None] * (SCREEN_COUNT - len(screens))]
+    return GameItem(["uuid-" + name, name, "amiga", 1990, "", cover, title_picture, *screenshots])
 
 
 class CardPreviewsTestCase(unittest.TestCase):
@@ -66,12 +77,12 @@ class CardPreviewsTestCase(unittest.TestCase):
                 cursor.execute("INSERT INTO search_term (game, term) VALUES (?, ?)", (i + 1, term))
         self.database.commit()
 
-    def add_game(self, name, platform, terms) -> None:
+    def add_game(self, name, platform, terms, title_picture=None, cover=None) -> None:
         cursor = self.database.cursor()
         cursor.execute(
-            "INSERT INTO game (uuid, name, platform, sort_key, have, adult, published) "
-            "VALUES (?, ?, ?, ?, 4, 0, 1)",
-            ("uuid-" + name, name, platform, name.lower()),
+            "INSERT INTO game (uuid, name, platform, sort_key, front_image, title_image, have, "
+            "adult, published) VALUES (?, ?, ?, ?, ?, ?, 4, 0, 1)",
+            ("uuid-" + name, name, platform, name.lower(), cover, title_picture),
         )
         game_id = cursor.lastrowid
         for term in terms:
@@ -121,14 +132,96 @@ class CardPreviewsTestCase(unittest.TestCase):
         )
         self.assertIn("List", self.categories())
 
-    def test_the_screenshots_go_through_the_games_in_turn(self) -> None:
+    def get_category_screens(self, *games) -> list:
         item = LetterItem("A")
-        games = [mock.Mock(), mock.Mock()]
         for game in games:
-            game.get_screen_texture.side_effect = lambda n, game=game: (game, n)
-        with mock.patch.object(item, "get_preview_games", return_value=games):
-            screens = [item.get_screen_texture(n) for n in range(1, 6)]
+            game.get_screen_texture = lambda n, game=game: (game.title, n)
+        with (
+            mock.patch.object(item, "get_preview_games", return_value=games),
+            mock.patch.object(Texture, "missing_screenshot", "missing"),
+        ):
+            return [item.get_screen_texture(n) for n in range(1, 6)]
+
+    def test_the_screenshots_go_through_the_games_in_turn(self) -> None:
         self.assertEqual(
-            screens,
-            [(games[0], 1), (games[1], 1), (games[0], 2), (games[1], 2), (games[0], 3)],
+            self.get_category_screens(
+                create_game("Agony", screens=["1", "2", "3", "4", "5"]),
+                create_game("Apidya", screens=["1", "2", "3", "4", "5"]),
+            ),
+            [("Agony", 1), ("Apidya", 1), ("Agony", 2), ("Apidya", 2), ("Agony", 3)],
+        )
+
+    def test_a_game_without_screenshots_leaves_its_turns_to_the_others(self) -> None:
+        self.assertEqual(
+            self.get_category_screens(
+                create_game("Black Dawn", cover="cover"),
+                create_game("Rygar", cover="cover", screens=["1", "2"]),
+            ),
+            [("Black Dawn", 1), ("Rygar", 1), ("Rygar", 2), ("Rygar", 3), "missing"],
+        )
+
+    def test_games_without_a_cover_are_shown_when_no_game_has_one(self) -> None:
+        for name, title_picture in [("Quadrel", "sha1:title"), ("Quest", None)]:
+            self.add_game(name, "amiga", ["l:q", "s:amiga"], title_picture)
+        self.assertEqual(self.names(LetterItem("Q").get_preview_games()), ["Quadrel"])
+        self.add_game("Qwak", "amiga", ["l:q", "s:amiga"], cover="sha1:cover")
+        self.assertEqual(self.names(LetterItem("Q").get_preview_games()), ["Qwak"])
+
+
+class GamePicturesTestCase(unittest.TestCase):
+    def test_a_card_shows_the_cover_else_the_title_picture_else_a_screenshot(self) -> None:
+        size = "?w=480&h=640&t=cc&f=jpg"
+        game = create_game("Zool", cover="cover", title_picture="title", screens=["1"])
+        self.assertEqual(game.get_image_files(), ["cover" + size])
+        game = create_game("Solomon's Key 2", title_picture="title", screens=["1"])
+        self.assertEqual(game.get_image_files(), ["title" + size])
+        game = create_game("Sqrxz", screens=["1"])
+        self.assertEqual(game.get_image_files(), ["1" + size])
+        self.assertEqual(create_game("Roll or Die").get_image_files(), [])
+
+    def test_a_card_without_a_cover_nor_a_title_picture_shows_the_title(self) -> None:
+        with (
+            mock.patch.object(MenuItem, "render"),
+            mock.patch("arcade.glui.items.render_card_label") as render_card_label,
+        ):
+            create_game("Zool", cover="cover").render(0.75, 1.0)
+            create_game("Solomon's Key 2", title_picture="title").render(0.75, 1.0)
+            render_card_label.assert_not_called()
+            create_game("Roll or Die").render(0.75, 1.0)
+            render_card_label.assert_called_once_with("Roll or Die", 0.75, 1.0)
+
+    def test_the_title_picture_and_the_cover_stand_in_for_missing_screenshots(self) -> None:
+        cover = "cover?w=480&h=640&t=cc&f=jpg"
+        game = create_game("Black Dawn", cover="cover")
+        self.assertEqual([game.get_screen_path(n) for n in (1, 2)], [cover, None])
+        game = create_game("Aliex", cover="cover", title_picture="title", screens=["1", "2"])
+        self.assertEqual(game.get_screen_paths(), ["1?s=1x", "2?s=1x", "title?s=1x", cover])
+        screens = ["1", "2", "3", "4", "5"]
+        game = create_game("Zool", cover="cover", title_picture="title", screens=screens)
+        self.assertEqual(game.get_screen_paths(), [screen + "?s=1x" for screen in screens])
+
+    def test_other_pictures_stand_in_for_those_that_cannot_be_loaded(self) -> None:
+        size = "?w=480&h=640&t=cc&f=jpg"
+        screens = ["1", "2", "3", "4", "5"]
+        game = create_game("Extase", cover="cover", title_picture="title", screens=screens)
+        with mock.patch.object(imageloader, "error_set", {"cover" + size, "2?s=1x"}):
+            self.assertEqual(game.get_image_files(), ["title" + size])
+            self.assertEqual(
+                game.get_screen_paths(), ["1?s=1x", "3?s=1x", "4?s=1x", "5?s=1x", "title?s=1x"]
+            )
+        self.assertEqual(game.get_image_files(), ["cover" + size])
+        game = create_game("Extase", cover="cover", title_picture="title")
+        with mock.patch.object(imageloader, "error_set", {"cover" + size}):
+            self.assertEqual(game.get_screen_paths(), ["title?s=1x"])
+
+    def test_the_bottom_bar_shows_the_middle_of_a_cover(self) -> None:
+        screenshot = Texture(1, size=(320, 400))
+        self.assertEqual(get_screen_coords(screenshot, MAIN_SCREEN_SIZE), COORDS)
+        cover = Texture(1, size=COVER_SIZE)
+        left, right, bottom, top = get_screen_coords(cover, MAIN_SCREEN_SIZE)
+        self.assertEqual((left, right), (0.0, 1.0))
+        self.assertAlmostEqual(top, 1.0 - bottom)
+        shown_width, shown_height = COVER_SIZE[0], COVER_SIZE[1] * (bottom - top)
+        self.assertAlmostEqual(
+            shown_width / shown_height, MAIN_SCREEN_SIZE[0] / MAIN_SCREEN_SIZE[1]
         )

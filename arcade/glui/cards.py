@@ -8,6 +8,7 @@ from arcade.glui.texture import Texture
 from fsui.qt import QColor, QFont, QFontMetricsF, QImage, QPainter, QPen, QPointF, QRectF
 
 CARD_BASE = -0.5
+COVER_SIZE = (480, 640)
 LABEL_SIZE = (384, 160)
 LABEL_WIDTH = 0.62
 LABEL_BORDER = 6
