@@ -29,7 +29,50 @@ FAVORITE_LABEL_COLOR = QColor.fromRgbF(*FAVORITE_COLOR)
 DIRTY_WHILE_NOT_LOADED = True
 
 PREVIEW_GAME_COUNT = 5
+EARLIEST_GAME_YEAR = 1950
 PREVIEW_MOSAIC_SIZE = 4
+
+GENRES = [
+    ("action", "Action"),
+    ("actionadventure", "Action Adventure"),
+    ("adventure", "Adventure"),
+    ("arcade", "Arcade"),
+    ("beatemup", "Beat 'em up"),
+    ("board", "Board Game"),
+    ("breakout", "Breakout"),
+    ("cards", "Card Game"),
+    ("dungeoncrawler", "Dungeon Crawler"),
+    ("educational", "Educational"),
+    ("fighting", "Fighting"),
+    ("flight", "Flight"),
+    ("football", "Football"),
+    ("golf", "Golf"),
+    ("horror", "Horror"),
+    ("manager", "Management"),
+    ("maze", "Maze"),
+    ("pinball", "Pinball"),
+    ("platform", "Platform"),
+    ("pointandclick", "Point and Click"),
+    ("puzzle", "Puzzle"),
+    ("quiz", "Quiz"),
+    ("racing", "Racing"),
+    ("rpg", "Role-Playing"),
+    ("shootemup", "Shoot 'em up"),
+    ("shooter", "Shooter"),
+    ("simulation", "Simulation"),
+    ("sports", "Sports"),
+    ("strategy", "Strategy"),
+    ("text", "Text Adventure"),
+    ("wargame", "Wargame"),
+]
+PLAYER_COUNTS = [
+    ("1", "1 Player"),
+    ("2", "2 Players"),
+    ("2s", "2 Players at Once"),
+    ("3", "3 Players"),
+    ("4", "4 Players"),
+    ("4s", "4 Players at Once"),
+]
 
 
 def create_item_menu(name):
@@ -277,9 +320,11 @@ class MenuItem(object):
             ListItem.create_favorites_item(),
             PlatformMenuItem(),
             LetterMenuItem(),
+            GenreMenuItem(),
+            YearMenuItem(),
+            PlayersMenuItem(),
             ShuffleMenuItem(),
             ListMenuItem(),
-            # YearMenuItem(),
             # KeywordMenuItem(),
         ]
         if len(menu_path) == 0:
@@ -983,28 +1028,83 @@ class LetterItem(AutoExpandItem):
         return "l:{0}".format(self.letter.lower()), []
 
 
-class YearMenuItem(MenuItem):
-    def __init__(self):
-        MenuItem.__init__(self)
-        self.title = gettext("Year")
-        self.path_title_active = "Choose Year"
+class FilterMenuItem(CategoryItem):
+    """A filter that offers only the choices that have games among those shown, and that is left
+    out when there are none."""
+
+    menu_title = ""
+
+    def create_choices(self, menu_path):
+        raise NotImplementedError
+
+    def find_choices(self, menu_path):
+        for item in self.create_choices(menu_path):
+            item.parent_path = menu_path
+            if item.find_games():
+                yield item
+
+    def is_offered(self):
+        return next(self.find_choices(self.parent_path + [self]), None) is not None
 
     def activate(self, menu):
-        print("YearMenuItem.activate")
-        menu = create_item_menu(gettext("Select Year"))
-        # for year in GameList().get().get_years(): # FIXME: GET YEARS FROM
-        # FILTERED GAME LIST
-        #     item = YearItem(year)
-        #     menu.append(item)
-        return menu
+        new_menu = create_item_menu(self.menu_title)
+        menu_path = self.create_menu_path(menu)
+        new_menu.update_path(menu_path)
+        for item in self.find_choices(menu_path):
+            new_menu.append(item)
+        return new_menu
+
+
+class GenreMenuItem(FilterMenuItem):
+    def __init__(self):
+        FilterMenuItem.__init__(self)
+        self.title = gettext("Genre")
+        self.path_title_active = "Choose Genre"
+        self.menu_title = gettext("Select Genre")
+
+    def create_choices(self, menu_path):
+        items = [GenreItem(tag, gettext(title)) for tag, title in GENRES]
+        return sorted(items, key=lambda item: item.title)
+
+
+class GenreItem(AutoExpandItem):
+    def __init__(self, tag, title):
+        AutoExpandItem.__init__(self)
+        self.tag = tag
+        self.title = title
+        self.path_title = title
+
+    def get_category_filter(self):
+        def category_filter(category):
+            return category.__class__ != GenreMenuItem
+
+        return category_filter
+
+    def get_filter_clause(self):
+        return "tag:{0}".format(self.tag), []
+
+
+class YearMenuItem(FilterMenuItem):
+    def __init__(self):
+        FilterMenuItem.__init__(self)
+        self.title = gettext("Year")
+        self.path_title_active = "Choose Year"
+        self.menu_title = gettext("Select Year")
+
+    def create_choices(self, menu_path):
+        years = {game.year for game in self.generate_game_items(menu_path)}
+        return [YearItem(year) for year in sorted(y for y in years if isinstance(y, int))]
 
 
 class YearItem(AutoExpandItem):
     def __init__(self, year):
         AutoExpandItem.__init__(self)
-        self.year = year
+        self._year = year
         self.title = str(year)
         self.path_title = str(year)
+
+    def get_filter_clause(self):
+        return "year:{0}".format(self._year), []
 
     def get_category_filter(self):
         def category_filter(category):
@@ -1016,10 +1116,38 @@ class YearItem(AutoExpandItem):
 
         # def get_game_filter(self):
         #     def game_filter(game_info):
-        #         if game_info.year == self.year:
+        #         if game_info.year == self._year:
         #             return True
         #         return False
         #     return game_filter
+
+
+class PlayersMenuItem(FilterMenuItem):
+    def __init__(self):
+        FilterMenuItem.__init__(self)
+        self.title = gettext("Players")
+        self.path_title_active = "Choose Players"
+        self.menu_title = gettext("Select Players")
+
+    def create_choices(self, menu_path):
+        return [PlayersItem(players, gettext(title)) for players, title in PLAYER_COUNTS]
+
+
+class PlayersItem(AutoExpandItem):
+    def __init__(self, players, title):
+        AutoExpandItem.__init__(self)
+        self.players = players
+        self.title = title
+        self.path_title = title
+
+    def get_category_filter(self):
+        def category_filter(category):
+            return category.__class__ != PlayersMenuItem
+
+        return category_filter
+
+    def get_filter_clause(self):
+        return "players:{0}".format(self.players), []
 
 
 class KeywordMenuItem(MenuItem):
@@ -1146,7 +1274,10 @@ class GameItem(MenuItem):
 
     @property
     def year(self):
-        return self.game_info[3]
+        year = self.game_info[3]
+        if isinstance(year, int) and year < EARLIEST_GAME_YEAR:
+            return None
+        return year
 
     @property
     def publisher(self):
