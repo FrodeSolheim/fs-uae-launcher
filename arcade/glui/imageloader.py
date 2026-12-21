@@ -5,11 +5,17 @@ from functools import lru_cache
 from uuid import uuid4
 from zipfile import ZipFile
 
+from requests.exceptions import ConnectionError, Timeout
+
 from arcade.glui.texturemanager import TextureManager
 from arcade.resources import logger
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.network import http_get, openretro_url_prefix
 from fsui.qt import QImage
+
+LOADER_THREAD_COUNT = 4
+CONNECT_TIMEOUT = 10
+READ_TIMEOUT = 20
 
 error_set = set()
 
@@ -41,12 +47,11 @@ def get_file_for_sha1_cached(sha1, size_arg, cache_ext):
     url = "{}/image/{}{}".format(openretro_url_prefix(), sha1, size_arg)
     print("[IMAGES]", url)
 
-    r = http_get(url, stream=True)
+    r = http_get(url, stream=True, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
     try:
         r.raise_for_status()
         cache_file_partial = "{}.{}.partial".format(cache_file, str(uuid4())[:8])
-        if not os.path.exists(os.path.dirname(cache_file_partial)):
-            os.makedirs(os.path.dirname(cache_file_partial))
+        os.makedirs(os.path.dirname(cache_file_partial), exist_ok=True)
         with open(cache_file_partial, "wb") as f:
             for chunk in r.iter_content(chunk_size=65536):
                 f.write(chunk)
@@ -72,15 +77,14 @@ def get_file_for_sha1(sha1):
 
 def load_image(relative_path):
     path = ""
+    if relative_path in error_set:
+        return None, (0, 0)
     try:
         if relative_path.startswith("sha1:"):
             sha1 = relative_path[5:]
             path = get_file_for_sha1(sha1)
         else:
             path = relative_path
-
-        if relative_path in error_set:
-            return None, (0, 0)
 
         if hasattr(path, "read"):
             im = QImage()
@@ -99,6 +103,9 @@ def load_image(relative_path):
             pixels = bytes(bits)
         return pixels, (im.width(), im.height())
 
+    except (ConnectionError, Timeout) as e:
+        print("[IMAGES] No answer for", repr(relative_path), repr(e))
+        return None, (0, 0)
     except Exception as e:
         print("[IMAGES] Error loading", repr(relative_path), repr(path), repr(e))
         error_set.add(relative_path)
@@ -116,13 +123,14 @@ class ImageLoader(object):
 
     def __init__(self):
         self._stop_flag = False
+        self._loading = set()
 
     def start(self):
         self._stop_flag = False
-        threading.Thread(
-            target=self.image_loader_thread, name="GameCenterImageLoaderThread"
-        ).start()
-        pass
+        for i in range(LOADER_THREAD_COUNT):
+            threading.Thread(
+                target=self.image_loader_thread, name=f"GameCenterImageLoaderThread{i + 1}"
+            ).start()
 
     def image_loader_thread(self):
         logger.debug("[IMAGES] Image loader started")
@@ -130,15 +138,20 @@ class ImageLoader(object):
         while not self._stop_flag:
             time.sleep(0.01)
 
-            load_ip = None
-            with tm.lock:
-                for ip in tm.image_list:
-                    if tm.image_dict[ip][0] is False:
-                        load_ip = ip
-                        break
+            load_ip = self.take_next_image(tm)
             if load_ip:
                 pixels, size = load_image(load_ip)
                 tm.set_image(load_ip, pixels, size)
+                with tm.lock:
+                    self._loading.remove(load_ip)
+
+    def take_next_image(self, tm):
+        with tm.lock:
+            for ip in tm.image_list:
+                if tm.image_dict[ip][0] is False and ip not in self._loading:
+                    self._loading.add(ip)
+                    return ip
+        return None
 
     def stop(self):
         print("[IMAGES] ImageLoader.stop()")
