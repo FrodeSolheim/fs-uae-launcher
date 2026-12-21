@@ -204,6 +204,7 @@ class BitmapFont(object):
         # Set up some renderbuffer state
 
         from OpenGL.GL import (
+            GL_FRAMEBUFFER_BINDING,
             glBindFramebuffer,
             glCheckFramebufferStatus,
             glDeleteFramebuffers,
@@ -211,6 +212,7 @@ class BitmapFont(object):
             glGenFramebuffers,
         )
 
+        window_frame_buffer = gl.glGetIntegerv(GL_FRAMEBUFFER_BINDING)
         frame_buffer = gl.GLuint()
         glGenFramebuffers(1, frame_buffer)
         glBindFramebuffer(gl.GL_FRAMEBUFFER, frame_buffer)
@@ -271,7 +273,7 @@ class BitmapFont(object):
         gl.glPopMatrix()
         gl.glMatrixMode(gl.GL_MODELVIEW)
         gl.glPopAttrib()
-        glBindFramebuffer(gl.GL_FRAMEBUFFER, 0)
+        glBindFramebuffer(gl.GL_FRAMEBUFFER, window_frame_buffer)
         gl.glPopMatrix()
 
         glDeleteFramebuffers(1, frame_buffer)
