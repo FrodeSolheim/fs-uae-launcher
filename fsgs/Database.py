@@ -250,6 +250,15 @@ class Database(BaseDatabase):
             return row[0]
         return ""
 
+    def get_game_tags(self, game_uuid):
+        query = (
+            "SELECT DISTINCT term FROM search_term WHERE game IN "
+            "(SELECT id FROM game WHERE uuid = ?) AND term LIKE 't:%'"
+        )
+        cursor = self.internal_cursor()
+        cursor.execute(query, (game_uuid,))
+        return [row[0][2:] for row in cursor.fetchall()]
+
     def set_last_game_variant(self, game_uuid, variant_uuid):
         cursor = self.internal_cursor()
         cursor.execute("DELETE FROM last_variant WHERE game_uuid = ?", (game_uuid,))

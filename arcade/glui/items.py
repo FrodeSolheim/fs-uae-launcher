@@ -1,6 +1,7 @@
 import math
 import os
 import random
+from functools import cached_property
 
 from arcade.glui.constants import (
     TOP_ITEM_ARROW,
@@ -75,6 +76,10 @@ PLAYER_COUNTS = [
     ("4", "4 Players"),
     ("4s", "4 Players at Once"),
 ]
+
+
+def genre_titles(tags):
+    return [gettext(title) for tag, title in GENRES if tag in tags]
 
 
 def create_item_menu(name):
@@ -1299,6 +1304,10 @@ class GameItem(MenuItem):
     @property
     def publisher(self):
         return self.game_info[4]
+
+    @cached_property
+    def genres(self):
+        return genre_titles(Database.instance().get_game_tags(self.uuid))
 
     def fix_titles(self):
         try:

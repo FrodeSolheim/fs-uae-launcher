@@ -113,6 +113,19 @@ class FiltersTestCase(unittest.TestCase):
         )
         self.assertEqual(self.titles(GenreMenuItem(), [LetterItem("T")]), ["Platform", "Shooter"])
 
+    def test_a_game_shows_its_genres(self) -> None:
+        genres = {
+            game.title: game.genres
+            for letter in "GPN"
+            for game in LetterItem(letter).generate_game_items([LetterItem(letter)])
+        }
+        self.add_games_with_unknown_years()
+        self.assertEqual(
+            genres, {"Gauntlet II": ["Action", "Shooter"], "Pac-Mania": ["Arcade", "Maze"]}
+        )
+        ninja = LetterItem("N").generate_game_items([LetterItem("N")])
+        self.assertEqual([game.genres for game in ninja], [[]])
+
     def test_a_year_lists_its_games(self) -> None:
         self.assertEqual(self.titles(YearMenuItem()), ["1988", "1990", "1991", "1996"])
         self.assertEqual(self.names(YearItem(1990)), ["Gauntlet II", "Turrican"])
