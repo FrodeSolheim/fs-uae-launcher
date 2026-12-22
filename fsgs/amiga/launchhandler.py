@@ -55,6 +55,7 @@ class LaunchHandler(object):
             "database_email",
             "database_auth",
             "device_id",
+            "arcade_translation_email",
         ]:
             if remove_key in self.config:
                 del self.config[remove_key]

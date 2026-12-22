@@ -1,3 +1,5 @@
+import math
+
 from OpenGL import GL as gl
 
 from arcade.glui.font import BitmapFont, Font
@@ -10,6 +12,7 @@ from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
+from arcade.glui.translation import translated_description
 from arcade.option import Option
 from arcade.resources import gettext
 from fsgs.context import fsgs
@@ -40,6 +43,11 @@ INFO_WHEEL_LINES = 3
 INFO_LABEL_COLOR = (0.0, 0x99 / 0xFF, 0xCC / 0xFF, 1.0)
 INFO_VALUE_COLOR = (1.0, 1.0, 1.0, 1.0)
 INFO_DESCRIPTION_COLOR = (0.85, 0.85, 0.85, 1.0)
+SPINNER_DOTS = 8
+SPINNER_TURN = 1.0
+SPINNER_RADIUS = 11
+SPINNER_DOT = 3
+NOT_LAID_OUT = object()
 
 
 # FIXME: REMOVE?
@@ -685,6 +693,9 @@ class GameInfoPanel(Navigatable):
         self.config_list = []
         self.layout_values = None
         self.layout_key = None
+        self.layout_text = NOT_LAID_OUT
+        self.translating = False
+        self.description = ""
         self.rows = []
         self.lines = []
         self.count = 0
@@ -719,7 +730,7 @@ class GameInfoPanel(Navigatable):
 
     def render(self, values):
         self.layout(values)
-        if not self.rows and not self.lines:
+        if not self.rows and not self.lines and not self.translating:
             return
         focused = State.get().navigatable is self
         render = Render.get()
@@ -750,6 +761,8 @@ class GameInfoPanel(Navigatable):
             )
             y -= INFO_ROW_HEIGHT
         y -= INFO_DESCRIPTION_GAP
+        if self.translating:
+            self.render_translating(render, y)
         color = INFO_VALUE_COLOR if focused else INFO_DESCRIPTION_COLOR
         for i, line in enumerate(self.lines[self.offset : self.offset + self.count]):
             render.text(
@@ -774,25 +787,67 @@ class GameInfoPanel(Navigatable):
                 shadow=True,
             )
 
+    def render_translating(self, render, y):
+        """A ring of dots whose brightest one turns, and the reason, while the description is
+        being translated: a game without description shows nothing there."""
+        text = gettext("Translating the description\u2026")
+        _, height = render.measure_text(text, Font.list_subtitle_font)
+        center_x = INFO_LEFT + SPINNER_RADIUS
+        center_y = y + height / 2
+        lead = int(State.get().time * SPINNER_DOTS / SPINNER_TURN)
+        red, green, blue, _ = INFO_LABEL_COLOR
+        gl.glDisable(gl.GL_DEPTH_TEST)
+        fs_emu_texturing(False)
+        fs_emu_blending(True)
+        gl.glBegin(gl.GL_QUADS)
+        for i in range(SPINNER_DOTS):
+            angle = math.pi / 2 - 2 * math.pi * i / SPINNER_DOTS
+            x = center_x + SPINNER_RADIUS * math.cos(angle)
+            dot_y = center_y + SPINNER_RADIUS * math.sin(angle)
+            alpha = 1.0 - ((lead - i) % SPINNER_DOTS) / SPINNER_DOTS
+            gl.glColor4f(red * alpha, green * alpha, blue * alpha, alpha)
+            gl.glVertex2f(x - SPINNER_DOT, dot_y - SPINNER_DOT)
+            gl.glVertex2f(x + SPINNER_DOT, dot_y - SPINNER_DOT)
+            gl.glVertex2f(x + SPINNER_DOT, dot_y + SPINNER_DOT)
+            gl.glVertex2f(x - SPINNER_DOT, dot_y + SPINNER_DOT)
+        gl.glEnd()
+        gl.glEnable(gl.GL_DEPTH_TEST)
+        render.text(
+            text,
+            Font.list_subtitle_font,
+            INFO_LEFT + 2 * SPINNER_RADIUS + 16,
+            y,
+            color=INFO_LABEL_COLOR,
+            shadow=True,
+        )
+        render.dirty = True
+
     def layout(self, values):
         key = (Font.list_subtitle_font.size, Font.main_path_font.size)
-        if values is self.layout_values and key == self.layout_key:
-            return
-        self.layout_values = values
-        self.layout_key = key
-        self.offset = 0
+        if values is not self.layout_values or key != self.layout_key:
+            self.layout_values = values
+            self.layout_key = key
+            self.layout_text = NOT_LAID_OUT
+            self.description = game_description(values)
 
-        def measure_value(text):
-            return Render.get().measure_text(text, Font.main_path_font)[0]
+            def measure_value(text):
+                return Render.get().measure_text(text, Font.main_path_font)[0]
+
+            self.rows = [
+                (label, shorten(value, INFO_RIGHT - INFO_VALUE_LEFT, measure_value))
+                for label, value in info_rows(values)
+            ]
+        text = translated_description(self.description)
+        if text == self.layout_text:
+            return
+        self.layout_text = text
+        self.translating = text is None
+        self.offset = 0
 
         def measure_line(text):
             return Render.get().measure_text(text, Font.list_subtitle_font)[0]
 
-        self.rows = [
-            (label, shorten(value, INFO_RIGHT - INFO_VALUE_LEFT, measure_value))
-            for label, value in info_rows(values)
-        ]
-        self.lines = wrap_text(game_description(values), INFO_RIGHT - INFO_LEFT, measure_line)
+        self.lines = wrap_text(text or "", INFO_RIGHT - INFO_LEFT, measure_line)
         top = INFO_TOP - len(self.rows) * INFO_ROW_HEIGHT - INFO_DESCRIPTION_GAP
         self.count = (top - INFO_BOTTOM) // INFO_LINE_HEIGHT + 1
         if len(self.lines) > self.count:

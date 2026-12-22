@@ -12,3 +12,5 @@ class ArcadeSettingsPage(SettingsPage):
         self.add_option(Option.ARCADE_FULLSCREEN)
         self.add_option(Option.ARCADE_THEME)
         self.add_option(Option.ARCADE_INITIAL_FAVORITES)
+        self.add_option(Option.ARCADE_TRANSLATE_DESCRIPTIONS)
+        self.add_option(Option.ARCADE_TRANSLATION_EMAIL)

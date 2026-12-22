@@ -70,7 +70,7 @@ def wrap_text(text, width, measure):
             lines.append("")
             continue
         line = ""
-        for word in paragraph.split():
+        for word in [word for word in paragraph.split(" ") if word]:
             candidate = line + " " + word if line else word
             if line and measure(candidate) > width:
                 lines.append(line)

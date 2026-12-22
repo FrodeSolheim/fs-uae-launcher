@@ -518,6 +518,7 @@ class LauncherApp(ApplicationMixin, fsui.Application):
             "database_email",
             "database_auth",
             "device_id",
+            "arcade_translation_email",
         ]:
             if remove_key in config:
                 del config[remove_key]

@@ -31,6 +31,8 @@ class Option(object):
     ARCADE_SEARCH = "arcade_search"
     ARCADE_SHUTDOWN = "arcade_shutdown"
     ARCADE_THEME = "arcade_theme"
+    ARCADE_TRANSLATE_DESCRIPTIONS = "arcade_translate_descriptions"
+    ARCADE_TRANSLATION_EMAIL = "arcade_translation_email"
     ASSUME_REFRESH_RATE = "assume_refresh_rate"
     ATARI_DATABASE = "atari_database"
     ATARI_MODEL = "atari_model"

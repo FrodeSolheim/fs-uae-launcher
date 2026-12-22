@@ -134,6 +134,9 @@ msgstr "Arcade commence avec les filtres favoris"
 msgid "Arcade theme"
 msgstr "Thème Arcade"
 
+msgid "Arcade translates game descriptions with MyMemory"
+msgstr "Arcade traduit les descriptions des jeux avec MyMemory"
+
 msgid "Audio"
 msgstr "Audio"
 
@@ -479,6 +482,9 @@ msgstr "Téléchargement {0}..."
 
 msgid "Drive Count"
 msgstr "Nombre de disque"
+
+msgid "E-mail address for MyMemory in Arcade (50,000 characters a day instead of 5,000)"
+msgstr "Courriel pour MyMemory dans Arcade (50 000 caractères par jour au lieu de 5 000)"
 
 msgid "E-mail:"
 msgstr "Courriel :"
@@ -1324,6 +1330,9 @@ msgstr "Basculer Entre le Mode Fenêtré et Plein Ecran"
 
 msgid "Toggle quick settings sidebar"
 msgstr "Basculer les paramètres rapides de la barre latérale"
+
+msgid "Translating the description…"
+msgstr "Traduction de la description…"
 
 msgid "Turbo"
 msgstr "Turbo"

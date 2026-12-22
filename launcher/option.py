@@ -121,6 +121,18 @@ options = {
         "type": "Choice",
         "values": [("blue", N_("Blue")), ("red", N_("Red"))],
     },
+    Option.ARCADE_TRANSLATE_DESCRIPTIONS: {
+        "default": "0",
+        "description": N_("Arcade translates game descriptions with MyMemory"),
+        "type": "Boolean",
+    },
+    Option.ARCADE_TRANSLATION_EMAIL: {
+        "default": "",
+        "description": N_(
+            "E-mail address for MyMemory in Arcade (50,000 characters a day instead of 5,000)"
+        ),
+        "type": "string",
+    },
     Option.ATARI_DATABASE: {
         "default": "0",
         "description": ("Enable/disable use of the Atari ST game database"),
