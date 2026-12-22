@@ -13,6 +13,7 @@ class Menu(Navigatable):
         self.title = title
         self.parent_menu = None
         self.parents = []
+        self.opening_item = None
         self.items = []
         self._selected_index = 0
         self.position = 0.0
@@ -136,13 +137,14 @@ class Menu(Navigatable):
         self.set_selected_index(self._selected_index + count)
 
     def activate(self):
-        result = self.selected_item.activate(self)
+        item = self.selected_item
+        result = item.activate(self)
         if result is None:
             return
         # FIXME
         from arcade.glui.window import enter_menu
 
-        enter_menu(result)
+        enter_menu(result, item=item)
 
     def find_mouse_target(self, pos):
         """What a click at pos (in the 1920x1080 coordinate system) is for, or None."""
