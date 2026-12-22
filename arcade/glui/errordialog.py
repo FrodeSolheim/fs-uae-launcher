@@ -6,30 +6,18 @@ from OpenGL import GL as gl
 from arcade.glui.dialog import Dialog
 from arcade.glui.font import Font
 from arcade.glui.render import Render
-from arcade.glui.state import State
 
 MAX_LINE = 30
 
 
 def show_exception():
+    """Shows the exception being handled in an error dialog, which BACK closes
+    (window.default_input_func). It returns at once: the main loop goes on, so
+    the dialog is drawn and the input read."""
     import traceback
 
     backtrace = traceback.format_exc()
-    State.get().dialog = ErrorDialog(sys.exc_info()[1], backtrace)
-    show_error_state = {"stop": False}
-    while not show_error_state["stop"]:
-
-        def input_func(button):
-            if button == "BACK":
-                show_error_state["stop"] = True
-
-        # FIXME
-        from arcade.glui.window import main_loop_iteration
-
-        if main_loop_iteration(input_func=input_func):
-            break
-    State.get().dialog.destroy()
-    State.get().dialog = None
+    ErrorDialog(sys.exc_info()[1], backtrace).show()
 
 
 class ErrorDialog(Dialog):

@@ -18,6 +18,7 @@ from arcade.glui.animation import AnimateValueBezier, AnimationSystem
 from arcade.glui.bezier import Bezier
 from arcade.glui.constants import TOP_HEIGHT
 from arcade.glui.displaylists import DisplayLists
+from arcade.glui.errordialog import ErrorDialog
 from arcade.glui.font import BitmapFont, Font
 from arcade.glui.imageloader import ImageLoader
 from arcade.glui.input import InputHandler
@@ -644,6 +645,11 @@ def toggle_favorite():
 
 
 def default_input_func(button):
+    dialog = State.get().dialog
+    if isinstance(dialog, ErrorDialog):
+        if button == "BACK":
+            dialog.close()
+        return
     if button == "LEFT":
         State.get().navigatable.go_left()
     elif button == "RIGHT":
