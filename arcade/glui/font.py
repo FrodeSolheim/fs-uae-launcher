@@ -1,9 +1,11 @@
 import json
 import traceback
+import unicodedata
 
 from OpenGL import GL as gl
 from OpenGL.GLU import gluOrtho2D
 
+from arcade.arcadetheme import ArcadeTheme
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.texture import Texture
 from arcade.resources import resources
@@ -20,6 +22,32 @@ from fsui.qt import (
 )
 
 CACHE_SIZE = 100
+REPLACEMENTS = {
+    "\u0152": "OE",
+    "\u0153": "oe",
+    "\u00c6": "AE",
+    "\u00e6": "ae",
+    "\u00df": "ss",
+    "\u00d8": "O",
+    "\u00f8": "o",
+    "\u0141": "L",
+    "\u0142": "l",
+    "\u0110": "D",
+    "\u0111": "d",
+    "\u00d0": "D",
+    "\u00f0": "d",
+    "\u00de": "Th",
+    "\u00fe": "th",
+    "\u0131": "i",
+    "\u00ab": '"',
+    "\u00bb": '"',
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u201e": '"',
+    "\u00b7": ".",
+}
 text_cache = []
 for _ in range(CACHE_SIZE):
     text_cache.append({"text": None, "font": None, "texture": None})
@@ -112,14 +140,41 @@ class BitmapFont(object):
 
     def __init__(self, name):
         self.texture = None
+        self.image = None
+        self.glyphs = {}
         self.x = []
         self.y = []
         self.w = [0 for _ in range(256)]
         self.h = 0
         self.load(name)
 
+    def has_glyph(self, c):
+        index = ord(c)
+        if index >= len(self.w):
+            return False
+        if c.isspace():
+            return True
+        if index not in self.glyphs:
+            x, y, w = self.x[index], self.y[index], self.w[index]
+            self.glyphs[index] = any(
+                self.image.pixelColor(i, j).alpha()
+                for i in range(x, x + w)
+                for j in range(y, y + self.h)
+            )
+        return self.glyphs[index]
+
+    def drawable(self, text):
+        """text with the characters the font has no glyph for replaced: Ê, Î or Û by their
+        unaccented letters, Œ by OE, curly quotes by straight ones, the others by "?"."""
+        return "".join(c if self.has_glyph(c) else self.replacement(c) for c in text)
+
+    def replacement(self, c):
+        letters = REPLACEMENTS.get(c, unicodedata.normalize("NFKD", c))
+        return "".join(letter for letter in letters if self.has_glyph(letter)) or "?"
+
     @memoize
     def measure(self, text):
+        text = self.drawable(text)
         required_width = 0
         required_height = self.h
         for c in text:
@@ -130,6 +185,7 @@ class BitmapFont(object):
         global text_cache
         if not text:
             return 0
+        text = self.drawable(text)
 
         # find cached text entry, if any
 
@@ -302,6 +358,7 @@ class BitmapFont(object):
     def load(self, name):
         print("load font", name)
         self.texture = Texture(name + ".png")
+        self.image = ArcadeTheme.get().qimage(name + ".png")
         f = resources.resource_stream(name + ".json")
         doc = json.loads(f.read().decode("UTF-8"))
         self.x = doc["x"]

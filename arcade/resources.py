@@ -1,12 +1,33 @@
 import logging
+import unicodedata
 
 from fsbc.resources import Resources as BaseResources
+from launcher import i18n
 
 logger = logging.getLogger("arcade")
 
+LATIN_LIMIT = 0x250
 
-def _(msg):
-    return str(msg)
+
+def is_latin(letter):
+    return all(
+        ord(c) < LATIN_LIMIT or unicodedata.combining(c)
+        for c in unicodedata.normalize("NFKD", letter)
+    )
+
+
+def drawable_translation(msg, translation):
+    """The translation, unless it has letters of another alphabet than the Latin one (Greek,
+    Cyrillic...), which Arcade's bitmap fonts do not draw: English is better than "?"."""
+    if all(is_latin(c) for c in translation if c.isalpha()):
+        return translation
+    return msg
+
+
+def gettext(msg):
+    """msg in the launcher's language."""
+    msg = str(msg)
+    return drawable_translation(msg, i18n.gettext(msg)) if msg else msg
 
 
 def ngettext(n, msg1, msg2):
@@ -41,7 +62,5 @@ class Resources(BaseResources):
     def resource_filename(self, resource):
         return self.path(resource)
 
-
-gettext = _
 
 resources = Resources("arcade")
