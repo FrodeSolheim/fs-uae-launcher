@@ -496,11 +496,10 @@ char_buffer_last_updated = 0
 
 
 def handle_search_menu_on_character_press(char_buffer):
-    # if len(char_buffer) > 2 and t - char_buffer_last_updated > 0.5:
-    if len(char_buffer) > 2:
+    if char_buffer:
         print(char_buffer)
         create_search_results_menu(char_buffer)
-    if len(char_buffer) <= 2:
+    else:
         if isinstance(current_menu, SearchResultsMenu):
             # collapse search menu
 
@@ -534,32 +533,12 @@ def character_press(char):
     elif char == "BACKSPACE" or char == "\b":
         if ArcadeSettings().search():
             char_buffer = char_buffer[:-1]
-            if len(char_buffer) <= 2:
-                char_buffer = ""
             handle_search_menu_on_character_press(char_buffer)
         return True
     elif len(char) == 1:
         if ArcadeSettings().search():
             char_buffer += char
             handle_search_menu_on_character_press(char_buffer)
-            if 1 <= len(char_buffer) <= 2:
-                jump_to_item = -1
-                for i, item in enumerate(current_menu.items):
-                    # FIXME: a bit hack-y this, should check sort_name
-                    # instead (need to store this in items then)
-                    # also, should use binary search and not sequential search
-                    searches = [
-                        char_buffer,
-                        "the " + char_buffer,
-                        "a " + char_buffer,
-                    ]
-                    check = item.name.lower()
-                    for s in searches:
-                        if check.startswith(s):
-                            jump_to_item = i
-                            break
-                if jump_to_item >= 0:
-                    current_menu.set_selected_index(jump_to_item, immediate=True)
         return True
     else:
         raise Exception(repr(char))

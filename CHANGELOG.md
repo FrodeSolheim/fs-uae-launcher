@@ -39,6 +39,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
+- FS-UAE Arcade's search starts with the first character typed, and shows "Search:" at once. The first two characters used to jump to a matching game without showing them, so a search seemed to start only with the third one, and a backspace from three characters cleared it.
 
 ### Fixed
 - A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
