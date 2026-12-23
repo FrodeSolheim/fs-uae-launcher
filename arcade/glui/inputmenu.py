@@ -10,6 +10,7 @@ from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
+from arcade.resources import gettext
 from fsgs.drivers.gamedriver import GameDriver
 from fsgs.input.devicemanager import DeviceManager
 from fsgs.input.inputdevice import InputDevice
@@ -239,9 +240,9 @@ class InputMenu(Menu):
 
         if len(self.controller.ports) == 0:
             color = (1.0, 0.0, 0.0, 1.0)
-            text = "No input configuration needed"
+            text = gettext("No input configuration needed")
             Render.get().text(text, Font.main_path_font, 200, 730, 400, color=color, halign=0)
-            text = "Press enter or primary key to start game"
+            text = gettext("Press enter or primary key to start game")
             Render.get().text(text, Font.main_path_font, 200, 670, 400, color=color, halign=0)
             return
 
@@ -273,7 +274,7 @@ class InputMenu(Menu):
         for port, input_ in enumerate(self.controller.ports):
             center_x = 400 + 400 * port
 
-            text = input_.name.upper()
+            text = gettext(input_.name).upper()
             color = (1.0, 0.0, 0.0, 1.0)
             Render.get().text(
                 text,
@@ -284,7 +285,7 @@ class InputMenu(Menu):
                 color=color,
                 halign=0,
             )
-            text = input_.description.upper()
+            text = gettext(input_.description).upper()
             color = (1.0, 0.0, 0.0, 1.0)
             Render.get().text(
                 text,
@@ -298,7 +299,7 @@ class InputMenu(Menu):
             if input_.device_id:
                 device = self.device_data[input_.device_id]["device"]
                 color = (1.0, 0.5, 0.5, 1.0)
-                text = device.name.upper()
+                text = gettext(device.name).upper()
                 Render.get().text(
                     text,
                     Font.main_path_font,
@@ -314,7 +315,7 @@ class InputMenu(Menu):
                 # print(1, repr(device))
                 if device_data["port"] != port:
                     continue
-                text = device.name.upper()
+                text = gettext(device.name).upper()
                 if device_data["ok"]:
                     color = (1.0, 1.0, 1.0, 1.0)
                 else:

@@ -74,11 +74,20 @@ msgstr "Ajouter Répertoire au Chemin de Recherche"
 msgid "Add Files to List"
 msgstr "Ajouter Fichiers à la Liste"
 
+msgid "Add Filter"
+msgstr "Ajouter un filtre"
+
 msgid "Add Multiple CD-ROMs at Once"
 msgstr "Ajouter Plusieurs CD-ROMS  à la Fois"
 
 msgid "Add Multiple Floppies at Once"
 msgstr "Ajouter Plusieurs Disquettes à la fois"
+
+msgid "Add to Favorites"
+msgstr "Ajouter aux favoris"
+
+msgid "Added to Favorites"
+msgstr "Ajouté aux favoris"
 
 msgid "Additional Configuration"
 msgstr "Configuration Supplémentaire"
@@ -218,6 +227,9 @@ msgstr "Lecteurs CD-ROM"
 msgid "CD-ROMs"
 msgstr "CD-ROMS"
 
+msgid "CD32 Gamepad"
+msgstr "Manette CD32"
+
 msgid "CD32 Pad"
 msgstr "Pad CD32"
 
@@ -267,14 +279,29 @@ msgstr "Choisir une Disquette"
 msgid "Choose Hard Drive"
 msgstr "Choisir un Disque Dur"
 
+msgid "Choose Keyword"
+msgstr "Choisir un mot-clé"
+
 msgid "Choose Kickstart ROM"
 msgstr "Choisir une ROM Kickstart"
+
+msgid "Choose Letter"
+msgstr "Choisir une lettre"
+
+msgid "Choose List"
+msgstr "Choisir une liste"
+
+msgid "Choose Platform"
+msgstr "Choisir une plateforme"
 
 msgid "Choose Tape Image"
 msgstr "Choisir une image de Cassette"
 
 msgid "Choose Type"
 msgstr "Choisir un type"
+
+msgid "Choose Year"
+msgstr "Choisir une année"
 
 msgid "Choose what folders you want to scan for Amiga files"
 msgstr "Choisissez quels dossiers vous souhaitez analyser pour les fichiers Amiga"
@@ -603,6 +630,9 @@ msgstr "Mode Plein Ecran"
 msgid "Fullscreen Window"
 msgstr "Fenêtre Plein Ecran"
 
+msgid "Game Control"
+msgstr "Jeu"
+
 msgid "Game Database"
 msgstr "Base de Données des Jeux"
 
@@ -726,6 +756,9 @@ msgstr "Joystick"
 
 msgid "Joystick & Mouse Port"
 msgstr "Port Joystick & Souris"
+
+msgid "Joystick Port"
+msgstr "Port joystick"
 
 msgid "Joystick Ports"
 msgstr "Ports Joystick"
@@ -871,6 +904,9 @@ msgstr "Surveiller pour afficher FS-UAE (gauche, milieu-gauche, milieu-droit, dr
 msgid "Mouse"
 msgstr "Souris"
 
+msgid "Mouse Port"
+msgstr "Port souris"
+
 msgid "Mouse Settings"
 msgstr "Paramètres Souris"
 
@@ -929,11 +965,17 @@ msgstr "Pas de Protection"
 msgid "No Scaling"
 msgstr "Pas de Mise à l’Échelle"
 
+msgid "No Search Results"
+msgstr "Aucun résultat"
+
 msgid "No Smoothing"
 msgstr "Pas de Lissage Automatique"
 
 msgid "No extended kickstart found for this model. Try 'scan' function."
 msgstr "Pas de Kickstart étendu trouvé pour ce modèle. Essayez la fonction 'Analyse'."
+
+msgid "No input configuration needed"
+msgstr "Aucune manette à configurer"
 
 msgid "No scan in progress"
 msgstr "Pas d'analyse en cours"
@@ -975,6 +1017,9 @@ msgstr "Options pour le support de WHDLoad dans le Lanceur FS-UAE"
 msgid "Other Device"
 msgstr "Autres Périphériques"
 
+msgid "Other Variants"
+msgstr "Autres variantes"
+
 #, python-brace-format
 msgid "Outdated plugins: {0}"
 msgstr "Plugins Périmés : {0}"
@@ -1002,6 +1047,9 @@ msgstr "Plateforme"
 
 msgid "Platform & Model"
 msgstr "Modèle & Plateforme"
+
+msgid "Play Game"
+msgstr "Jouer"
 
 msgid "Please open the following web page and download the game from there:"
 msgstr "Veuillez s'il vous plaît ouvrir la page web suivante et télécharger le jeu à partir d'ici :"
@@ -1035,6 +1083,9 @@ msgstr "Préparation ROMs Kickstart..."
 
 msgid "Preparing..."
 msgstr "Préparations..."
+
+msgid "Press enter or primary key to start game"
+msgstr "Appuyez sur Entrée ou sur le bouton principal pour lancer le jeu"
 
 msgid "Prev"
 msgstr "Précédent"
@@ -1075,6 +1126,12 @@ msgstr "Supprimer Répertoire du Chemin de Recherche"
 
 msgid "Remove Selected Files"
 msgstr "Supprimer les Fichiers Sélectionnés"
+
+msgid "Remove from Favorites"
+msgstr "Retirer des favoris"
+
+msgid "Removed from Favorites"
+msgstr "Retiré des favoris"
 
 #, python-brace-format
 msgid "Removing list {0}"
@@ -1167,6 +1224,13 @@ msgstr "Analyse des Jeux"
 #, python-brace-format
 msgid "Scanning games ({count} scanned)"
 msgstr "Analyse des Jeux ({count} scannés)"
+
+msgid "Search Results"
+msgstr "Résultats de la recherche"
+
+#, python-brace-format
+msgid "Search: {0}_"
+msgstr "Recherche : {0}_"
 
 msgid "Select Destination Directory"
 msgstr "Sélectionner le Répertoire de Destination"
@@ -1388,6 +1452,9 @@ msgstr "Utilisation de la ROM Kickstart de Remplacement"
 
 msgid "V-Sync"
 msgstr "V-Sync"
+
+msgid "Variant"
+msgstr "Variante"
 
 msgid "Video"
 msgstr "Vidéo"

@@ -48,7 +48,7 @@ class PlayOption(Option):
     def __init__(self):
         Option.__init__(self)
         self.priority = -2.0
-        self.title = "Play Game"
+        self.title = gettext("Play Game")
         self.subtitle = "Play Game"
 
     def activate(self):

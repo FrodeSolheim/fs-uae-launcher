@@ -10,6 +10,7 @@ from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
 from arcade.option import Option
+from arcade.resources import gettext
 from fsgs.context import fsgs
 from fsgs.platform import PlatformHandler
 
@@ -384,19 +385,19 @@ class GameConfigList(Navigatable):
 
     def set_controller(self, controller):
         self.items = []
-        self.items.append(Option.create_group("Game Control", -2.5))
+        self.items.append(Option.create_group(gettext("Game Control"), -2.5))
         play_option = Option.create_play_option()
         self.items.append(play_option)
         self.items.append(Option.create_favorite_option(self.game_item.uuid))
 
-        self.items.append(Option.create_group("Variant", -2.5))
+        self.items.append(Option.create_group(gettext("Variant"), -2.5))
         self.variant_index = len(self.items)
         config_option = Option.create_config_option()
         config_option.title = self.game_item.configurations[0][1]
         self.items.append(config_option)
 
         if len(self.game_item.configurations) > 1:
-            self.items.append(Option.create_group("Other Variants", -2.5))
+            self.items.append(Option.create_group(gettext("Other Variants"), -2.5))
             for config in self.game_item.configurations[1:]:
                 config_option = Option.create_config_option()
                 config_option.title = config[1]

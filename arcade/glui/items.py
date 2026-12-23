@@ -549,7 +549,7 @@ class ListMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("List")
-        self.path_title_active = "Choose List"
+        self.path_title_active = gettext("Choose List")
 
     def get_resource_name(self):
         return "list"
@@ -645,7 +645,7 @@ class PlatformMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Platform")
-        self.path_title_active = "Choose Platform"
+        self.path_title_active = gettext("Choose Platform")
 
     def get_resource_name(self):
         return "platform"
@@ -845,7 +845,7 @@ class AllMenuItem(AutoExpandItem):
     def __init__(self):
         AutoExpandItem.__init__(self)
         self.title = gettext("All")
-        self.path_title = "All Games"
+        self.path_title = gettext("All Games")
 
     def get_resource_name(self):
         return "all"
@@ -866,7 +866,7 @@ class ShuffleMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Shuffle")
-        self.path_title = "Shuffle"
+        self.path_title = gettext("Shuffle")
         # FIXME: Sort game list in random order
 
     def get_resource_name(self):
@@ -887,7 +887,7 @@ class LetterMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Letter")
-        self.path_title_active = "Choose Letter"
+        self.path_title_active = gettext("Choose Letter")
 
     def get_resource_name(self):
         return "letter"
@@ -951,7 +951,7 @@ class YearMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Year")
-        self.path_title_active = "Choose Year"
+        self.path_title_active = gettext("Choose Year")
 
     def activate(self, menu):
         print("YearMenuItem.activate")
@@ -990,7 +990,7 @@ class KeywordMenuItem(MenuItem):
     def __init__(self):
         MenuItem.__init__(self)
         self.title = gettext("Keyword")
-        self.path_title_active = "Choose Keyword"
+        self.path_title_active = gettext("Choose Keyword")
 
     def activate(self, menu):
         print("KeywordMenuItem.activate")
@@ -1050,7 +1050,7 @@ class GameItem(MenuItem):
 
         # when a game item is the selected item in the parent menu,
         # we are displaying category items
-        self.path_title_active = "Add Filter"
+        self.path_title_active = gettext("Add Filter")
 
         # self.name = name
         self.configurations = []

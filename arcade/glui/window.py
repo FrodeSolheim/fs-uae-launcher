@@ -42,7 +42,7 @@ from arcade.glui.texturemanager import TextureManager
 
 # from arcade.main import Main
 from arcade.option import FavoriteOption
-from arcade.resources import logger, resources
+from arcade.resources import gettext, logger, resources
 from fsbc import settings
 from fsbc.system import windows
 from fsgs.FSGSDirectories import FSGSDirectories
@@ -584,11 +584,11 @@ def create_search_results_menu(text):
             return False
     except AttributeError:
         pass
-    new_menu = SearchResultsMenu("Search Results")
+    new_menu = SearchResultsMenu(gettext("Search Results"))
     new_menu.search_text = text
     # words = [v.strip() for v in text.lower().split(" ")]
     # print "Creating search results for", words
-    new_menu.top.append_left(SearchTextItem("Search: {0}_".format(text)))
+    new_menu.top.append_left(SearchTextItem(gettext("Search: {0}_").format(text)))
     new_menu.top.set_selected_index(len(new_menu.top.left) + len(new_menu.top.right) - 1)
 
     # clause = []
@@ -601,7 +601,7 @@ def create_search_results_menu(text):
     for item in MenuItem.create_game_items(terms):
         new_menu.append(item)
     if len(new_menu) == 0:
-        new_menu.append(NoItem("No Search Results"))
+        new_menu.append(NoItem(gettext("No Search Results")))
     # if hasattr(current_menu, "search_text"):
     #     # replace current search menu, not append to path
     #     #new_menu.parent_menu = current_menu.parent_menu
