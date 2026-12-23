@@ -201,6 +201,12 @@ class InputMenu(Menu):
                     self.controller.ports[i].device_id = None
                     self.controller.ports[i].device = None
 
+    def find_mouse_target(self, pos):
+        return self
+
+    def click_mouse_target(self, target):
+        self.run_game()
+
     def check_device(self, device_data):
         device = device_data["device"]
         port = device_data["port"]

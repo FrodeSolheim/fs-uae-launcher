@@ -16,6 +16,8 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Every WHDLoad game gets the XPK libraries and OSEmu.400.
 - The WHDLoad settings page chooses the WHDLoad version for every game that does not choose one itself.
 - A controller that no config file matches is mapped from SDL's mapping for it (SDL's own, or SDL_GameControllerDB's, which FS-UAE 3 bundles), which FS-UAE 3's device helper passes on, translated to the universal gamepad as FS-UAE 3 does: FS-UAE Arcade's menu works with it, and the joystick configuration starts from it when there is no bundled config for the controller. Needs FS-UAE 3.3.
+- FS-UAE Arcade can be used with a mouse: a click on the card in the middle opens it and one on another card brings it to the middle, the wheel scrolls, a game's menu follows the pointer, a click on the controllers' page starts the game, and the right or back button goes back. The "+" in the top bar now opens its menu when it is clicked.
+- Favorites in FS-UAE Arcade, without changing the openretro.org list: "Add to Favorites" under "Play Game" in a game's menu, or Space (or the west button of a gamepad, X on an Xbox controller) on the selected game, adds it to Favorites, or removes it, and a star follows the name of a favorite. The Favorites list merges the openretro.org Favorites list with the games added or removed here, kept in Favorites.txt in the Data folder; it is a card of its own in FS-UAE Arcade's "+" menu, which offers List only when there are other lists, and the only Favorites entry of the game list selector in FS-UAE Launcher. The List filter and the lists have card images, and FS-UAE Arcade's notifications fit their text.
 
 ### Changed
 - The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.
@@ -40,12 +42,14 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
 
 ### Fixed
+- A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
 - Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.
 - In the downloads (not the Linux packages), the built-in input configs were not found, so FS-UAE Arcade did not react to the keyboard, and the built-in gamepad configs were not used either: the paths in their list start with ./, which a resource in Resources/fsgs.zip is not found by.
 - The RPM package requires PyQt6 (it required PyQt5, which the launcher no longer uses) and PyOpenGL, as the Debian package does.
 - The fs-uae-arcade package, Debian and now RPM too, installs /usr/bin/fs-uae-arcade, which starts FS-UAE Arcade (fs-uae-launcher --arcade); make install installs it too. The Debian package, built from the launcher's source since 3.2.22, was empty, and replaced the older fs-uae-arcade package that had the command.
 - FS-UAE Arcade's notifications have the size of the other texts: their font kept the size computed for the small window that Arcade opens before going full-screen.
+- FS-UAE Arcade draws the whole frame in its window again when a text is shown for the first time: what followed the text went to framebuffer 0, which is not the window's with Qt's QOpenGLWidget.
 
 - Fixed .7z archives, which could not be read.
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.

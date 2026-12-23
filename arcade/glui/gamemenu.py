@@ -17,6 +17,10 @@ GROUP_SPACING = 26
 HEADING_TEXT_LEFT = 1920 - 560 + 40 + 20 - 28
 ITEM_TEXT_LEFT = 1920 - 560 + 40 + 20
 SIDEBAR_START_Y = 1080 - 90 - 50
+SIDEBAR_LEFT = 1920 - 540 + 13
+ROW_HEIGHT = 54
+ROW_BOTTOM = 3
+OUTSIDE = "outside"
 
 
 # FIXME: REMOVE?
@@ -346,6 +350,28 @@ class GameMenu(Menu):
     def activate(self):
         print("GameMenu.activate")
 
+    def find_mouse_target(self, pos):
+        if pos[0] < SIDEBAR_LEFT:
+            return OUTSIDE
+        return self.config_list.find_row_at(pos[1])
+
+    def hover_mouse_target(self, target):
+        if target != OUTSIDE:
+            State.get().navigatable = self.config_list
+            self.config_list.index = target
+
+    def click_mouse_target(self, target):
+        if target == OUTSIDE:
+            from arcade.glui.window import go_back
+
+            go_back()
+        else:
+            self.config_list.index = target
+            self.config_list.activate()
+
+    def scroll(self, steps):
+        self.config_list.scroll(steps)
+
 
 class GameConfigList(Navigatable):
     def __init__(self, controller, game_item):
@@ -353,6 +379,7 @@ class GameConfigList(Navigatable):
         self.runner = None
         self.game_item = game_item
         self.items = []
+        self.variant_index = 0
         self.set_controller(controller)
 
     def set_controller(self, controller):
@@ -360,8 +387,10 @@ class GameConfigList(Navigatable):
         self.items.append(Option.create_group("Game Control", -2.5))
         play_option = Option.create_play_option()
         self.items.append(play_option)
+        self.items.append(Option.create_favorite_option(self.game_item.uuid))
 
         self.items.append(Option.create_group("Variant", -2.5))
+        self.variant_index = len(self.items)
         config_option = Option.create_config_option()
         config_option.title = self.game_item.configurations[0][1]
         self.items.append(config_option)
@@ -415,17 +444,38 @@ class GameConfigList(Navigatable):
     def go_right(self, count=1):
         pass
 
+    def scroll(self, steps):
+        rows = [i for i, item in enumerate(self.items) if not item.group]
+        row = rows.index(self.index) + steps
+        self.index = rows[max(0, min(row, len(rows) - 1))]
+
+    def get_rows(self):
+        """Index, item and text y coordinate of each row."""
+        y = SIDEBAR_START_Y
+        for i, item in enumerate(self.items):
+            if item.group and i > 0:
+                y -= GROUP_SPACING
+            yield i, item, y
+            y -= ROW_HEIGHT
+
+    def find_row_at(self, mouse_y):
+        for i, item, y in self.get_rows():
+            if not item.group and y + ROW_BOTTOM <= mouse_y < y + ROW_BOTTOM + ROW_HEIGHT:
+                return i
+        return None
+
     def activate(self):
         # Hack for variants
-        if self.index > 4:
+        if self.index > self.variant_index + 1:
             # Put chosen configuration at the top
             temp_config = self.game_item.configurations[0]
             # temp_config = self.game_item.configurations[self.index - 4 + 1]
-            self.game_item.configurations[0] = self.game_item.configurations[self.index - 4]
-            self.game_item.configurations[self.index - 4] = temp_config
+            other_index = self.index - self.variant_index - 1
+            self.game_item.configurations[0] = self.game_item.configurations[other_index]
+            self.game_item.configurations[other_index] = temp_config
             # Put chosen variant item at the top
-            temp = self.items[3]
-            self.items[3] = self.items[self.index]
+            temp = self.items[self.variant_index]
+            self.items[self.variant_index] = self.items[self.index]
             self.items[self.index] = temp
             # Select play game option
             self.index = 1
@@ -506,11 +556,7 @@ class GameConfigList(Navigatable):
         gl.glDepthMask(True)
         gl.glPopMatrix()
 
-        y = SIDEBAR_START_Y
-        for i, item in enumerate(self.items):
-            if item.group:
-                if i > 0:
-                    y -= GROUP_SPACING
+        for i, item, y in self.get_rows():
             selected = i == self.index and State.get().navigatable == self
             # z = 0.71
             fs_emu_texturing(False)
@@ -534,7 +580,7 @@ class GameConfigList(Navigatable):
                 fs_emu_blending(True)
                 fs_emu_texturing(True)
                 gl.glDepthMask(False)
-                Texture.item_background.render(1920 - 540 + 13 + dx, y - 18)
+                Texture.item_background.render(SIDEBAR_LEFT + dx, y - 18)
                 gl.glDepthMask(True)
             else:
                 fg_color = [1.0, 1.0, 1.0, 1.0]
@@ -583,7 +629,6 @@ class GameConfigList(Navigatable):
             # text = item.title.upper()
             # tw, th = Render.get().text(text, Font.list_subtitle_font,
             #         x + 40, y + 18, color=fg_color)
-            y -= 54
 
         # Gradually erase menu items when transitioning
         if transition > 1.0:

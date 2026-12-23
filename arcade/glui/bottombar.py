@@ -7,7 +7,11 @@ from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
+from fsgs.favorites import Favorites
 from fsgs.platform import PlatformHandler
+
+FAVORITE_MARK = "\u2605"
+FAVORITE_COLOR = (0xFF / 0xFF, 0xC8 / 0xFF, 0x3D / 0xFF, 1.0)
 
 COORDS = 0.0, 1.0, 1.0, 0.0
 
@@ -128,17 +132,30 @@ def render_bottom_bar_text(item):
             shadow=True,
             color=(1.0, 1.0, 1.0, 1.0 * strength),
         )
+        tw, th = Render.get().measure_text(title, Font.title_font)
+        mark_x = x + tw + 20
         if subtitle:
             color = (0x6E / 0xFF, 0x8B / 0xFF, 0x96 / 0xFF, 0.75)
-            tw, th = Render.get().measure_text(title, Font.title_font)
             Render.get().text(
                 subtitle,
                 Font.title_font,
-                x + tw + 20,
+                mark_x,
                 y,
                 1920 - x - 170,
                 shadow=True,
                 color=color,
+            )
+            sw, sh = Render.get().measure_text(subtitle, Font.title_font)
+            mark_x += sw + 20
+        if Favorites.instance().contains(getattr(item, "uuid", "")):
+            Render.get().text(
+                FAVORITE_MARK,
+                Font.title_font,
+                mark_x,
+                y,
+                1920 - mark_x - 170,
+                shadow=True,
+                color=FAVORITE_COLOR,
             )
 
     color = (0xC4 / 0xFF, 0xD7 / 0xFF, 0xDE / 0xFF, 1.0)
