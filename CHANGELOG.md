@@ -20,10 +20,10 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Favorites in FS-UAE Arcade, without changing the openretro.org list: "Add to Favorites" under "Play Game" in a game's menu, or Space (or the west button of a gamepad, X on an Xbox controller) on the selected game, adds it to Favorites, or removes it, and a star follows the name of a favorite. The Favorites list merges the openretro.org Favorites list with the games added or removed here, kept in Favorites.txt in the Data folder; it is a card of its own in FS-UAE Arcade's "+" menu, which offers List only when there are other lists, and the only Favorites entry of the game list selector in FS-UAE Launcher. The List filter and the lists have card images, and FS-UAE Arcade's notifications fit their text.
 
 ### Changed
+
 - The OBS packages are built from the source tarball of the GitHub release, which OBS fetches with its source services, with fs-uae-launcher.spec, fs-uae-launcher.dsc and debian.tar.xz next to it in the release. The dev pre-release has them too, and the OBS packages in home:FrodeSolheim:dev are updated from it on every push to main.
 - The Linux packages depend on fs-uae-3 3.3 (FS-UAE 3.3, the OBS package that installs FS-UAE 3 as fs-uae-3) instead of fs-uae, which will later be FS-UAE 5.
 - The base directory is called the data folder, as in FS-UAE 5, in the user interface and the documentation. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
-
 - The downloads bundle Python 3.14 (was 3.12), with OpenSSL 3.5.
 - The Linux download uses the system's GTK 3 (for GTK's file dialogs, font and colours on GNOME and other GTK desktops) instead of bundling one, and the system's glib, fontconfig and freetype with it.
 - WHDLoad games run with WHDLoad 19.2 (was 18.5) unless their configuration chooses another version.
@@ -42,6 +42,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
 
 ### Fixed
+
 - A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
 - Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.
@@ -50,7 +51,6 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The fs-uae-arcade package, Debian and now RPM too, installs /usr/bin/fs-uae-arcade, which starts FS-UAE Arcade (fs-uae-launcher --arcade); make install installs it too. The Debian package, built from the launcher's source since 3.2.22, was empty, and replaced the older fs-uae-arcade package that had the command.
 - FS-UAE Arcade's notifications have the size of the other texts: their font kept the size computed for the small window that Arcade opens before going full-screen.
 - FS-UAE Arcade draws the whole frame in its window again when a text is shown for the first time: what followed the text went to framebuffer 0, which is not the window's with Qt's QOpenGLWidget.
-
 - Fixed .7z archives, which could not be read.
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
 - Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".

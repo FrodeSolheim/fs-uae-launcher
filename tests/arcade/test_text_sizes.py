@@ -15,12 +15,14 @@ from arcade.glui.render import Render
 FONT_NAMES = ["title_font", "subtitle_font", "main_path_font", "list_subtitle_font"]
 
 
-class SizedFont:
-    def __init__(self, _path: object, size: int) -> None:
-        self.size = size
+# Font's own __init__ and set_size are replaced, not __new__: Font inherits __new__ from object,
+# and mock.patch cannot restore an inherited __new__, so that Font() fails in every later test.
+def init_font(font: Font, _path: object, size: int) -> None:
+    font.size = size
 
-    def set_size(self, size: int) -> None:
-        self.size = size
+
+def set_font_size(font: Font, size: int) -> None:
+    font.size = size
 
 
 class TextSizesTestCase(unittest.TestCase):
@@ -29,7 +31,8 @@ class TextSizesTestCase(unittest.TestCase):
         patches += [
             mock.patch.object(NotificationRender, "font", None),
             mock.patch.object(window, "liberation_sans_bold_path", "LiberationSans-Bold.ttf"),
-            mock.patch.object(Font, "__new__", lambda _class, *args: SizedFont(*args)),
+            mock.patch.object(Font, "__init__", init_font),
+            mock.patch.object(Font, "set_size", set_font_size),
             mock.patch.object(Render, "_instance", mock.Mock()),
         ]
         for patch in patches:
