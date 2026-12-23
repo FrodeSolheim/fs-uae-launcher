@@ -48,17 +48,13 @@ class GameChangeHandlerTestCase(unittest.TestCase):
         self.assertTrue((drive / "S" / "Startup-Sequence").exists())
 
     def test_changed_file_is_kept(self) -> None:
-        self.run_game(
-            "Run1", lambda d: (d / "Highscores").write_bytes(b"ZZZ 9999\n")
-        )
+        self.run_game("Run1", lambda d: (d / "Highscores").write_bytes(b"ZZZ 9999\n"))
         drive = self.run_game("Run2", lambda d: None)
         self.assertEqual((drive / "Highscores").read_bytes(), b"ZZZ 9999\n")
 
     def test_deleted_file_can_be_written_again(self) -> None:
         self.run_game("Run1", lambda d: os.remove(d / "Highscores"))
-        self.run_game(
-            "Run2", lambda d: (d / "Highscores").write_bytes(b"NEW 1\n")
-        )
+        self.run_game("Run2", lambda d: (d / "Highscores").write_bytes(b"NEW 1\n"))
         drive = self.run_game("Run3", lambda d: None)
         self.assertEqual((drive / "Highscores").read_bytes(), b"NEW 1\n")
 
