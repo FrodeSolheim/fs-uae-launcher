@@ -114,6 +114,7 @@ class Render(object):
 
         self.mouse_item = None
         self.mouse_press_item = None
+        self.mouse_press_target = None
 
     def create_texture(self):
         if len(self.unused_texture_list) == 0:

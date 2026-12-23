@@ -30,6 +30,7 @@ from arcade.glui.items import (
     NoItem,
     PlatformItem,
 )
+from arcade.glui.menu import Menu
 from arcade.glui.notificationrender import NotificationRender
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.render import Render
@@ -1540,34 +1541,48 @@ def default_render_func():
 
 
 def find_item_at_coordinate(pos):
-    menu = current_menu
-    # Just checking top items for now
-    for item in menu.top.left:
-        if item.x <= pos[0] <= item.x + item.w and item.y <= pos[1] <= item.y + item.h:
-            return item
-    for item in menu.top.right:
-        if item.x <= pos[0] <= item.x + item.w and item.y <= pos[1] <= item.y + item.h:
+    for item in current_menu.top:
+        if (
+            item.enabled
+            and item.x <= pos[0] <= item.x + item.w
+            and item.y <= pos[1] <= item.y + item.h
+        ):
             return item
     return None
 
 
 def handle_mouse_event(event):
+    state = State.get()
+    if state.dialog:
+        return
+    if event["type"] == "mouse-wheel":
+        current_menu.scroll(event["steps"])
+        return
+    item = find_item_at_coordinate(event["pos"])
+    in_top_bar = event["pos"][1] >= 1080 - TOP_HEIGHT
+    target = None if in_top_bar else current_menu.find_mouse_target(event["pos"])
     if event["type"] == "mouse-motion":
-        item = find_item_at_coordinate(event["pos"])
-        # print("mouse over item", item)
-        state = State.get()
         state.mouse_item = item
+        if target is not None:
+            current_menu.hover_mouse_target(target)
     elif event["type"] == "mouse-press":
-        item = find_item_at_coordinate(event["pos"])
-        state = State.get()
-        state.mouse_press_item = item
-    elif event["type"] == "mouse-release":
-        item = find_item_at_coordinate(event["pos"])
-        state = State.get()
-        # state.mouse_press_item = item
-        if item is not None and item == state.mouse_press_item:
-            item.activate(current_menu)
+        if event["button"] in ["right", "back"]:
+            default_input_func("BACK")
+        elif event["button"] == "left":
+            state.mouse_press_item = item
+            state.mouse_press_target = target
+    elif event["type"] == "mouse-release" and event["button"] == "left":
+        press_item, press_target = state.mouse_press_item, state.mouse_press_target
         state.mouse_press_item = None
+        state.mouse_press_target = None
+        if item is not None and item == press_item:
+            result = item.activate(current_menu)
+            if isinstance(result, Menu):
+                enter_menu(result)
+        elif target is not None and target == press_target:
+            state.navigatable = current_menu.navigatable or current_menu
+            state.down_navigatable = None
+            current_menu.click_mouse_target(target)
 
 
 def main_loop_iteration(input_func=default_input_func, render_func=default_render_func):
@@ -1634,7 +1649,7 @@ def main_loop_iteration(input_func=default_input_func, render_func=default_rende
                     InputHandler.get_button()
             else:
                 character_press(event["text"])
-        elif event["type"] in ["mouse-motion", "mouse-press", "mouse-release"]:
+        elif event["type"].startswith("mouse-"):
             had_mouse_event = True
             handle_mouse_event(event)
         else:

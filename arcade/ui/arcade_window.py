@@ -6,7 +6,7 @@ import fsui
 from arcade.callbacks import Callbacks
 from arcade.glui.imageloader import ImageLoader
 from arcade.glui.input import InputHandler
-from arcade.ui.event import Event
+from arcade.ui.event import WHEEL_STEP_ANGLE, Event
 from arcade.ui.gl_widget import GLWidget
 from fsbc.settings import Settings
 from fsbc.system import macosx
@@ -197,6 +197,7 @@ class QtWindow(QWidget):
         self.setMouseTracking(True)
         # self.window_created_at = time.time()
         self.first_motion_event = True
+        self.wheel_angle = 0
 
         # Override later code, initialize at once
         self.first_time = time.time() - 1.0
@@ -314,6 +315,14 @@ class QtWindow(QWidget):
             return
         InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
         self.ensure_cursor_visible()
+
+    def wheelEvent(self, event):
+        angle = event.angleDelta().y() or event.angleDelta().x()
+        self.wheel_angle += angle
+        steps = int(self.wheel_angle / WHEEL_STEP_ANGLE)
+        if steps:
+            self.wheel_angle -= steps * WHEEL_STEP_ANGLE
+            InputHandler.add_event(Event.create_mouse_wheel_event(-steps))
 
     def keyPressEvent(self, event):
         def modifier():
