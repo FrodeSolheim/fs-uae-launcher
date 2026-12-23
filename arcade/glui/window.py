@@ -490,6 +490,7 @@ def reinit_fonts():
         NotificationRender.font = Font(
             liberation_sans_bold_path, int(0.020 * Render.get().display_height)
         )
+    NotificationRender.font.set_size(int(0.020 * Render.get().display_height))
 
 
 char_buffer = ""
