@@ -1,6 +1,9 @@
+import math
+
 from OpenGL import GL as gl
 
-from arcade.glui.font import BitmapFont
+from arcade.glui.font import BitmapFont, Font
+from arcade.glui.gameinfo import game_description, info_rows, shorten, wrap_text
 from arcade.glui.inputmenu import InputMenu
 from arcade.glui.menu import Menu
 from arcade.glui.navigatable import Navigatable
@@ -9,7 +12,9 @@ from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
+from arcade.glui.translation import translated_description
 from arcade.option import Option
+from arcade.resources import gettext
 from fsgs.context import fsgs
 from fsgs.platform import PlatformHandler
 
@@ -21,6 +26,28 @@ SIDEBAR_LEFT = 1920 - 540 + 13
 ROW_HEIGHT = 54
 ROW_BOTTOM = 3
 OUTSIDE = "outside"
+INFO = "info"
+INFO_AREA_RIGHT = 746
+INFO_AREA_BOTTOM = 366
+INFO_AREA_TOP = 1080 - 60
+INFO_BACKGROUND_ALPHA = 0.6
+INFO_LEFT = 40
+INFO_RIGHT = INFO_AREA_RIGHT - 40
+INFO_TOP = 1080 - 60 - 80
+INFO_BOTTOM = INFO_AREA_BOTTOM + 30
+INFO_VALUE_LEFT = INFO_LEFT + 180
+INFO_ROW_HEIGHT = 40
+INFO_DESCRIPTION_GAP = 24
+INFO_LINE_HEIGHT = 28
+INFO_WHEEL_LINES = 3
+INFO_LABEL_COLOR = (0.0, 0x99 / 0xFF, 0xCC / 0xFF, 1.0)
+INFO_VALUE_COLOR = (1.0, 1.0, 1.0, 1.0)
+INFO_DESCRIPTION_COLOR = (0.85, 0.85, 0.85, 1.0)
+SPINNER_DOTS = 8
+SPINNER_TURN = 1.0
+SPINNER_RADIUS = 11
+SPINNER_DOT = 3
+NOT_LAID_OUT = object()
 
 
 # FIXME: REMOVE?
@@ -96,6 +123,7 @@ class GameMenu(Menu):
         self.runner = None
         self.platform_handler = None
         self.last_menu_data = None
+        self.game_values = {}
 
         self.temp_fix_configs(item)
 
@@ -194,6 +222,7 @@ class GameMenu(Menu):
         #     item.platform, item.name, config)
 
         values = fsgs.game.set_from_variant_uuid(database_name, variant_uuid)
+        self.game_values = values
 
         # print("")
         # for key in sorted(values.keys()):
@@ -277,24 +306,6 @@ class GameMenu(Menu):
         last_menu = State.get().history[-2]
         last_menu.render_transparent(self.last_menu_data)
 
-        if exit_transition.value < 1.0:
-            opacity = 1.0 - exit_transition.value
-            opacity *= 1.25
-            if opacity > 1.0:
-                opacity = 1.0
-            Render.get().hd_perspective()
-            gl.glDisable(gl.GL_DEPTH_TEST)
-            fs_emu_texturing(False)
-            fs_emu_blending(True)
-            gl.glBegin(gl.GL_QUADS)
-            gl.glColor4f(0.0, 0.0, 0.0, opacity)
-            gl.glVertex2f(0.0, 0.0)
-            gl.glVertex2f(1920.0, 0.0)
-            gl.glVertex2f(1920.0, 1020.0)
-            gl.glVertex2f(0.0, 1020.0)
-            gl.glEnd()
-            gl.glEnable(gl.GL_DEPTH_TEST)
-
         alpha = enter_transition.value * 0.75
 
         Render.get().hd_perspective()
@@ -321,6 +332,26 @@ class GameMenu(Menu):
         gl.glVertex2f(0.0, 366.0)
         gl.glEnd()
         gl.glEnable(gl.GL_DEPTH_TEST)
+
+        self.info_panel.render(self.game_values)
+
+        if exit_transition.value < 1.0:
+            opacity = 1.0 - exit_transition.value
+            opacity *= 1.25
+            if opacity > 1.0:
+                opacity = 1.0
+            Render.get().hd_perspective()
+            gl.glDisable(gl.GL_DEPTH_TEST)
+            fs_emu_texturing(False)
+            fs_emu_blending(True)
+            gl.glBegin(gl.GL_QUADS)
+            gl.glColor4f(0.0, 0.0, 0.0, opacity)
+            gl.glVertex2f(0.0, 0.0)
+            gl.glVertex2f(1920.0, 0.0)
+            gl.glVertex2f(1920.0, 1020.0)
+            gl.glVertex2f(0.0, 1020.0)
+            gl.glEnd()
+            gl.glEnable(gl.GL_DEPTH_TEST)
 
         transition = enter_transition.value
         if exit_transition.value < 1.0:
@@ -351,17 +382,23 @@ class GameMenu(Menu):
         print("GameMenu.activate")
 
     def find_mouse_target(self, pos):
+        if pos[0] < INFO_AREA_RIGHT and pos[1] >= INFO_AREA_BOTTOM and self.info_panel.can_scroll():
+            return INFO
         if pos[0] < SIDEBAR_LEFT:
             return OUTSIDE
         return self.config_list.find_row_at(pos[1])
 
     def hover_mouse_target(self, target):
-        if target != OUTSIDE:
+        if target == INFO:
+            State.get().navigatable = self.info_panel
+        elif target != OUTSIDE:
             State.get().navigatable = self.config_list
             self.config_list.index = target
 
     def click_mouse_target(self, target):
-        if target == OUTSIDE:
+        if target == INFO:
+            State.get().navigatable = self.info_panel
+        elif target == OUTSIDE:
             from arcade.glui.window import go_back
 
             go_back()
@@ -370,7 +407,10 @@ class GameMenu(Menu):
             self.config_list.activate()
 
     def scroll(self, steps):
-        self.config_list.scroll(steps)
+        if State.get().navigatable is self.info_panel:
+            self.info_panel.scroll(steps)
+        else:
+            self.config_list.scroll(steps)
 
 
 class GameConfigList(Navigatable):
@@ -438,8 +478,8 @@ class GameConfigList(Navigatable):
             self.index = new_index
 
     def go_left(self, count=1):
-        print("GameConfigList.go_left")
-        pass
+        if self.info_panel.can_scroll():
+            State.get().navigatable = self.info_panel
 
     def go_right(self, count=1):
         pass
@@ -646,18 +686,41 @@ class GameConfigList(Navigatable):
 
 
 class GameInfoPanel(Navigatable):
+    """The game's genre, developer, publisher, players and description, left of its cover. Left
+    on the game menu moves here when the description is longer than the panel, to scroll it."""
+
     def __init__(self):
-        self.index = 0
-        self.position = 0
         self.config_list = []
+        self.layout_values = None
+        self.layout_key = None
+        self.layout_text = NOT_LAID_OUT
+        self.translating = False
+        self.description = ""
+        self.rows = []
+        self.lines = []
+        self.count = 0
+        self.offset = 0
+
+    def can_scroll(self):
+        return len(self.lines) > self.count
+
+    def page(self):
+        return max(1, self.count - 1)
 
     def go_up(self):
-        print("GameInfoPanel.go_up")
-        if self.index == 0 and self.position == 0:
+        if self.offset == 0:
             Navigatable.go_up(self)
+        else:
+            self.offset = max(0, self.offset - self.page())
 
     def go_down(self):
-        print("GameInfoPanel.go_down")
+        self.scroll_lines(self.page())
+
+    def scroll(self, steps):
+        self.scroll_lines(steps * INFO_WHEEL_LINES)
+
+    def scroll_lines(self, count):
+        self.offset = max(0, min(self.offset + count, len(self.lines) - self.count))
 
     def go_left(self, count=1):
         print("GameInfoPanel.go_left")
@@ -665,18 +728,127 @@ class GameInfoPanel(Navigatable):
     def go_right(self, count=1):
         State.get().navigatable = self.config_list
 
-    def render(self):
-        z = -0.999
+    def render(self, values):
+        self.layout(values)
+        if not self.rows and not self.lines and not self.translating:
+            return
+        focused = State.get().navigatable is self
+        render = Render.get()
+        render.hd_perspective()
+        gl.glDisable(gl.GL_DEPTH_TEST)
         fs_emu_texturing(False)
-        fs_emu_blending(False)
+        fs_emu_blending(True)
         gl.glBegin(gl.GL_QUADS)
-        gl.glColor3f(0.0, 0.0, 0.0)
-        # glVertex3f(0, 365, z)
-        # glVertex3f(1270, 365, z)
-        gl.glVertex3f(0, 400, z)
-        gl.glVertex3f(1270, 400, z)
-        gl.glColor3f(0.25, 0.25, 0.25)
-        gl.glVertex3f(1270, 1080 - 60, z)
-        gl.glVertex3f(0, 1080 - 60, z)
+        gl.glColor4f(0.0, 0.0, 0.0, INFO_BACKGROUND_ALPHA)
+        gl.glVertex2f(0.0, INFO_AREA_BOTTOM)
+        gl.glVertex2f(INFO_AREA_RIGHT, INFO_AREA_BOTTOM)
+        gl.glVertex2f(INFO_AREA_RIGHT, INFO_AREA_TOP)
+        gl.glVertex2f(0.0, INFO_AREA_TOP)
         gl.glEnd()
-        # fs_emu_texturing(True)
+        gl.glEnable(gl.GL_DEPTH_TEST)
+        y = INFO_TOP
+        for label, value in self.rows:
+            render.text(
+                label.upper(),
+                Font.list_subtitle_font,
+                INFO_LEFT,
+                y + 3,
+                color=INFO_LABEL_COLOR,
+                shadow=True,
+            )
+            render.text(
+                value, Font.main_path_font, INFO_VALUE_LEFT, y, color=INFO_VALUE_COLOR, shadow=True
+            )
+            y -= INFO_ROW_HEIGHT
+        y -= INFO_DESCRIPTION_GAP
+        if self.translating:
+            self.render_translating(render, y)
+        color = INFO_VALUE_COLOR if focused else INFO_DESCRIPTION_COLOR
+        for i, line in enumerate(self.lines[self.offset : self.offset + self.count]):
+            render.text(
+                line,
+                Font.list_subtitle_font,
+                INFO_LEFT,
+                y - i * INFO_LINE_HEIGHT,
+                color=color,
+                shadow=True,
+            )
+        if self.can_scroll():
+            if focused:
+                hint = gettext("\u2191 \u2193 Scroll   \u2192 Back")
+            else:
+                hint = gettext("\u2190 Read more")
+            render.text(
+                hint,
+                Font.list_subtitle_font,
+                INFO_LEFT,
+                y - self.count * INFO_LINE_HEIGHT,
+                color=INFO_LABEL_COLOR,
+                shadow=True,
+            )
+
+    def render_translating(self, render, y):
+        """A ring of dots whose brightest one turns, and the reason, while the description is
+        being translated: a game without description shows nothing there."""
+        text = gettext("Translating the description\u2026")
+        _, height = render.measure_text(text, Font.list_subtitle_font)
+        center_x = INFO_LEFT + SPINNER_RADIUS
+        center_y = y + height / 2
+        lead = int(State.get().time * SPINNER_DOTS / SPINNER_TURN)
+        red, green, blue, _ = INFO_LABEL_COLOR
+        gl.glDisable(gl.GL_DEPTH_TEST)
+        fs_emu_texturing(False)
+        fs_emu_blending(True)
+        gl.glBegin(gl.GL_QUADS)
+        for i in range(SPINNER_DOTS):
+            angle = math.pi / 2 - 2 * math.pi * i / SPINNER_DOTS
+            x = center_x + SPINNER_RADIUS * math.cos(angle)
+            dot_y = center_y + SPINNER_RADIUS * math.sin(angle)
+            alpha = 1.0 - ((lead - i) % SPINNER_DOTS) / SPINNER_DOTS
+            gl.glColor4f(red * alpha, green * alpha, blue * alpha, alpha)
+            gl.glVertex2f(x - SPINNER_DOT, dot_y - SPINNER_DOT)
+            gl.glVertex2f(x + SPINNER_DOT, dot_y - SPINNER_DOT)
+            gl.glVertex2f(x + SPINNER_DOT, dot_y + SPINNER_DOT)
+            gl.glVertex2f(x - SPINNER_DOT, dot_y + SPINNER_DOT)
+        gl.glEnd()
+        gl.glEnable(gl.GL_DEPTH_TEST)
+        render.text(
+            text,
+            Font.list_subtitle_font,
+            INFO_LEFT + 2 * SPINNER_RADIUS + 16,
+            y,
+            color=INFO_LABEL_COLOR,
+            shadow=True,
+        )
+        render.dirty = True
+
+    def layout(self, values):
+        key = (Font.list_subtitle_font.size, Font.main_path_font.size)
+        if values is not self.layout_values or key != self.layout_key:
+            self.layout_values = values
+            self.layout_key = key
+            self.layout_text = NOT_LAID_OUT
+            self.description = game_description(values)
+
+            def measure_value(text):
+                return Render.get().measure_text(text, Font.main_path_font)[0]
+
+            self.rows = [
+                (label, shorten(value, INFO_RIGHT - INFO_VALUE_LEFT, measure_value))
+                for label, value in info_rows(values)
+            ]
+        text = translated_description(self.description)
+        if text == self.layout_text:
+            return
+        self.layout_text = text
+        self.translating = text is None
+        self.offset = 0
+
+        def measure_line(text):
+            return Render.get().measure_text(text, Font.list_subtitle_font)[0]
+
+        self.lines = wrap_text(text or "", INFO_RIGHT - INFO_LEFT, measure_line)
+        top = INFO_TOP - len(self.rows) * INFO_ROW_HEIGHT - INFO_DESCRIPTION_GAP
+        self.count = (top - INFO_BOTTOM) // INFO_LINE_HEIGHT + 1
+        if len(self.lines) > self.count:
+            self.count -= 1

@@ -2,6 +2,7 @@ import random
 
 from OpenGL import GL as gl
 
+from arcade.glui.cards import COVER_SIZE
 from arcade.glui.font import Font
 from arcade.glui.opengl import fs_emu_blending, fs_emu_texturing
 from arcade.glui.render import Render
@@ -14,6 +15,8 @@ FAVORITE_MARK = "\u2605"
 FAVORITE_COLOR = (0xFF / 0xFF, 0xC8 / 0xFF, 0x3D / 0xFF, 1.0)
 
 COORDS = 0.0, 1.0, 1.0, 0.0
+MAIN_SCREEN_SIZE = (472, 295)
+SCREEN_SIZE = (308, 193)
 
 
 def rectangle(x, y, w, h, z=0.0):
@@ -46,6 +49,15 @@ def static():
     # w, h = Texture.static.size
     # return Texture.static, (s1 * w, s2 * w, t1 * h, t2 * h)
     return Texture.static, (s1, s2, t1, t2)
+
+
+def get_screen_coords(texture, screen_size):
+    """The whole screenshot, or the middle of a cover, which is taller than the frame."""
+    if tuple(texture.size) != COVER_SIZE:
+        return COORDS
+    width, height = screen_size
+    margin = (1.0 - texture.w * height / (width * texture.h)) / 2.0
+    return 0.0, 1.0, 1.0 - margin, margin
 
 
 last_item_id = None
@@ -84,27 +96,27 @@ def render_bottom_bar_screens(item):
             texture = None
         if texture:
             # coords = (0, texture.w, texture.h, 0)
-            coords = COORDS
+            coords = get_screen_coords(texture, SCREEN_SIZE)
         else:
             texture, coords = static()
             # While rendering static, we must continue rendering.
             Render.get().dirty = True
 
         texture.bind()
-        texture_rectangle(4 + 539 + 345 * i, 34, 308, 193, 0.2, *coords)
+        texture_rectangle(4 + 539 + 345 * i, 34, *SCREEN_SIZE, 0.2, *coords)
     if State.get().time - item_time > 0.1:
         texture = item.get_screen_texture(1)
     else:
         texture = None
     if texture:
-        coords = COORDS
+        coords = get_screen_coords(texture, MAIN_SCREEN_SIZE)
     else:
         texture, coords = static()
         # While rendering static, we must continue rendering.
         Render.get().dirty = True
     texture.bind()
 
-    texture_rectangle(34, 34, 472, 295, 0.2, *coords)
+    texture_rectangle(34, 34, *MAIN_SCREEN_SIZE, 0.2, *coords)
 
 
 def render_bottom_bar_text(item):
@@ -193,9 +205,11 @@ def render_bottom_bar_text(item):
             if text not in companies:
                 text_str = text_str + " \u00b7 " + text
                 companies.add(text)
+    companies_left = 1920 - 30
     if len(text_str) > 3:
         text_str = text_str[3:]  # remove initial middle dot
         tw, th = Render.get().measure_text(text_str, Font.subtitle_font)
+        companies_left -= tw
         Render.get().text(
             text_str,
             Font.subtitle_font,
@@ -209,7 +223,14 @@ def render_bottom_bar_text(item):
     platform_str = str(getattr(State.get().current_menu.selected_item, "platform", "") or "")
     if platform_str:
         platform_str = PlatformHandler.get_platform_name(platform_str).upper()
-    if len(platform_str) >= 3:
-        # tw, th = Render.get().measure_text(platform_str, Font.subtitle_font)
-        Render.get().text(platform_str, Font.subtitle_font, x, y, 0, shadow=True, color=color)
+    words = [platform_str] if len(platform_str) >= 3 else []
+    for genre in getattr(item, "genres", []):
+        text = " \u00b7 ".join(words + [genre.upper()])
+        if x + Render.get().measure_text(text, Font.subtitle_font)[0] > companies_left - 40:
+            break
+        words.append(genre.upper())
+    if words:
+        Render.get().text(
+            " \u00b7 ".join(words), Font.subtitle_font, x, y, 0, shadow=True, color=color
+        )
     return
