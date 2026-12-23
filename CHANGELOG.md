@@ -51,6 +51,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The fs-uae-arcade package, Debian and now RPM too, installs /usr/bin/fs-uae-arcade, which starts FS-UAE Arcade (fs-uae-launcher --arcade); make install installs it too. The Debian package, built from the launcher's source since 3.2.22, was empty, and replaced the older fs-uae-arcade package that had the command.
 - FS-UAE Arcade's notifications have the size of the other texts: their font kept the size computed for the small window that Arcade opens before going full-screen.
 - FS-UAE Arcade draws the whole frame in its window again when a text is shown for the first time: what followed the text went to framebuffer 0, which is not the window's with Qt's QOpenGLWidget.
+- WHDLoad games that can't run on a 68000 no longer start on an A500 or A600 when their openretro.org entry does not name another model: a game whose slave requires a 68020 or AGA, or only accepts Kickstart 3.1 images, gets an A1200, instead of stopping with "This installed program requires at least a MC68020 CPU", "Your Kickstart 3.1 image isn't 68000/010 compatible" or a lack of memory.
 - Fixed .7z archives, which could not be read.
 - Fixed loading plugins (.py files in the System directory), which failed with Python 3.12 and newer.
 - Fixed finding FS-UAE and other plugins on ARM64 (Linux and Apple silicon): the launcher looked in an "Unknown" folder instead of "ARM64".

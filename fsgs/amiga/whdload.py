@@ -1,5 +1,6 @@
 import logging
 import os
+import struct
 from pathlib import Path
 from typing import BinaryIO, DefaultDict, Dict, List
 
@@ -9,6 +10,15 @@ from fsgameutil.whdloadsupport import DEFAULT_VERSION
 from fsgs.archive import Archive
 from fsgs.FSGSDirectories import FSGSDirectories
 from fsgs.option import Option
+
+SLAVE_HEADER = struct.Struct(">L8sHHLLHHHBBLHHHHLH")
+SLAVE_ID = b"WHDLOADS"
+SLAVE_NEEDS_68020 = 1 << 4
+SLAVE_NEEDS_AGA = 1 << 5
+SLAVE_VERSION_WITH_KICKSTART = 16
+SLAVE_KICKSTART_LIST = 0xFFFF
+KICKSTARTS_FOR_68000 = {"33180.a500", "34005.a500"}
+MODELS_WITH_68000 = {"A500", "A500+", "A600", "A1000"}
 
 
 def should_disable_drive_click() -> bool:
@@ -41,6 +51,53 @@ def create_prefs_file(config: DefaultDict[str, str], path: str) -> bool:
     with open(path, "wb") as f:
         f.write(prefs.encode("ISO-8859-1"))
     return True
+
+
+def read_slave_kickstarts(slave: bytes, name_offset: int, crc: int) -> List[str]:
+    """Names of the Kickstart images a slave can use, such as 40068.a1200, without "kick"."""
+
+    def read_name(offset: int) -> str:
+        return slave[offset : slave.index(b"\0", offset)].decode("ISO-8859-1").lower()
+
+    if not name_offset:
+        return []
+    if crc != SLAVE_KICKSTART_LIST:
+        return [read_name(name_offset)]
+    names = []
+    while True:
+        (crc,) = struct.unpack_from(">H", slave, name_offset)
+        if not crc:
+            return names
+        names.append(read_name(*struct.unpack_from(">H", slave, name_offset + 2)))
+        name_offset += 4
+
+
+def slave_needs_a1200(data: bytes) -> bool:
+    """Whether a slave can't run on a 68000 with the Kickstart images that LaunchHandler copies:
+    it needs a 68020 or AGA, or it only accepts Kickstart 3.1 images."""
+    start = data.find(SLAVE_ID) - 4
+    if start < 0:
+        return False
+    slave = data[start:]
+    try:
+        header = SLAVE_HEADER.unpack_from(slave)
+        version, flags = header[2:4]
+        if flags & (SLAVE_NEEDS_68020 | SLAVE_NEEDS_AGA):
+            return True
+        if version < SLAVE_VERSION_WITH_KICKSTART:
+            return False
+        name_offset, _size, crc = header[-3:]
+        kickstarts = read_slave_kickstarts(slave, name_offset, crc)
+    except (struct.error, ValueError):
+        logging.warning("[WHDLOAD] Could not read the slave's header")
+        return False
+    return bool(kickstarts) and KICKSTARTS_FOR_68000.isdisjoint(kickstarts)
+
+
+def use_a1200(config: DefaultDict[str, str]):
+    config[Option.AMIGA_MODEL] = "A1200"
+    config[Option.CHIP_MEMORY] = ""
+    config[Option.SLOW_MEMORY] = ""
 
 
 def override_config(config: DefaultDict[str, str]):
