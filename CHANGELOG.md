@@ -40,6 +40,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
 
 ### Fixed
+- A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
 - Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.
 - In the downloads (not the Linux packages), the built-in input configs were not found, so FS-UAE Arcade did not react to the keyboard, and the built-in gamepad configs were not used either: the paths in their list start with ./, which a resource in Resources/fsgs.zip is not found by.

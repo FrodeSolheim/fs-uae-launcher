@@ -5,6 +5,9 @@ import shutil
 # TODO: review the algorithm and add support for saving information about
 # (empty) directories.
 
+# Written to the state directory in place of a file that the game deleted.
+DELETED_MARKER = b"FILE_IS_DELETED"
+
 
 class GameChangeHandler(object):
     def __init__(self, path):
@@ -35,9 +38,9 @@ class GameChangeHandler(object):
                         continue
                     sourcepath = os.path.join(dirpath, file_name)
                     destpath = os.path.join(path, sourcepath[lstate_dir + 1 :])
-                    if os.path.getsize(sourcepath) == 17:
+                    if os.path.getsize(sourcepath) == len(DELETED_MARKER):
                         with open(sourcepath, "rb") as f:
-                            if f.read() == "FILE_IS_DELETED":
+                            if f.read() == DELETED_MARKER:
                                 print(
                                     "- removing file",
                                     sourcepath[lstate_dir + 1 :],
@@ -87,7 +90,7 @@ class GameChangeHandler(object):
                 if not os.path.exists(os.path.dirname(destpath)):
                     os.makedirs(os.path.dirname(destpath))
                 with open(destpath, "wb") as f:
-                    f.write("FILE_IS_DELETED")
+                    f.write(DELETED_MARKER)
         print("done")
 
     def create_file_version_list(self, path):
