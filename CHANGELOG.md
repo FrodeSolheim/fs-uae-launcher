@@ -44,6 +44,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 ### Fixed
 
 - A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
+- FS-UAE Arcade loads up to four covers and screenshots at a time, so that one the server is slow to answer for no longer holds up all the others, gives up on an image after 20 seconds without data, and no longer asks again for an image the server does not have.
 - Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.
 - In the downloads (not the Linux packages), the built-in input configs were not found, so FS-UAE Arcade did not react to the keyboard, and the built-in gamepad configs were not used either: the paths in their list start with ./, which a resource in Resources/fsgs.zip is not found by.
