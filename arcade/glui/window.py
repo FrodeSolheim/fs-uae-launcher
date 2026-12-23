@@ -14,6 +14,7 @@ from OpenGL.GL.ARB.shader_objects import (
 
 from arcade.gamecenter import GameCenter
 from arcade.gamecentersettings import ArcadeSettings
+from arcade.glui import lastmenu
 from arcade.glui.animation import AnimateValueBezier, AnimationSystem
 from arcade.glui.bezier import Bezier
 from arcade.glui.constants import TOP_HEIGHT
@@ -75,6 +76,7 @@ force_display_ratio = None
 display = None
 real_display_height = 0
 current_menu = None
+remember_menu = False
 last_menu = None
 last_game = None
 
@@ -99,6 +101,8 @@ def set_current_menu(menu):
     State.get().top_menu = menu.top
     State.get().down_navigatable = None
     Render.get().dirty = True
+    if remember_menu:
+        lastmenu.save(menu)
 
 
 # WINDOWED_SIZE = [1024, 640]  # 16:10
@@ -317,8 +321,9 @@ def set_program(program):
         gl.glUseProgram(program)
 
 
-def enter_menu(result, replace=False):
+def enter_menu(result, replace=False, item=None):
     print("enter_menu", result, "replace", replace)
+    result.opening_item = item
     print("   menu parent_menu", result.parent_menu)
 
     if replace:
@@ -345,7 +350,7 @@ def recreate_main_menu_if_necessary():
 
 
 def show():
-    global current_menu
+    global current_menu, remember_menu
 
     # fade_from is used on init_display, so we initialize this
     # color here. Set alpha to 2.0 to force 1 second of solid
@@ -401,6 +406,9 @@ def show():
         new_menu = override_items[-1].activate(override_menu)
         print(new_menu)
         State.get().history.append(new_menu)
+    remember_menu = not override_items and lastmenu.is_enabled()
+    if remember_menu:
+        new_menu = lastmenu.restore(new_menu, enter_menu)
 
     set_current_menu(new_menu)
     if len(new_menu) == 1:
@@ -622,6 +630,11 @@ def rescan_games():
     # GameScanner.scan()
     # Render.get().dirty = True
     pass
+
+
+def save_menu():
+    if remember_menu:
+        lastmenu.save(State.get().current_menu)
 
 
 def go_back():

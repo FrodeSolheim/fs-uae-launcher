@@ -261,7 +261,8 @@ class TopMenu(Navigatable):
         pass
 
     def activate(self):
-        result = self.selected_item.activate(State.get().current_menu)
+        item = self.selected_item
+        result = item.activate(State.get().current_menu)
         # FIXME:
         from arcade.glui.menu import Menu
 
@@ -269,7 +270,7 @@ class TopMenu(Navigatable):
             # FIXME:
             from arcade.glui.window import enter_menu
 
-            enter_menu(result)
+            enter_menu(result, item=item)
 
     def __getitem__(self, index):
         if index < len(self.left):
