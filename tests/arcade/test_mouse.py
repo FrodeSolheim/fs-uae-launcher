@@ -10,7 +10,7 @@ from unittest import mock
 
 import arcade.glui.menu
 from arcade.glui import window
-from arcade.glui.gamemenu import SIDEBAR_LEFT, GameConfigList, GameMenu
+from arcade.glui.gamemenu import SIDEBAR_LEFT, GameConfigList, GameInfoPanel, GameMenu
 from arcade.glui.inputmenu import InputMenu
 from arcade.glui.itemmenu import get_item_position, get_item_size
 from arcade.glui.items import MenuItem
@@ -167,6 +167,7 @@ class MouseTestCase(unittest.TestCase):
             menu = GameMenu()
         menu.append(item)
         menu.config_list = menu.navigatable = GameConfigList(None, item)
+        menu.info_panel = GameInfoPanel()
         window.enter_menu(menu)
         return menu
 
@@ -189,6 +190,23 @@ class MouseTestCase(unittest.TestCase):
         for steps, row in [(-10, 0), (1, 1), (1, 2), (10, len(rows) - 1)]:
             self.send("wheel", steps=steps)
             self.assertEqual(config_list.index, rows[row])
+
+    def test_the_wheel_scrolls_a_long_description_under_the_pointer(self) -> None:
+        menu = self.show_game_menu()
+        menu.info_panel.lines = [str(i) for i in range(30)]
+        menu.info_panel.count = 10
+        index = menu.config_list.index
+        self.send("motion", LEFT)
+        offsets = []
+        for steps in [1, 1, 10, -1, -10]:
+            self.send("wheel", steps=steps)
+            offsets.append(menu.info_panel.offset)
+        self.assertEqual(offsets, [3, 6, 20, 17, 0])
+        self.assertEqual(menu.config_list.index, index)
+        self.click(LEFT)
+        self.assertIs(window.current_menu, menu)
+        self.send("motion", self.row_pos(menu.config_list, index))
+        self.assertIs(self.state.navigatable, menu.config_list)
 
     def test_a_click_activates_a_row_and_one_beside_the_game_menu_closes_it(self) -> None:
         menu = self.show_game_menu()
