@@ -379,6 +379,7 @@ class GameConfigList(Navigatable):
         self.runner = None
         self.game_item = game_item
         self.items = []
+        self.variant_index = 0
         self.set_controller(controller)
 
     def set_controller(self, controller):
@@ -386,8 +387,10 @@ class GameConfigList(Navigatable):
         self.items.append(Option.create_group("Game Control", -2.5))
         play_option = Option.create_play_option()
         self.items.append(play_option)
+        self.items.append(Option.create_favorite_option(self.game_item.uuid))
 
         self.items.append(Option.create_group("Variant", -2.5))
+        self.variant_index = len(self.items)
         config_option = Option.create_config_option()
         config_option.title = self.game_item.configurations[0][1]
         self.items.append(config_option)
@@ -463,15 +466,16 @@ class GameConfigList(Navigatable):
 
     def activate(self):
         # Hack for variants
-        if self.index > 4:
+        if self.index > self.variant_index + 1:
             # Put chosen configuration at the top
             temp_config = self.game_item.configurations[0]
             # temp_config = self.game_item.configurations[self.index - 4 + 1]
-            self.game_item.configurations[0] = self.game_item.configurations[self.index - 4]
-            self.game_item.configurations[self.index - 4] = temp_config
+            other_index = self.index - self.variant_index - 1
+            self.game_item.configurations[0] = self.game_item.configurations[other_index]
+            self.game_item.configurations[other_index] = temp_config
             # Put chosen variant item at the top
-            temp = self.items[3]
-            self.items[3] = self.items[self.index]
+            temp = self.items[self.variant_index]
+            self.items[self.variant_index] = self.items[self.index]
             self.items[self.index] = temp
             # Select play game option
             self.index = 1

@@ -5,6 +5,7 @@ import threading
 from fsbc.application import app
 from fsbc.settings import Settings
 from fsgs.BaseDatabase import BaseDatabase
+from fsgs.favorites import Favorites
 from fsgs.FSGSDirectories import FSGSDirectories
 
 thread_local = threading.local()
@@ -18,6 +19,8 @@ class Database(BaseDatabase):
     RESET_VERSION = RESET_VERSION
     GAME_LIST_GAMES = "cbc209ef-c93d-4db7-be52-c159bfec43dc"
     GAME_LIST_CONFIGS = "106409c1-dc49-4601-8e47-8cf6780ddb3b"
+    GAME_LIST_FAVORITES = "90f605ec-cd34-4fad-b10e-fd42b78da4d9"
+    FAVORITES_LIST_NAME = "Favorites"
 
     @classmethod
     def get_path(cls):
@@ -450,7 +453,16 @@ class Database(BaseDatabase):
     def find_games_new(self, search="", have=3, list_uuid="", database_only=False):
         print("Database.find_games_new search = {0}".format(repr(search)))
         non_database_only = False
-        if list_uuid == self.GAME_LIST_GAMES:
+        favorite_uuids = None
+        if list_uuid == self.GAME_LIST_FAVORITES:
+            favorites = Favorites.instance()
+            favorites.set_remote_uuids(self.get_favorites_list_game_uuids())
+            favorite_uuids = favorites.uuids()
+            if not favorite_uuids:
+                return []
+            list_uuid = ""
+            have = 0
+        elif list_uuid == self.GAME_LIST_GAMES:
             database_only = True
             list_uuid = ""
         elif list_uuid == self.GAME_LIST_CONFIGS:
@@ -565,6 +577,9 @@ class Database(BaseDatabase):
             query += " AND adult = 0"
         for clause in additional_clauses:
             query += clause
+        if favorite_uuids:
+            query += " AND game.uuid IN ({0})".format(", ".join("?" * len(favorite_uuids)))
+            args.extend(favorite_uuids)
         if list_uuid:
             query += " AND game_list_game.list_uuid = ?"
             args.append(list_uuid)
@@ -666,6 +681,16 @@ class Database(BaseDatabase):
         cursor = self.internal_cursor()
         cursor.execute("SELECT uuid, name FROM game_list")
         return cursor.fetchall()
+
+    def get_favorites_list_game_uuids(self):
+        cursor = self.internal_cursor()
+        cursor.execute(
+            "SELECT game_list_game.game_uuid FROM game_list_game "
+            "JOIN game_list ON game_list.uuid = game_list_game.list_uuid "
+            "WHERE game_list.name = ?",
+            (self.FAVORITES_LIST_NAME,),
+        )
+        return [row[0] for row in cursor.fetchall()]
 
     def update_database_to_version_39(self):
         cursor = self.internal_cursor()
