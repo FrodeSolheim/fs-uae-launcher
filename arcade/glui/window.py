@@ -24,6 +24,7 @@ from arcade.glui.input import InputHandler
 from arcade.glui.itemmenu import ItemMenu
 from arcade.glui.items import (
     AllMenuItem,
+    GameItem,
     ListItem,
     MenuItem,
     NoItem,
@@ -39,6 +40,7 @@ from arcade.glui.texture import Texture
 from arcade.glui.texturemanager import TextureManager
 
 # from arcade.main import Main
+from arcade.option import FavoriteOption
 from arcade.resources import logger, resources
 from fsbc import settings
 from fsbc.system import windows
@@ -382,14 +384,7 @@ def show():
     if "--favorites" in sys.argv or settings.get(Option.ARCADE_INITIAL_FAVORITES) == "1":
         if "--favorites" in sys.argv:
             sys.argv.remove("--favorites")
-        try:
-            list_uuid = ListItem.get_favorites_uuid()
-            favorites_item = ListItem("Favorites", list_uuid)
-        except LookupError:
-            print("No favorites list")
-            # noinspection SpellCheckingInspection
-            favorites_item = ListItem("Favorites", "c03dd5fe-0e85-4efb-a126-f0e4f40feae6")
-        override_items.append(favorites_item)
+        override_items.append(ListItem.create_favorites_item())
     if override_items:
         parent_menu = new_menu
         override_menu = None
@@ -636,6 +631,16 @@ def go_back():
     set_current_menu(State.get().history[-1])
 
 
+def toggle_favorite():
+    state = State.get()
+    if state.navigatable is not state.current_menu:
+        return
+    item = state.current_menu.selected_item
+    if not isinstance(item, GameItem):
+        return
+    FavoriteOption(item.uuid).activate()
+
+
 def default_input_func(button):
     if button == "LEFT":
         State.get().navigatable.go_left()
@@ -655,6 +660,8 @@ def default_input_func(button):
 
         State.get().navigatable.activate()
 
+    elif button == "SECONDARY":
+        toggle_favorite()
     elif button == "BACK":
         print("-- button is BACK -- ")
         if State.get().config_menu:

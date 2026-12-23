@@ -288,13 +288,15 @@ class MenuItem(object):
             return True
 
         categories = [
+            ListItem.create_favorites_item(),
             PlatformMenuItem(),
             LetterMenuItem(),
             ShuffleMenuItem(),
-            ListMenuItem(),
             # YearMenuItem(),
             # KeywordMenuItem(),
         ]
+        if ListItem.get_game_lists():
+            categories.append(ListMenuItem())
         if len(menu_path) == 0:
             categories.insert(0, AllMenuItem())
         return [item for item in categories if check(item)]
@@ -584,25 +586,28 @@ class ListItem(AutoExpandItem):
         # self.game_filter_set = set()
         self._list = None
 
+    def get_resource_name(self):
+        if self.list_path == Database.GAME_LIST_FAVORITES:
+            return "favorites"
+        return "list"
+
+    @classmethod
+    def create_favorites_item(cls):
+        return cls(gettext("Favorites"), Database.GAME_LIST_FAVORITES)
+
     @classmethod
     def get_game_lists(cls):
+        """The lists other than Favorites, which has its own card."""
         result = []
         local_game_database = Database.instance()
         for list_uuid, list_name in local_game_database.get_game_lists():
-            result.append((list_name, list_uuid))
+            if list_name != Database.FAVORITES_LIST_NAME:
+                result.append((list_name, list_uuid))
         return result
-
-    @classmethod
-    def get_favorites_uuid(cls):
-        for list_name, list_uuid in cls.get_game_lists():
-            # FIXME: Should use some common function to determine this
-            if list_name == "Favorites":
-                return list_uuid
-        raise LookupError("No favorites list")
 
     def get_category_filter(self):
         def category_filter(category):
-            if category.__class__ == ListMenuItem:
+            if category.__class__ in [ListMenuItem, ListItem]:
                 return False
             return True
 
