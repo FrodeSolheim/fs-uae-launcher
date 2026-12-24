@@ -40,6 +40,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - The macOS app icon is in the current macOS style.
 - Updated Italian translation.
 - The configuration keys x_whdload_args and x_whdload_version are whdload_args and whdload_version, as in FS-UAE 5. Configurations and Settings.ini with the old names are still read, and saved with the new ones; a launcher before 3.3.0 does not start the WHDLoad game of a configuration saved by 3.3.0, and uses its own WHDLoad version for it.
+- FS-UAE Arcade's controller screen, before a game starts, explains itself: each port has a blue heading, the kind of controller the game expects there, the controller plugged in (or Nothing), and the other controllers that Enter / A plugs in there, those that cannot be used there being marked so. Two lines at the bottom say how to move a controller between the ports, plug it in and start the game. The ports are spread over the screen, and the controllers of each port are listed one under the other (was in red, with each name on the row of its place among all controllers).
 
 ### Fixed
 
@@ -58,6 +59,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Fixed the Linux download crashing on the first key press, for example when typing a configuration name, on systems with a newer libxkbcommon than the build machine's. The download no longer bundles the X11, xcb, xkbcommon, Wayland and D-Bus libraries, which now come from the system, as FS-UAE's.
 - Fixed the window's icon on Wayland: the application's ID now matches its desktop file.
 - Fixed the launcher not exiting after the emulator quits, when a game is started directly from the command line (for example `fs-uae-launcher game.lha`, as frontends such as EmulationStation do).
+- FS-UAE Arcade's controller screen follows the controllers plugged in and removed while it is shown, such as a Bluetooth gamepad turned on: the screen stopped halfway through its drawing, and the controller could not be chosen.
 
 ## 3.2.35 - 2025-09-18
 

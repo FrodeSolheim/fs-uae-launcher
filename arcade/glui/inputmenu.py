@@ -10,15 +10,20 @@ from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
+from arcade.resources import gettext
 from fsgs.drivers.gamedriver import GameDriver
-from fsgs.input.devicemanager import DeviceManager
 from fsgs.input.inputdevice import InputDevice
 
 from .launchmenu import LaunchMenu
 
+HEADING_COLOR = (0.0, 0x99 / 0xFF, 0xCC / 0xFF, 1.0)
+TEXT_COLOR = (1.0, 1.0, 1.0, 1.0)
+HINT_COLOR = (0.65, 0.65, 0.65, 1.0)
+UNUSABLE_COLOR = (0.45, 0.45, 0.45, 1.0)
 
-class InputDevices(object):
-    device_list_version = None
+
+def render_centered(text, font, x, y, w, color):
+    Render.get().text(text, font, x, y, w, color=color, halign=0)
 
 
 class DeviceDataDict(dict):
@@ -54,11 +59,10 @@ class InputMenu(Menu):
         # self.devices, info = InputDevice.get_input_devices(
         #     "", 0, 100, version=2)
 
-        device_manager = InputHandler.get_device_manager()
         # self.devices = DeviceManager.instance().get_devices()
-        self.devices = device_manager.get_devices()
+        self.devices = list(InputHandler.get_device_manager().get_devices())
+        self.devices_checked_at = InputHandler.event_listener.check_time
 
-        self.device_list_version = InputDevices.device_list_version
         self.device_data = DeviceDataDict()
         # [{"index": 0} for x in self.devices]
         for device in self.devices:
@@ -223,6 +227,34 @@ class InputMenu(Menu):
             device_data["ok"] = True
             # print(device, index, self.controller.inputs[index]["type"], ok)
 
+    def update(self):
+        super().update()
+        checked_at = InputHandler.event_listener.check_time
+        if checked_at != self.devices_checked_at:
+            self.devices_checked_at = checked_at
+            self.update_devices()
+
+    def update_devices(self):
+        self.devices = list(InputHandler.get_device_manager().get_devices())
+        old_data = self.device_data
+        self.device_data = DeviceDataDict()
+        for device in self.devices:
+            try:
+                port = old_data[device.id]["port"]
+            except KeyError:
+                port = 0
+            self.device_data[device.id] = {"port": port, "device": device}
+            if self.controller.ports:
+                self.check_device(self.device_data[device.id])
+        for input_ in self.controller.ports:
+            if not input_.device_id:
+                continue
+            try:
+                input_.device = self.device_data[input_.device_id]["device"]
+            except KeyError:
+                input_.device_id = None
+                input_.device = None
+
     def render(self):
         if self.first_shown_at == 0:
             self.first_shown_at = State.get().time
@@ -245,89 +277,45 @@ class InputMenu(Menu):
             Render.get().text(text, Font.main_path_font, 200, 670, 400, color=color, halign=0)
             return
 
-        if self.device_list_version != InputDevices.device_list_version:
-            print(" -- device list version changed")
-            # self.devices, info = InputDevice.get_input_devices("", 0, 100,
-            # version=2)
-            self.devices = DeviceManager.instance().get_devices()
-            self.device_list_version = InputDevices.device_list_version
-            # [{"index": 0} for x in self.devices]
-            device_ids = set()
-            for device in self.devices:
-                device_ids.add(device.id)
-                try:
-                    self.device_data[device.id]["device"] = device
-                except KeyError:
-                    print(" -- add device info for", device.id)
-                    self.device_data[device.id] = {"port": 0, "device": device}
-                    self.check_device(self.device_data[device.id])
-            for data_key in self.device_data.keys():
-                if data_key not in device_ids:
-                    print(" -- removing device_data for", data_key)
-                    del self.device_data[data_key]
-            for input_ in self.controller.ports:
-                if input_["device_id"] not in device_ids:
-                    print(" -- removing device from input", input_.device_id)
-                    input_["device_id"] = None
-
+        column_width = 1920 // (len(self.controller.ports) + 1)
         for port, input_ in enumerate(self.controller.ports):
-            center_x = 400 + 400 * port
-
-            text = input_.name.upper()
-            color = (1.0, 0.0, 0.0, 1.0)
-            Render.get().text(
-                text,
-                Font.main_path_font,
-                center_x - 200,
-                760,
-                400,
-                color=color,
-                halign=0,
+            x = column_width * (port + 1) - column_width // 2
+            render_centered(
+                input_.name.upper(), Font.main_path_font, x, 800, column_width, HEADING_COLOR
             )
-            text = input_.description.upper()
-            color = (1.0, 0.0, 0.0, 1.0)
-            Render.get().text(
-                text,
-                Font.main_path_font,
-                center_x - 200,
-                730,
-                400,
-                color=color,
-                halign=0,
-            )
+            text = gettext("Game expects: {0}").format(input_.description)
+            render_centered(text, Font.list_subtitle_font, x, 765, column_width, HINT_COLOR)
+            text = gettext("Plugged in")
+            render_centered(text, Font.list_subtitle_font, x, 700, column_width, HINT_COLOR)
             if input_.device_id:
                 device = self.device_data[input_.device_id]["device"]
-                color = (1.0, 0.5, 0.5, 1.0)
-                text = device.name.upper()
-                Render.get().text(
-                    text,
-                    Font.main_path_font,
-                    center_x - 200,
-                    680,
-                    400,
-                    color=color,
-                    halign=0,
-                )
-
-            for j, device in enumerate(self.devices):
-                device_data = self.device_data[device.id]
-                # print(1, repr(device))
-                if device_data["port"] != port:
-                    continue
-                text = device.name.upper()
-                if device_data["ok"]:
-                    color = (1.0, 1.0, 1.0, 1.0)
+                text, color = device.name.upper(), TEXT_COLOR
+            else:
+                text, color = gettext("Nothing").upper(), UNUSABLE_COLOR
+            render_centered(text, Font.main_path_font, x, 665, column_width, color)
+            waiting = [
+                device
+                for device in self.devices
+                if self.device_data[device.id]["port"] == port and device.id != input_.device_id
+            ]
+            if any(self.device_data[device.id]["ok"] for device in waiting):
+                text = gettext("Press Enter / A to plug in")
+                render_centered(text, Font.list_subtitle_font, x, 600, column_width, HINT_COLOR)
+            for row, device in enumerate(waiting):
+                if self.device_data[device.id]["ok"]:
+                    text, color = device.name.upper(), TEXT_COLOR
                 else:
-                    color = (0.5, 0.5, 0.5, 1.0)
-                Render.get().text(
-                    text,
-                    Font.main_path_font,
-                    center_x - 200,
-                    600 - j * 40,
-                    400,
-                    color=color,
-                    halign=0,
-                )
+                    text = gettext("{0} (not usable here)").format(device.name.upper())
+                    color = UNUSABLE_COLOR
+                render_centered(text, Font.main_path_font, x, 565 - row * 40, column_width, color)
+        text = gettext(
+            "Left / Right on a controller moves it between the ports, Enter / A plugs it in."
+        )
+        render_centered(text, Font.list_subtitle_font, 0, 300, 1920, HINT_COLOR)
+        text = gettext("Enter / A on the controller plugged in {0} starts the game.").format(
+            self.controller.ports[0].name.upper()
+        )
+        render_centered(text, Font.list_subtitle_font, 0, 265, 1920, HINT_COLOR)
 
         fade = 1.0 - (State.get().time - self.first_shown_at) * 3.0
         if fade > 0.0:
