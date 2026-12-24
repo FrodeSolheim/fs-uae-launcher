@@ -21,6 +21,7 @@ from fsgs.amiga.rommanager import ROMManager
 from fsgs.amiga.roms import CD32_FMV_ROM, PICASSO_IV_74_ROM
 from fsgs.amiga.workbench import WorkbenchExtractor
 from fsgs.archive import Archive
+from fsgs.Database import Database
 from fsgs.download import Downloader, whdload_support_fetch
 from fsgs.drivers.gamedriver import GameDriver
 from fsgs.FSGSDirectories import FSGSDirectories
@@ -540,35 +541,15 @@ class LaunchHandler(object):
             os.makedirs(dir_path)
         self.config["hard_drive_{0}".format(i)] = dir_path
 
+    def get_values_for_game_uuid(self, game_uuid: str) -> Dict:
+        name = Database.instance().find_game_database_for_game_variant(game_uuid)
+        return self.fsgs.game_database(name).get_game_values_for_uuid(game_uuid)
+
     def get_file_list_for_game_uuid(self, game_uuid):
-        # FIXME: This is an ugly hack, we should already be told what
-        # database to use.
-        try:
-            game_database = self.fsgs.get_game_database()
-            values = game_database.get_game_values_for_uuid(game_uuid)
-        except LookupError:
-            try:
-                game_database = self.fsgs.game_database("CD32")
-                values = game_database.get_game_values_for_uuid(game_uuid)
-            except LookupError:
-                game_database = self.fsgs.game_database("CDTV")
-                values = game_database.get_game_values_for_uuid(game_uuid)
-        file_list = json.loads(values["file_list"])
-        return file_list
+        return json.loads(self.get_values_for_game_uuid(game_uuid)["file_list"])
 
     def get_cue_sheets_for_game_uuid(self, game_uuid) -> List[Dict]:
-        # FIXME: This is an ugly hack, we should already be told what
-        # database to use.
-        try:
-            game_database = self.fsgs.get_game_database()
-            values = game_database.get_game_values_for_uuid(game_uuid)
-        except LookupError:
-            try:
-                game_database = self.fsgs.game_database("CD32")
-                values = game_database.get_game_values_for_uuid(game_uuid)
-            except LookupError:
-                game_database = self.fsgs.game_database("CDTV")
-                values = game_database.get_game_values_for_uuid(game_uuid)
+        values = self.get_values_for_game_uuid(game_uuid)
         if not values.get("cue_sheets", ""):
             return []
         return json.loads(values["cue_sheets"])
