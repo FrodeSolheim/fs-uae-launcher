@@ -58,6 +58,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 - Fixed the Linux download crashing on the first key press, for example when typing a configuration name, on systems with a newer libxkbcommon than the build machine's. The download no longer bundles the X11, xcb, xkbcommon, Wayland and D-Bus libraries, which now come from the system, as FS-UAE's.
 - Fixed the window's icon on Wayland: the application's ID now matches its desktop file.
 - Fixed the launcher not exiting after the emulator quits, when a game is started directly from the command line (for example `fs-uae-launcher game.lha`, as frontends such as EmulationStation do).
+- Going back in FS-UAE Arcade while a game is being prepared returns to the game's menu once the preparation ends: the screen stayed empty, and Arcade had to be closed.
 
 ## 3.2.35 - 2025-09-18
 

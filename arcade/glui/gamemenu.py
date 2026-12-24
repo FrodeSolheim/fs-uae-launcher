@@ -213,6 +213,11 @@ class GameMenu(Menu):
 
         # self.controller = GameRunner()
 
+    def renew_runner(self):
+        self.create_context()
+        self.create_controller()
+        self.config_list.runner = self.runner
+
     def recreate_controller(self):
         # self.create_controller()
         # self.config_list.set_controller(self.controller)
