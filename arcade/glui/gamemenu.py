@@ -9,11 +9,14 @@ from arcade.glui.render import Render
 from arcade.glui.state import State
 from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
-from arcade.option import Option
+from arcade.option import ConfigOption, Option, PlayOption, ResumeOption
 from fsgs.context import fsgs
+from fsgs.option import Option as LauncherOption
 from fsgs.platform import PlatformHandler
+from fsgs.saves import SaveHandler
 
 GROUP_SPACING = 26
+MAX_RESUME_OPTIONS = 3
 HEADING_TEXT_LEFT = 1920 - 560 + 40 + 20 - 28
 ITEM_TEXT_LEFT = 1920 - 560 + 40 + 20
 SIDEBAR_START_Y = 1080 - 90 - 50
@@ -410,8 +413,22 @@ class GameConfigList(Navigatable):
                 self.index = i
                 break
         self.runner = controller
+        self.update_resume_options()
         # self.controller = controller
         # print("GameConfigList.set_controller", id(self.controller))
+
+    def update_resume_options(self):
+        """Offers the newest saved states of the variant under Play Game."""
+        self.items = [item for item in self.items if not isinstance(item, ResumeOption)]
+        states = SaveHandler(fsgs, self.runner.get_name()).saved_states()
+        play_index = next(i for i, item in enumerate(self.items) if isinstance(item, PlayOption))
+        self.items[play_index + 1 : play_index + 1] = [
+            Option.create_resume_option(slot, saved_at)
+            for slot, saved_at in states[:MAX_RESUME_OPTIONS]
+        ]
+        self.variant_index = next(
+            i for i, item in enumerate(self.items) if isinstance(item, ConfigOption)
+        )
 
     def go_up(self):
         old_index = self.index
@@ -484,9 +501,16 @@ class GameConfigList(Navigatable):
             State.get().current_menu.create_context()
             State.get().current_menu.create_controller()
             self.runner = State.get().current_menu.runner
+            self.update_resume_options()
             return
-        result = self.items[self.index].activate()
+        item = self.items[self.index]
+        result = item.activate()
         if result == "PLAY":
+            if item.state_slot:
+                self.runner.options[LauncherOption.LOAD_STATE] = str(item.state_slot)
+            else:
+                self.runner.options.pop(LauncherOption.LOAD_STATE, None)
+
             # noinspection PyDecorator
             # @staticmethod
             def show_input():

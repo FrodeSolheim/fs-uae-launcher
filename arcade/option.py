@@ -1,8 +1,12 @@
 from arcade.notification import Notification
 from arcade.resources import gettext
+from fsbc import settings
 from fsgs.favorites import Favorites
+from fsgs.option import Option as LauncherOption
+from fsui.qt import QDateTime, QLocale
 
 FAVORITE_NOTIFICATION_DURATION = 2.0
+SAVED_STATE_TIME_FORMAT = "d MMM HH:mm"
 
 
 class Option(object):
@@ -18,6 +22,10 @@ class Option(object):
     @classmethod
     def create_play_option(cls):
         return PlayOption()
+
+    @classmethod
+    def create_resume_option(cls, slot, saved_at):
+        return ResumeOption(slot, saved_at)
 
     @classmethod
     def create_favorite_option(cls, uuid):
@@ -45,6 +53,8 @@ class Option(object):
 
 
 class PlayOption(Option):
+    state_slot = 0
+
     def __init__(self):
         Option.__init__(self)
         self.priority = -2.0
@@ -54,6 +64,20 @@ class PlayOption(Option):
     def activate(self):
         print("PlayItem.activate")
         return "PLAY"
+
+
+class ResumeOption(PlayOption):
+    def __init__(self, slot, saved_at):
+        PlayOption.__init__(self)
+        self.state_slot = slot
+        language = settings.get(LauncherOption.LANGUAGE)
+        locale = QLocale(language) if language else QLocale.system()
+        self.title = gettext("Resume {0}").format(
+            locale.toString(
+                QDateTime.fromSecsSinceEpoch(int(saved_at)),
+                SAVED_STATE_TIME_FORMAT,
+            )
+        )
 
 
 class FavoriteOption(Option):

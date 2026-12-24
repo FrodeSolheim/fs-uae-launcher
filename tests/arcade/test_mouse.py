@@ -16,6 +16,7 @@ from arcade.glui.itemmenu import get_item_position, get_item_size
 from arcade.glui.items import MenuItem
 from arcade.glui.render import Render
 from arcade.glui.state import State
+from fsgs.saves import SaveHandler
 
 CENTER = (960, 700)
 RIGHT = (1300, 700)
@@ -166,7 +167,9 @@ class MouseTestCase(unittest.TestCase):
         with mock.patch.object(GameMenu, "__init__", window.ItemMenu.__init__):
             menu = GameMenu()
         menu.append(item)
-        menu.config_list = menu.navigatable = GameConfigList(None, item)
+        runner = SimpleNamespace(get_name=lambda: "Game")
+        with mock.patch.object(SaveHandler, "saved_states", return_value=[]):
+            menu.config_list = menu.navigatable = GameConfigList(runner, item)
         window.enter_menu(menu)
         return menu
 
