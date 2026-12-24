@@ -22,7 +22,6 @@ STATE_WAITRUN = 2
 STATE_RUNNING = 3
 STATE_STOPPING = 4
 STATE_ABORTING = 5
-STATE_ABORTED = 6
 
 FADE_TIME = 0.5
 
@@ -90,7 +89,16 @@ class LaunchMenu(Menu):
             main_window.restore_window_if_necessary()
 
         elif self.state == STATE_ABORTING:
-            pass
+            if self.gc_runner.done:
+                self.return_to_game_menu()
+
+    # noinspection PyMethodMayBeStatic
+    def return_to_game_menu(self):
+        history = State.get().history
+        history.pop()
+        history.pop()
+        history[-1].renew_runner()
+        set_current_menu(history[-1])
 
     def go_back(self):
         print("LaunchMenu.go_back")
@@ -98,9 +106,6 @@ class LaunchMenu(Menu):
             if self.gc_runner:
                 self.gc_runner.abort()
                 self.state = STATE_ABORTING
-        if self.state in [STATE_ABORTED]:
-            State.get().history.pop()
-            set_current_menu(State.get().history[-1])
 
     def activate(self):
         print("LaunchMenu.activate")
@@ -114,7 +119,7 @@ class LaunchMenu(Menu):
         fs_emu_blending(False)
         Texture.sidebar_background.render(0, 0, 1920, Texture.sidebar_background.h)
 
-        if self.state in [STATE_PREPARING, STATE_WAITRUN]:
+        if self.state in [STATE_PREPARING, STATE_WAITRUN, STATE_ABORTING]:
             self.throbber.render()
             # elif self.state in [STATE_RUNNING, STATE_STOPPING]:
             #     pass
