@@ -46,6 +46,7 @@ class LaunchHandler(object):
         self.fsgs = fsgs
         self.fsgc = fsgs
         self.config_name = config_name
+        self.screenshots_dir = ""
         self.config = config.copy()
 
         for remove_key in [
@@ -1091,6 +1092,12 @@ class LaunchHandler(object):
         self.on_progress(gettext("Cleaning up..."))
         # self.delete_tree(self.temp_dir)
         shutil.rmtree(self.temp_dir, ignore_errors=True)
+        if self.screenshots_dir:
+            try:
+                # Only succeeds when no screenshot was taken.
+                os.rmdir(self.screenshots_dir)
+            except OSError:
+                pass
         state_dir = self.get_state_dir()
         try:
             # this will only succeed if the directory is empty -we don't
@@ -1110,7 +1117,23 @@ class LaunchHandler(object):
         #     self.config["theme"] = path
         pass
 
+    def prepare_screenshots_dir(self):
+        """Give each game its own folder in the screenshots folder."""
+        if self.config.get("screenshots_output_game_dirs", "") != "1":
+            return
+        parent = self.config.get("screenshots_output_dir", "")
+        if parent:
+            parent = Paths.expand_path(parent)
+        else:
+            parent = FSGSDirectories.screenshots_output_dir()
+        name, _variant = GameNameUtil.extract_names(self.config_name or "")
+        name = name.replace(":", " -") or "FS-UAE"
+        self.screenshots_dir = os.path.join(parent, name)
+        os.makedirs(self.screenshots_dir, exist_ok=True)
+        self.config["screenshots_output_dir"] = self.screenshots_dir
+
     def prepare_extra_settings(self):
+        self.prepare_screenshots_dir()
         prefix = self.config.get("screenshots_output_prefix", "")
         if prefix:
             return

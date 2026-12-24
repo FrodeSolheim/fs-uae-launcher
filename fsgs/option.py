@@ -349,6 +349,7 @@ class Option(object):
     SCANLINES_DARK = "scanlines_dark"
     SCANLINES_LIGHT = "scanlines_light"
     SCREENSHOTS_OUTPUT_DIR = "screenshots_output_dir"
+    SCREENSHOTS_OUTPUT_GAME_DIRS = "screenshots_output_game_dirs"
     SCREENSHOTS_OUTPUT_MASK = "screenshots_output_mask"
     SCREENSHOTS_OUTPUT_PREFIX = "screenshots_output_prefix"
     SEARCH_PATH = "search_path"
