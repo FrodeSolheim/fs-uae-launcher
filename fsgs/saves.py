@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import warnings
 from configparser import ConfigParser
@@ -11,6 +12,9 @@ from fsgs.util.gamenameutil import GameNameUtil
 TODO: Snapshots support. Create a Snapshots/TimeTDate/ directory with a 
 copy of the state dir!
 """
+
+
+SAVED_STATE_RE = re.compile(r"Saved State ([1-9])\.uss")
 
 
 class SaveHandler(object):
@@ -219,6 +223,20 @@ class SaveHandler(object):
         if not os.path.exists(state_dir):
             os.makedirs(state_dir)
         return state_dir
+
+    def saved_states(self):
+        """The states saved from FS-UAE's menu, the newest first, as (slot,
+        time) pairs."""
+        try:
+            entries = list(os.scandir(self._get_state_dir()))
+        except OSError:
+            return []
+        states = []
+        for entry in entries:
+            match = SAVED_STATE_RE.fullmatch(entry.name)
+            if match:
+                states.append((int(match.group(1)), entry.stat().st_mtime))
+        return sorted(states, key=lambda state: state[1], reverse=True)
 
     @staticmethod
     def get_letter(name):
