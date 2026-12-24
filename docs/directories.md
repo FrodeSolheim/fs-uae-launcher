@@ -93,6 +93,10 @@ on Linux, the Pictures folder on Windows, `~/Pictures` on macOS), created
 when it is first needed. If there is no Pictures folder, or it is your home
 folder itself, they go to `Pictures/FS-UAE` in your home folder.
 
+With `screenshots_output_game_dirs = 1` in the settings, each game started by
+FS-UAE Launcher or FS-UAE Arcade gets its own folder there, named after the
+game. A folder left empty is removed when the game ends.
+
 ## OpenRetro mode
 
 With `--openretro`, the data folder is `OPENRETRO_BASE_DIR`, or
