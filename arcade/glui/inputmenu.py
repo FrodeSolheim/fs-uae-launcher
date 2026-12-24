@@ -12,7 +12,6 @@ from arcade.glui.texture import Texture
 from arcade.glui.topmenu import GameCenterItem
 from arcade.resources import gettext
 from fsgs.drivers.gamedriver import GameDriver
-from fsgs.input.devicemanager import DeviceManager
 from fsgs.input.inputdevice import InputDevice
 
 from .launchmenu import LaunchMenu
@@ -25,10 +24,6 @@ UNUSABLE_COLOR = (0.45, 0.45, 0.45, 1.0)
 
 def render_centered(text, font, x, y, w, color):
     Render.get().text(text, font, x, y, w, color=color, halign=0)
-
-
-class InputDevices(object):
-    device_list_version = None
 
 
 class DeviceDataDict(dict):
@@ -64,11 +59,10 @@ class InputMenu(Menu):
         # self.devices, info = InputDevice.get_input_devices(
         #     "", 0, 100, version=2)
 
-        device_manager = InputHandler.get_device_manager()
         # self.devices = DeviceManager.instance().get_devices()
-        self.devices = device_manager.get_devices()
+        self.devices = list(InputHandler.get_device_manager().get_devices())
+        self.devices_checked_at = InputHandler.event_listener.check_time
 
-        self.device_list_version = InputDevices.device_list_version
         self.device_data = DeviceDataDict()
         # [{"index": 0} for x in self.devices]
         for device in self.devices:
@@ -233,6 +227,34 @@ class InputMenu(Menu):
             device_data["ok"] = True
             # print(device, index, self.controller.inputs[index]["type"], ok)
 
+    def update(self):
+        super().update()
+        checked_at = InputHandler.event_listener.check_time
+        if checked_at != self.devices_checked_at:
+            self.devices_checked_at = checked_at
+            self.update_devices()
+
+    def update_devices(self):
+        self.devices = list(InputHandler.get_device_manager().get_devices())
+        old_data = self.device_data
+        self.device_data = DeviceDataDict()
+        for device in self.devices:
+            try:
+                port = old_data[device.id]["port"]
+            except KeyError:
+                port = 0
+            self.device_data[device.id] = {"port": port, "device": device}
+            if self.controller.ports:
+                self.check_device(self.device_data[device.id])
+        for input_ in self.controller.ports:
+            if not input_.device_id:
+                continue
+            try:
+                input_.device = self.device_data[input_.device_id]["device"]
+            except KeyError:
+                input_.device_id = None
+                input_.device = None
+
     def render(self):
         if self.first_shown_at == 0:
             self.first_shown_at = State.get().time
@@ -254,31 +276,6 @@ class InputMenu(Menu):
             text = "Press enter or primary key to start game"
             Render.get().text(text, Font.main_path_font, 200, 670, 400, color=color, halign=0)
             return
-
-        if self.device_list_version != InputDevices.device_list_version:
-            print(" -- device list version changed")
-            # self.devices, info = InputDevice.get_input_devices("", 0, 100,
-            # version=2)
-            self.devices = DeviceManager.instance().get_devices()
-            self.device_list_version = InputDevices.device_list_version
-            # [{"index": 0} for x in self.devices]
-            device_ids = set()
-            for device in self.devices:
-                device_ids.add(device.id)
-                try:
-                    self.device_data[device.id]["device"] = device
-                except KeyError:
-                    print(" -- add device info for", device.id)
-                    self.device_data[device.id] = {"port": 0, "device": device}
-                    self.check_device(self.device_data[device.id])
-            for data_key in self.device_data.keys():
-                if data_key not in device_ids:
-                    print(" -- removing device_data for", data_key)
-                    del self.device_data[data_key]
-            for input_ in self.controller.ports:
-                if input_["device_id"] not in device_ids:
-                    print(" -- removing device from input", input_.device_id)
-                    input_["device_id"] = None
 
         column_width = 1920 // (len(self.controller.ports) + 1)
         for port, input_ in enumerate(self.controller.ports):
