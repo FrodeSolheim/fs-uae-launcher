@@ -48,7 +48,7 @@ class Event:
         return event
 
     @classmethod
-    def create_mouse_event(cls, ev, window_size):
+    def create_mouse_event(cls, ev, picture_area):
         event = {}
         if ev.type() == QEvent.Type.MouseMove:
             event["type"] = "mouse-motion"
@@ -65,9 +65,9 @@ class Event:
             pos = ev.position()
         else:
             pos = ev.pos()
-        x, y = pos.x(), pos.y()
-        x = (x * 1920) // window_size[0]
-        y = 1080 - (y * 1080) // window_size[1]
+        left, top, width, height = picture_area
+        x = ((pos.x() - left) * 1920) // width
+        y = 1080 - ((pos.y() - top) * 1080) // height
         event["pos"] = x, y
         event["button"] = MOUSE_BUTTONS.get(ev.button(), "")
         return event

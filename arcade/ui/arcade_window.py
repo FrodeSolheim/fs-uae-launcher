@@ -6,6 +6,7 @@ import fsui
 from arcade.callbacks import Callbacks
 from arcade.glui.imageloader import ImageLoader
 from arcade.glui.input import InputHandler
+from arcade.ui import geometry as window_geometry
 from arcade.ui.event import WHEEL_STEP_ANGLE, Event
 from arcade.ui.gl_widget import GLWidget
 from fsbc.settings import Settings
@@ -131,6 +132,7 @@ class ArcadeWindow(fsui.Window):
         self.set_background_color(fsui.Color(0x00, 0x00, 0x00))
         self.layout = fsui.HorizontalLayout()
         self.quit_flag = False
+        self.remember_geometry = False
         callbacks = Callbacks()
         callbacks.set_window(self)
 
@@ -159,7 +161,14 @@ class ArcadeWindow(fsui.Window):
             x, y, w, h = screen_geometry()
             self.set_maximized(True, (x, y, 960, 540))
         else:
+            self.remember_geometry = True
+            # We must set the size before restoring the geometry, so this
+            # isn't done when the window is shown.
+            self.set_initial_size_from_layout()
+            if window_geometry.restore(self.real_window()):
+                self.center_on_show = False
             super().show()
+            window_geometry.keep_aspect_ratio(self.real_window())
 
     def quit(self):
         self.quit_flag = True
@@ -174,7 +183,8 @@ class ArcadeWindow(fsui.Window):
         # quit, so proper cleanup can be performed there.
         # It may not be a problem though, if the Qt OpenGL context simply
         # releases all resources.
-        pass
+        if self.remember_geometry:
+            window_geometry.save(self.real_window())
 
         ImageLoader.get().stop()
 
@@ -202,8 +212,6 @@ class QtWindow(QWidget):
         # Override later code, initialize at once
         self.first_time = time.time() - 1.0
         self.create_gl_window_2()
-        self._last_width = 0
-        self._last_height = 0
 
     def set_blank_cursor(self, blank=True):
         if blank:
@@ -245,29 +253,23 @@ class QtWindow(QWidget):
             # if "--show-cursor" not in sys.argv:
             # self.gl_widget.setCursor(Qt.CursorShape.BlankCursor)
             self.set_blank_cursor()
-            self.gl_widget.setGeometry(0, 0, self.size().width(), self.size().height())
+            self.gl_widget.setGeometry(*self.picture_area())
             self.gl_widget.show()
         return False
 
     def restore_window_if_necessary(self):
         pass
 
-    def handle_size(self, width: int, height: int) -> None:
-        if width == self._last_width and height == self.last_height:
-            return
-        if self.gl_widget is not None:
-            self.gl_widget.setGeometry(0, 0, width, height)
-            self.last_height = height
-            self.last_width = width
+    def picture_area(self):
+        return window_geometry.picture_area(self.width(), self.height())
 
     def resizeEvent(self, a0):
         size = a0.size()
         print("QtWindow.resizeEvent size =", (size.width(), size.height()))
-        self.handle_size(size.width(), size.height())
+        if self.gl_widget is not None:
+            self.gl_widget.setGeometry(*self.picture_area())
 
     def timerEvent(self, a0):
-        # self.handle_size(self.width(), self.height())
-
         if self.first_time is None:
             self.first_time = time.time()
         if not self.create_gl_window_2():
@@ -299,21 +301,21 @@ class QtWindow(QWidget):
             # at startup.
             self.first_motion_event = False
             return
-        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
+        InputHandler.add_event(Event.create_mouse_event(event, self.picture_area()))
         self.ensure_cursor_visible()
 
     def mousePressEvent(self, event):
         if self.show_cursor_until is None:
             # Ignore clicks when cursor is hidden
             return
-        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
+        InputHandler.add_event(Event.create_mouse_event(event, self.picture_area()))
         self.ensure_cursor_visible()
 
     def mouseReleaseEvent(self, event):
         if self.show_cursor_until is None:
             # Ignore clicks when cursor is hidden
             return
-        InputHandler.add_event(Event.create_mouse_event(event, (self.width(), self.height())))
+        InputHandler.add_event(Event.create_mouse_event(event, self.picture_area()))
         self.ensure_cursor_visible()
 
     def wheelEvent(self, event):
