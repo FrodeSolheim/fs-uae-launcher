@@ -169,6 +169,7 @@ DEFAULT_TABLE = SupportTable(
         WHDLoadVersion("19.2", "WHDLoad_19.2_usr.lzx", "85c0a13bf855ca8c6b21fb84b85e14a0929741ed"),
         WHDLoadVersion("20.0", "WHDLoad_20.0_usr.lzx", "c3ecdaf43cc554026c8ef1c440a08c81144f810b"),
         WHDLoadVersion("20.1", "WHDLoad_20.1_usr.lzx", "72a7099df38d6decef6d7daab8f06fe8ab438d1f"),
+        WHDLoadVersion("21.0", "WHDLoad_21.0_usr.lzx", "f1be08b70f22183992cc4284b5794d884f28fcb3"),
     ),
     # The versions FS-UAE Launcher had (10.0, 13.0, and 16.0 to 18.5), and every newer one.
     listed_from="16.0",
