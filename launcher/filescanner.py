@@ -176,6 +176,8 @@ class FileScanner(object):
             file_database.rollback()
         else:
             self.set_status(gettext("Scanning files"), gettext("Committing data..."))
+            # update last_file_insert and last_file_delete
+            file_database.update_last_event_stamps()
             print("[FILES] FileScanner.scan - committing data")
             file_database.commit()
 
