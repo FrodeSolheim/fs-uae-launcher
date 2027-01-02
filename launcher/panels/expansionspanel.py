@@ -17,7 +17,7 @@ class ExpansionsPanel(ConfigPanel):
         # self.add_amiga_option(Option.ACCELERATOR_MEMORY)
         self.add_amiga_option(Option.BLIZZARD_SCSI_KIT)
         self.add_amiga_option(Option.GRAPHICS_CARD)
-        # self.add_amiga_option(Option.GRAPHICS_MEMORY)
+        # self.add_amiga_option(Option.GRAPHICS_CARD_MEMORY)
         self.add_amiga_option(Option.SOUND_CARD)
         self.add_amiga_option(Option.NETWORK_CARD)
         self.add_amiga_option(Option.BSDSOCKET_LIBRARY)
