@@ -1640,7 +1640,9 @@ options = {
         "type": "Choice",
         "values": [
             ("0", "No override"),
+            ("41", "Backspace"),
             ("45", "Escape"),
+            ("46", "Del"),
             ("50", "F1"),
             ("51", "F2"),
             ("52", "F3"),
@@ -1651,6 +1653,8 @@ options = {
             ("57", "F8"),
             ("58", "F9"),
             ("59", "F10"),
+            ("5d", "Numeric pad *"),
+            ("5f", "Help"),
         ],
     },
     Option.WHDLOAD_SPLASH_DELAY: {

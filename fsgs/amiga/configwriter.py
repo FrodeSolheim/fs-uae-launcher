@@ -48,7 +48,11 @@ CONFIG_KEY_BLACKLIST = [
     "title_sha1",
     "variant_rating",
     "variant_uuid",
+    # The launch handler has prepared the hard drive with these. FS-UAE 5 would
+    # prepare it again (FS-UAE 3 does not know them).
+    Option.WHDLOAD_ARGS,
     "whdload_url",
+    Option.WHDLOAD_VERSION,
     "wikipedia_url",
     "x_*",
     "year",

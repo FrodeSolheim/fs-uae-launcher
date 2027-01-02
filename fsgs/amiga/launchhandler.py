@@ -702,6 +702,10 @@ class LaunchHandler(object):
             # WHDLoad. Otherwise the emulator will try to quit everything with
             # the WHDLoad quit key (when overriden).
             self.config["whdload_quit_key"] = ""
+        else:
+            self.config["whdload_quit_key"] = whdload.parse_quit_key(
+                self.config.get(Option.WHDLOAD_QUIT_KEY, "")
+            )
 
         if not whdload_args and not hdinst_args and not hd_startup:
             return

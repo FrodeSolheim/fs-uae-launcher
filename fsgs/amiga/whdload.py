@@ -16,6 +16,17 @@ def should_disable_drive_click() -> bool:
     return True
 
 
+def parse_quit_key(value: str) -> str:
+    """The raw key code in a whdload_quit_key, in hexadecimal as FS-UAE reads it
+    ("59"; "$59" too), or "" for no override: "0", or what is not a key code
+    (such as "auto")."""
+    try:
+        key = int(value.strip().removeprefix("$"), 16)
+    except ValueError:
+        return ""
+    return "{:02X}".format(key) if 0 < key <= 0x7F else ""
+
+
 def create_prefs_file(config: DefaultDict[str, str], path: str) -> bool:
     """Write a WHDLoad.prefs respecting options from config.
 
@@ -32,9 +43,9 @@ def create_prefs_file(config: DefaultDict[str, str], path: str) -> bool:
     if splash_delay:
         prefs = prefs.replace(";SplashDelay=0", "SplashDelay={}".format(int(splash_delay)))
 
-    quit_key = config[Option.WHDLOAD_QUIT_KEY]
+    quit_key = parse_quit_key(config[Option.WHDLOAD_QUIT_KEY])
     if quit_key:
-        prefs = prefs.replace(";QuitKey=$45", "QuitKey=${}".format(quit_key.upper()))
+        prefs = prefs.replace(";QuitKey=$45", "QuitKey=${}".format(quit_key))
 
     # Make sure the data is CRLF line terminated.
     prefs = prefs.replace("\r\n", "\n").replace("\n", "\r\n")
