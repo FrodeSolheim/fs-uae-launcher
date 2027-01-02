@@ -2,6 +2,7 @@ import sys
 
 import fsui
 from fsbc.application import app
+from fsgs.amiga.fsuae import FSUAE
 from fsgs.drivers.gamedriver import GameDriver
 from launcher.i18n import gettext
 from launcher.launcher_config import LauncherConfig
@@ -40,6 +41,11 @@ class LaunchGroup(fsui.Group):
         self.hori_layout.add(self.override_warning, margin_right=10)
         self.fullscreen_button = FullscreenToggleButton(self)
         self.hori_layout.add(self.fullscreen_button, fill=True)
+        # Only when both are found: FS-UAE 3 is started otherwise.
+        self.version_choice = None
+        if FSUAE.can_choose_version():
+            self.version_choice = VersionChoice(self)
+            self.hori_layout.add(self.version_choice, fill=True, margin_left=10)
         start_button = StartButton(self, gsc)
         self.hori_layout.add(start_button, fill=True, margin_left=10)
         # ConfigBehavior(self, [Option.FULLSCREEN])
@@ -53,6 +59,8 @@ class LaunchGroup(fsui.Group):
             # self.video_sync_checkbox,
             self.fullscreen_button,
         ]
+        if self.version_choice is not None:
+            widgets.append(self.version_choice)
         for widget in widgets:
             widget.set_visible(value != "1")
         self.progress_label.set_visible(value == "1")
@@ -86,6 +94,23 @@ class StartButton(fsui.Button):
 
         # def on_start_ready_signal(self):
         #     pass
+
+
+class VersionChoice(fsui.Choice):
+    """The FS-UAE version the Start button starts: FS-UAE 3 or FS-UAE 5."""
+
+    VERSIONS = ["3", "5"]
+
+    def __init__(self, parent):
+        super().__init__(parent, [f"FS-UAE {version}" for version in self.VERSIONS])
+        self.set_tooltip(gettext("FS-UAE Version to Start"))
+        SettingsBehavior(self, [Option.LAUNCHER_FS_UAE_VERSION])
+
+    def on_changed(self):
+        LauncherSettings.set(Option.LAUNCHER_FS_UAE_VERSION, self.VERSIONS[self.get_index()])
+
+    def on_launcher_fs_uae_version_setting(self, value):
+        self.set_index(self.VERSIONS.index("5" if value == "5" else "3"), signal=False)
 
 
 class ScreenInfoLabel(fsui.Label):

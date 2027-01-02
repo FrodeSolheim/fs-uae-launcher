@@ -782,6 +782,15 @@ options = {
         "min": 6,
         "max": 18,
     },
+    Option.LAUNCHER_FS_UAE_VERSION: {
+        "default": "3",
+        "description": ("FS-UAE Version to Start"),
+        "type": "Choice",
+        "values": [
+            ("3", "FS-UAE 3"),
+            ("5", "FS-UAE 5"),
+        ],
+    },
     Option.LAUNCHER_SETUP_WIZARD_FEATURE: {
         "default": "0",
         "description": ("Experimental Setup Wizard (Requires Restart)"),

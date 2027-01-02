@@ -29,6 +29,7 @@ CONFIG_KEY_BLACKLIST = [
     "last_rom_dir",
     "last_scan",
     "last_settings_page",
+    Option.LAUNCHER_FS_UAE_VERSION,
     Option.LAUNCHER_THEME,
     "lemon_url",
     "mobygames_url",

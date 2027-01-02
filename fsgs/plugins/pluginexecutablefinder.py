@@ -1,3 +1,4 @@
+import os
 import platform
 from os import path
 
@@ -42,9 +43,15 @@ FS_UAE_3_APP_NAMES = ["FS-UAE 3", "FS-UAE"]
 # the fs-uae-3 branch (FS-UAE 3's home until 3.2.35).
 FS_UAE_3_PROJECT_DIRS = ["fs-uae-3", "fs-uae"]
 
-# On Windows, FS-UAE 3 is in Libs/<this triplet>, next to the launcher's
-# Libs/x86_64-pc-windows-msvc (see build/__main__.py).
-FS_UAE_3_WINDOWS_TRIPLET = "x86_64-w64-mingw32"
+# On Windows, FS-UAE 3 and FS-UAE 5 are in Libs/<this triplet>, next to the
+# launcher's Libs/x86_64-pc-windows-msvc (see build/__main__.py).
+FS_UAE_WINDOWS_TRIPLET = "x86_64-w64-mingw32"
+
+# The name find_executable takes for FS-UAE 5, which the launcher can start
+# instead of FS-UAE 3 ("fs-uae"). Its program is FS-UAE in the downloads,
+# fs-uae-5 in a system package, and fs-uae in its source tree. FS-UAE and
+# fs-uae differ only in case: see check_executable_case.
+FS_UAE_5 = "fs-uae-5"
 
 
 class PluginExecutableFinder:
@@ -60,6 +67,8 @@ class PluginExecutableFinder:
 
 
 def find_executable(name: str):
+    if name == FS_UAE_5:
+        return find_fs_uae_5()
     if fsboot.development():
         exe_file = find_executable_in_development_project_dir(name)
         if exe_file:
@@ -73,6 +82,36 @@ def find_executable(name: str):
     exe_file = find_executable_in_side_by_side_plugin(name)
     if exe_file:
         return exe_file
+    return None
+
+
+def find_fs_uae_5():
+    """Finds FS-UAE 5 where FS-UAE 3 is looked for: in development mode in
+    the sibling project folder (../fs-uae/od-fs, where its build leaves it),
+    then in the launcher's own installation: on macOS in FS-UAE.app next to
+    the launcher's app, on Windows in Libs/x86_64-w64-mingw32, and elsewhere
+    as fs-uae-5 in the launcher's own folder (/usr/bin in a system install),
+    or as FS-UAE at the top of the folder the downloads are unpacked into
+    (the launcher is in Libs/<triplet> there)."""
+    print("- Find FS-UAE 5")
+    exe_dir = fsboot.executable_dir()
+    candidates = []
+    if fsboot.development():
+        project_dir = path.join(exe_dir, "..", "fs-uae", "od-fs")
+        candidates += [(project_dir, "fs-uae"), (project_dir, "FS-UAE")]
+    if System.macos and fsboot.is_frozen():
+        app = path.join(fsboot.app_dir(), "FS-UAE.app")
+        candidates.append((path.join(app, "Contents", "MacOS"), "FS-UAE"))
+    elif System.windows:
+        candidates.append((path.join(exe_dir, "..", FS_UAE_WINDOWS_TRIPLET), "FS-UAE"))
+    else:
+        candidates.append((exe_dir, "fs-uae-5"))
+        if path.basename(path.dirname(exe_dir)) == "Libs":
+            candidates.append((path.join(exe_dir, "..", ".."), "FS-UAE"))
+    for bin_dir, exe_name in candidates:
+        exe_file = path.join(bin_dir, get_exe_name(exe_name))
+        if check_executable_case(exe_file):
+            return exe_file
     return None
 
 
@@ -145,13 +184,13 @@ def find_executable_in_own_installation(name: str):
             for app_name in app_names
         ]
     elif System.windows:
-        bin_dirs = [path.join(fsboot.executable_dir(), "..", FS_UAE_3_WINDOWS_TRIPLET)]
+        bin_dirs = [path.join(fsboot.executable_dir(), "..", FS_UAE_WINDOWS_TRIPLET)]
     else:
         bin_dirs = [fsboot.executable_dir()]
     for bin_dir in bin_dirs:
         for exe_name in names:
             exe_file = path.join(bin_dir, get_exe_name(exe_name))
-            if check_executable(exe_file):
+            if check_executable_case(exe_file):
                 return exe_file
     return None
 
@@ -222,3 +261,15 @@ def check_executable(exe_file: str) -> bool:
     else:
         print(f"  Check executable {exe_file}: NO")
         return False
+
+
+def check_executable_case(exe_file: str) -> bool:
+    """Whether the executable exists with its name in exactly this case. On
+    Windows and macOS, fs-uae (FS-UAE 3) would otherwise also find FS-UAE
+    (FS-UAE 5), and the other way around."""
+    if not check_executable(exe_file):
+        return False
+    if path.basename(exe_file) in os.listdir(path.dirname(exe_file)):
+        return True
+    print("  - but its name differs in case: another FS-UAE version")
+    return False

@@ -4,11 +4,35 @@ import tempfile
 import traceback
 
 from fsbc.application import app
+from fsbc.settings import Settings
 from fsbc.system import macosx, windows
-from fsgs.plugins.pluginexecutablefinder import PluginExecutableFinder
+from fsgs.option import Option
+from fsgs.plugins.pluginexecutablefinder import FS_UAE_5, PluginExecutableFinder
 
 
 class FSUAE(object):
+    @classmethod
+    def can_choose_version(cls):
+        """Whether both FS-UAE 3 and FS-UAE 5 are found."""
+        finder = PluginExecutableFinder()
+        return bool(finder.find_executable("fs-uae") and finder.find_executable(FS_UAE_5))
+
+    @classmethod
+    def find_executable(cls):
+        """The FS-UAE to start: FS-UAE 3, unless FS-UAE 5 is chosen in the
+        settings and both are found."""
+        finder = PluginExecutableFinder()
+        fs_uae_3 = finder.find_executable("fs-uae")
+        if fs_uae_3 and Settings.instance().get(Option.LAUNCHER_FS_UAE_VERSION) == "5":
+            return finder.find_executable(FS_UAE_5) or fs_uae_3
+        return fs_uae_3
+
+    @classmethod
+    def starts_fs_uae_5(cls):
+        """Whether find_executable finds FS-UAE 5, and not FS-UAE 3."""
+        exe = cls.find_executable()
+        return bool(exe) and exe == PluginExecutableFinder().find_executable(FS_UAE_5)
+
     @classmethod
     def start_with_config(cls, config, cwd=None):
         print("FSUAE.start_with_config:")
@@ -20,12 +44,15 @@ class FSUAE(object):
                 tf.write(line.encode("UTF-8"))
                 tf.write(b"\n")
         args = [config_file]
+        if cls.starts_fs_uae_5():
+            # Only the session, without FS-UAE 5's workspace.
+            args.append("--workspace=0")
         return cls.start_with_args(args, cwd=cwd), config_file
 
     @classmethod
     def start_with_args(cls, args, cwd=None, **kwargs):
         print("FSUAE.start_with_args:", args)
-        exe = PluginExecutableFinder().find_executable("fs-uae")
+        exe = cls.find_executable()
         if exe is None:
             raise Exception("Could not find fs-uae executable")
         print("current dir (cwd): ", os.getcwd())
@@ -40,6 +67,7 @@ class FSUAE(object):
             if parts[-3:-1] == ["Contents", "MacOS"] and parts[-1] in (
                 "fs-uae",
                 "fs-uae-3",
+                "FS-UAE",
             ):
                 app_bundle = "/".join(parts[:-3])
                 print("app", app_bundle)

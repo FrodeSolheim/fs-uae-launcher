@@ -265,6 +265,7 @@ class Option(object):
     LAUNCHER_CLOSE_BUTTONS = "launcher_close_buttons"
     LAUNCHER_CONFIG_FEATURE = "launcher_config_feature"
     LAUNCHER_FONT_SIZE = "launcher_font_size"
+    LAUNCHER_FS_UAE_VERSION = "launcher_fs_uae_version"
     LAUNCHER_LOG_CONFIG = "launcher_log_config"
     LAUNCHER_SETUP_WIZARD_FEATURE = "launcher_setup_wizard_feature"
     LAUNCHER_THEME = "launcher_theme"

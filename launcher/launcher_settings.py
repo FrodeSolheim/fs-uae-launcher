@@ -70,6 +70,7 @@ class LauncherSettings(object):
         "last_tape_dir": "",
         "last_settings_page": "",
         Option.LAUNCHER_CLOSE_BUTTONS: "",
+        Option.LAUNCHER_FS_UAE_VERSION: "",
         Option.LAUNCHER_THEME: "",
         "low_latency_vsync": "",
         "maximized": "0",

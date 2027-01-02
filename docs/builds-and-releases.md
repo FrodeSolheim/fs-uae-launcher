@@ -79,6 +79,24 @@ the launcher does not look for it in the plugin folders (`plugins_dir`,
 `FS-UAE-Launcher` folder, as earlier versions did. The other emulators
 (DOSBox, MAME, ...) are still plugins.
 
+FS-UAE 5 is optional, and looked for in the same installation
+(`find_fs_uae_5`). When both versions are found, a drop-down next to the
+Start button chooses which one to start (FS-UAE 3 by default, the
+`launcher_fs_uae_version` setting); FS-UAE 5 alone is not used.
+`fs-uae-device-helper` is always FS-UAE 3's.
+
+| Where | FS-UAE 3 | FS-UAE 5 |
+| --- | --- | --- |
+| Development mode, looked in first | `../fs-uae-3/`, then `../fs-uae/` | `../fs-uae/od-fs/` |
+| Linux download | `Libs/<triplet>/fs-uae-3` | `FS-UAE`, at the top |
+| Linux packages | `/usr/bin/fs-uae-3` | `/usr/bin/fs-uae-5` |
+| Windows | `Libs/x86_64-w64-mingw32/fs-uae-3.exe` | `Libs/x86_64-w64-mingw32/FS-UAE.exe` |
+| macOS, next to the launcher's app | `FS-UAE 3.app` | `FS-UAE.app` |
+
+FS-UAE 3's older name `fs-uae` is still found after `fs-uae-3`. It differs
+from FS-UAE 5's `FS-UAE` only in case, so the finder compares the case of the
+name also on Windows and macOS, where the file system does not.
+
 The libraries stay in `_internal` so that FS-UAE 3 in the same Linux folder,
 which finds libraries in its own folder first (rpath `$ORIGIN`), does not use
 the launcher's, which can be other versions than the ones FS-UAE 3 bundles
