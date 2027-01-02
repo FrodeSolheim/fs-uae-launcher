@@ -19,7 +19,9 @@ FS-UAE Launcher uses the first of these:
    in a folder above FS-UAE Launcher (at the top of a USB drive, say) turns
    portable mode on too: remove it, or move FS-UAE Launcher out from under
    it.
-3. The `FS_UAE_BASE_DIR` environment variable.
+3. The `FS_UAE_BASE_DIR` environment variable. (On macOS, `.app` bundles
+   launched via Finder, the Dock, or Launchpad do not inherit shell
+   environment variables; use a `base-dir` file below instead.)
 4. The folder named in a `base-dir` file in `fs-uae-launcher`, then `fs-uae`,
    in your user configuration folder (`~/.config` on Linux,
    `~/Library/Preferences` on macOS, `%APPDATA%` on Windows, where the
