@@ -236,7 +236,7 @@ class FileDatabase(BaseDatabase):
         cursor = self.internal_cursor()
         cursor.execute("SELECT last_file_insert, last_file_delete FROM metadata")
         row = cursor.fetchone()
-        result = {"last_file_insert": row[0], "last_file_delete": row[0]}
+        result = {"last_file_insert": row[0], "last_file_delete": row[1]}
         return result
 
     def update_last_event_stamps(self):
