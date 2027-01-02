@@ -80,6 +80,7 @@ class AmigaChangesTestCase(unittest.TestCase):
     def test_changes_are_kept_and_the_emulators_files_left_alone(self) -> None:
         self.state.mkdir()
         (self.state / "Saved State 1.uss").write_bytes(b"state")
+        (self.state / "Saved State 1.png").write_bytes(b"picture")
         (self.state / "Disk.sdf").write_bytes(b"overlay")
 
         def play() -> None:
@@ -90,6 +91,7 @@ class AmigaChangesTestCase(unittest.TestCase):
         self.assertFalse(self.run_dir.exists())
         kept = {
             "Saved State 1.uss": b"state",
+            "Saved State 1.png": b"picture",
             "Disk.sdf": b"overlay",
             "DH0/Highs": b"9",
             "DH0/Old": b"FILE_IS_DELETED",

@@ -110,8 +110,9 @@ class LaunchHandler(object):
         self.config["save_states_dir"] = ""
         self.config["floppy_overlays_dir"] = ""
         self.config["flash_memory_dir"] = ""
-        # FS-UAE has saved states and floppy overlays at the top of the state folder.
-        self.changes = DriveChanges(self.get_state_dir(), (".uss", ".sdf"))
+        # FS-UAE has saved states, their pictures and floppy overlays at the top of the state
+        # folder.
+        self.changes = DriveChanges(self.get_state_dir(), (".uss", ".png", ".sdf"))
 
         self.config["cdroms_dir"] = FSGSDirectories.get_cdroms_dir()
         self.config["configurations_dir"] = FSGSDirectories.get_configurations_dir()
