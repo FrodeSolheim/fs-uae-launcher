@@ -654,7 +654,7 @@ options = {
             ("picasso-iv-z3", "Picasso IV Zorro III"),
         ],
     },
-    Option.GRAPHICS_MEMORY: {
+    Option.GRAPHICS_CARD_MEMORY: {
         "default": "",
         "description": N_("Graphics Card RAM"),
         "type": "Choice",

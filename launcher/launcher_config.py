@@ -110,7 +110,7 @@ cfg = [
     ("cdrom_drive_0_delay", "", "checksum", "sync"),
     ("cpu", "", "checksum", "sync"),
     ("graphics_card", "", "checksum", "sync"),
-    ("graphics_memory", "", "checksum", "sync"),
+    ("graphics_card_memory", "", "checksum", "sync"),
     ("accelerator", "", "checksum", "sync"),
     ("accelerator_memory", "", "checksum", "sync"),
     ("blizzard_scsi_kit", "", "checksum", "sync"),
@@ -210,6 +210,7 @@ for _i in range(Amiga.MAX_HARD_DRIVES):
 renamed_keys = {
     "x_whdload_args": Option.WHDLOAD_ARGS,
     "x_whdload_version": Option.WHDLOAD_VERSION,
+    "graphics_memory": Option.GRAPHICS_CARD_MEMORY,
 }
 
 

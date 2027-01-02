@@ -371,14 +371,14 @@ def _graphics_card(c, f):
 
 
 # noinspection PyUnusedLocal,SpellCheckingInspection,PyUnresolvedReferences
-def _graphics_memory(c, f):
-    if c.graphics_memory.explicit:
-        value = c.graphics_memory.explicit
+def _graphics_card_memory(c, f):
+    if c.graphics_card_memory.explicit:
+        value = c.graphics_card_memory.explicit
     elif c.uae_gfxcard_size == "0":
         value = "0"
     else:
         value = int(c.uae_gfxcard_size) * 1024
-    c.graphics_memory = value
+    c.graphics_card_memory = value
 
 
 # noinspection PyUnusedLocal,SpellCheckingInspection,PyUnresolvedReferences
@@ -1842,7 +1842,7 @@ def expand_config(c, f):
     _uae_cpu_24bit_addressing(c, f)
     _uae_gfxcard_type(c, f)
     _uae_gfxcard_size(c, f)
-    _graphics_memory(c, f)
+    _graphics_card_memory(c, f)
     _uae_cpuboard_type(c, f)
     _int_accelerator_name(c, f)
     _slow_memory(c, f)

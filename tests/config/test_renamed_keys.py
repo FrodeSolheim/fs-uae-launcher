@@ -42,6 +42,16 @@ class RenamedKeysTest(unittest.TestCase):
         rename_old_keys(config)
         self.assertEqual(config, {})
 
+    def test_graphics_memory_is_renamed_to_graphics_card_memory(self) -> None:
+        config = {"graphics_memory": "16384"}
+        rename_old_keys(config)
+        self.assertEqual(config, {"graphics_card_memory": "16384"})
+
+    def test_graphics_card_memory_wins_over_graphics_memory(self) -> None:
+        config = {"graphics_memory": "16384", "graphics_card_memory": "32768"}
+        rename_old_keys(config)
+        self.assertEqual(config, {"graphics_card_memory": "32768"})
+
 
 if __name__ == "__main__":
     unittest.main()

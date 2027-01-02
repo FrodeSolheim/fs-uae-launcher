@@ -200,7 +200,7 @@ class MemoryGroup(fsui.Panel):
         self.add_widget(config_widget_factory.create(self, Option.FAST_MEMORY))
         self.add_widget(config_widget_factory.create(self, Option.ACCELERATOR_MEMORY))
         self.add_widget(fsui.Label(self, ""))
-        self.add_widget(config_widget_factory.create(self, Option.GRAPHICS_MEMORY))
+        self.add_widget(config_widget_factory.create(self, Option.GRAPHICS_CARD_MEMORY))
 
     def add_widget(self, widget):
         if self.hori_counter % 2 == 0:
