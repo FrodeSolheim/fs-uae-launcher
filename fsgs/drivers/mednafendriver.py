@@ -75,7 +75,10 @@ class MednafenDriver(GameDriver):
                 # current_task.set_progress(dst_name)
 
                 dst = os.path.join(temp_dir, dst_name)
-                self.fsgc.file.copy_game_file(src, dst)
+                # Cue sheets are written here below, perhaps over this file, so
+                # only the (large) tracks can be links to the user's files.
+                is_cue_sheet = dst_name.lower().endswith(".cue")
+                self.fsgc.file.copy_game_file(src, dst, link=not is_cue_sheet)
 
             # cue_sheets = self.get_cue_sheets_for_game_uuid(game_uuid)
             cue_sheets = json.loads(self.options[Option.CUE_SHEETS])

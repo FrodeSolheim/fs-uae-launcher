@@ -44,6 +44,7 @@ The changes in each version of FS-UAE Launcher, newest first. From 3.3.0 on, the
 
 ### Fixed
 
+- A game can no longer change your own files. The files a game is started with were hard links to the originals when those were not in an archive (downloaded games too) and were on the same disk as the temporary folder, so saved games and high scores were also written to the originals, and written there again at each later start. They are now copies; only CD images, which are never written to, can still be links. Files that were changed before are not put back: if a game is reported to have missing files, replace them with the originals.
 - A game that deleted a file from its hard drive (an unpacked hard drive, such as a .zip) no longer ends with a TypeError after FS-UAE quits, which left the temporary folder behind, and the file stays deleted the next time instead of coming back empty.
 - Each joystick is no longer listed a second time, with its name in quotes, among the devices for the joystick ports: the device helper's SDLName line was taken for a device.
 - The joystick configuration starts from the bundled config for the controller again: SDL 2.26 and newer put a checksum of the controller's name in its GUID, which the bundled configs, named by GUIDs from before, do not have. A GUID without its config is now also tried without the checksum, as SDL does.

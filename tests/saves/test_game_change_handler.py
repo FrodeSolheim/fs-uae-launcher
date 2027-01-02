@@ -58,6 +58,15 @@ class GameChangeHandlerTestCase(unittest.TestCase):
         drive = self.run_game("Run3", lambda d: None)
         self.assertEqual((drive / "Highscores").read_bytes(), b"NEW 1\n")
 
+    def test_restoring_does_not_write_to_a_linked_file(self) -> None:
+        self.run_game("Run1", lambda d: (d / "Highscores").write_bytes(b"ZZZ 9999\n"))
+        drive = self.new_drive("Run2")
+        original = self.temp / "Original"
+        os.link(drive / "Highscores", original)
+        GameChangeHandler(str(drive)).init(str(self.state_dir))
+        self.assertEqual((drive / "Highscores").read_bytes(), b"ZZZ 9999\n")
+        self.assertEqual(original.read_bytes(), b"AAA 1000\n")
+
 
 if __name__ == "__main__":
     unittest.main()

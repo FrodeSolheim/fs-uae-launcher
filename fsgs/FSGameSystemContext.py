@@ -155,19 +155,23 @@ class FileContext(BaseContext):
         print("*** on_show_license_information not implemented ***")
         raise Exception("on_show_license_information not implemented")
 
-    def copy_game_file(self, src, dst):
+    def copy_game_file(self, src, dst, link=False):
+        """Copies the file src refers to (a path or URI, also in an archive)
+        to dst. With link, dst can be a hard link to the user's own file:
+        only for large files that nothing writes to, such as CD images, since
+        what is written to dst is then also written to the original."""
         try:
-            return self._copy_game_file(src, dst)
+            return self._copy_game_file(src, dst, link)
         except NotFoundError as e:
             if self.context.config.get("download_file"):
                 # we should be able to find all missing files after we have
                 # downloaded and extracted this archive
                 self.download_game_file_archive(self.context.config.get("download_file"))
                 # now try to re-open the file (should be found in the cache
-                return self._copy_game_file(src, dst)
+                return self._copy_game_file(src, dst, link)
             raise e
 
-    def _copy_game_file(self, src, dst):
+    def _copy_game_file(self, src, dst, link):
         ifs = self.open(src, prefer_path=True)
         if not ifs:
             raise NotFoundError("Could not find file for {0}".format(src))
@@ -178,13 +182,14 @@ class FileContext(BaseContext):
 
         if isinstance(ifs, str):
             # we got a direct path
-            try:
-                os.link(ifs, dst)
-                return
-            except Exception:
-                # couldn't link file, normal on non-unix systems and also
-                # if the files are on different file systems
-                pass
+            if link:
+                try:
+                    os.link(ifs, dst)
+                    return
+                except Exception:
+                    # couldn't link file, normal if the files are on
+                    # different file systems
+                    pass
             shutil.copyfile(ifs, dst)
         else:
             dst_partial = dst + ".partial"

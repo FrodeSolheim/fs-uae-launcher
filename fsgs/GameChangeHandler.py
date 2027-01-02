@@ -53,6 +53,10 @@ class GameChangeHandler(object):
                     print("- updating file", sourcepath[lstate_dir + 1 :])
                     if not os.path.isdir(os.path.dirname(destpath)):
                         os.makedirs(os.path.dirname(destpath))
+                    if os.path.lexists(destpath):
+                        # Replaced, not written to: it can be a hard link to
+                        # the user's own file.
+                        os.remove(destpath)
                     shutil.copyfile(sourcepath, destpath)
                 first_iteration = False
         else:
