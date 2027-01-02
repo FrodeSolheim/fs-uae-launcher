@@ -15,14 +15,13 @@ be incorporated into this document include:
 
 ## Python version and tests
 
-The launcher runs on Python 3.10 or newer: the Linux packages (OBS) use the
-distribution's own Python, and the oldest they are built for is Ubuntu 22.04's
-3.10 (Debian 12 has 3.11). The downloads bundle a newer Python
-(`.python-version`). So the code must not use anything newer than 3.10, also
-in `fsgameutil` (a copy of FS-UAE's, which is checked for 3.10 there). Raise
-the minimum (`requires-python` and ruff's `target-version` in `pyproject.toml`,
-`debian/control`, `fs-uae-launcher.spec`, `.github/workflows/tests.yml`) when
-Ubuntu 22.04 leaves the OBS builds.
+The launcher needs Python 3.12 or newer, as FS-UAE 5 does, so that the two can
+share code (`fsgameutil`, a copy of FS-UAE's). The Linux packages (OBS) use the
+distribution's own Python, so the oldest Ubuntu they can be built for is 24.04,
+and the oldest Debian 13. The downloads bundle a newer Python
+(`.python-version`). So the code must not use anything newer than 3.12. The
+minimum is in `pyproject.toml` (`requires-python` and ruff's `target-version`),
+`debian/control`, `fs-uae-launcher.spec` and `.github/workflows/tests.yml`.
 
 The code is formatted and checked with ruff, the same version and settings as
 FS-UAE's (`pyproject.toml`); the tests workflow checks it too:
@@ -31,11 +30,11 @@ FS-UAE's (`pyproject.toml`); the tests workflow checks it too:
     uv run ruff check
 
 `tests/run.py` compiles every Python file, imports every module and runs the
-unit tests; the tests workflow runs it on Python 3.10 and on the downloads'
+unit tests; the tests workflow runs it on Python 3.12 and on the downloads'
 Python:
 
     uv run --locked python tests/run.py
-    UV_PYTHON=3.10 UV_PROJECT_ENVIRONMENT=.venv-3.10 \
+    UV_PYTHON=3.12 UV_PROJECT_ENVIRONMENT=.venv-3.12 \
         uv run --locked python tests/run.py
 
 ## Running without installing

@@ -52,8 +52,6 @@ class FSUAEAmigaDriver(GameDriver):
 
         # self.temp_dir = self.fsgc.temp_dir("amiga")
 
-        # self.change_handler = GameChangeHandler(self.temp_dir)
-
         # self.firmware_dir = self.prepare_firmware("Amiga Firmware")
         # config = self.fsgc.config.copy()
 
@@ -96,9 +94,6 @@ class FSUAEAmigaDriver(GameDriver):
             save_state_handler,
             temp_dir=self.cwd.path,
         )
-
-        # self.change_handler.init(self.fsgc.get_game_state_dir(),
-        #         ignore=["*.uss", "*.sdf"])
 
         # self.launch_handler.config["joystick_port_0"] = \
         #         self.inputs[1].device_id
@@ -168,7 +163,6 @@ class FSUAEAmigaDriver(GameDriver):
 
         self.launch_handler.update_changes()
         self.launch_handler.cleanup()
-        # self.change_handler.update(self.fsgc.get_game_state_dir())
 
     def get_game_refresh_rate(self):
         # FIXME: Now assuming that all games are PAL / 50 Hz

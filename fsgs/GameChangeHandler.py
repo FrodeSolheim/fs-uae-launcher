@@ -10,6 +10,9 @@ DELETED_MARKER = b"FILE_IS_DELETED"
 
 
 class GameChangeHandler(object):
+    """For the other emulators' games. Amiga, CDTV and CD32 games use
+    fsgameutil.drivechanges, which has the same files in the state directory."""
+
     def __init__(self, path):
         self._preserve_changes_dir = path
 

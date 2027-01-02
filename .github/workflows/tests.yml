@@ -1,5 +1,5 @@
 # Runs tests/run.py (every file compiled and every module imported, then the
-# unit tests) on the oldest Python the launcher supports, Ubuntu 22.04's 3.10
+# unit tests) on the oldest Python the launcher supports, 3.12
 # (pyproject.toml's requires-python; the OBS packages run on the distributions'
 # own Python), and on the one the dists bundle (.python-version); and checks
 # the code with ruff (pyproject.toml).
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.14"]
+        python: ["3.12", "3.14"]
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:

@@ -3,8 +3,8 @@ name = "fs-uae-launcher-3"
 version = "3.3.0"
 description = "FS-UAE Launcher"
 readme = "README.md"
-# The oldest Python the Linux packages run on: Ubuntu 22.04's (docs/compiling.md).
-requires-python = ">=3.10"
+# The same as FS-UAE 5's (docs/compiling.md).
+requires-python = ">=3.12"
 dependencies = [
     "lhafile>=0.4.1",
     "macholib>=1.16.3",
@@ -37,7 +37,7 @@ default-groups = ["dev", "lint"]
 
 [tool.ruff]
 required-version = "==0.17.4"
-target-version = "py310"
+target-version = "py312"
 # Third-party code, and fsgameutil, a copy of FS-UAE's (fsgameutil/SOURCE),
 # checked there.
 exclude = [".venv", "attic", "amitools", "fsgameutil", "oyoyo"]

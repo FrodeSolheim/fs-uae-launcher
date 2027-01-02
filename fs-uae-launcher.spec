@@ -48,7 +48,7 @@ Requires: python3dist(pyopengl)
 Requires: python3-lhafile >= 0.4.1
 Requires: python3-requests
 Requires: python3-setuptools
-BuildRequires: python3-devel >= 3.10
+BuildRequires: python3-devel >= 3.12
 BuildRequires: python3-lhafile >= 0.4.1
 BuildRequires: python3-setuptools
 

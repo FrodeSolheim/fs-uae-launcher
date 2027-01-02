@@ -12,6 +12,7 @@ from fsbc.paths import Paths
 from fsbc.resources import Resources
 from fsbc.task import TaskFailure, current_task
 from fsgameutil import whdloadsupport
+from fsgameutil.drivechanges import DriveChanges
 from fsgs.amiga import whdload
 from fsgs.amiga.adffileextractor import ADFFileExtractor
 from fsgs.amiga.amiga import Amiga
@@ -24,7 +25,6 @@ from fsgs.archive import Archive
 from fsgs.download import Downloader, whdload_support_fetch
 from fsgs.drivers.gamedriver import GameDriver
 from fsgs.FSGSDirectories import FSGSDirectories
-from fsgs.GameChangeHandler import GameChangeHandler
 from fsgs.GameNameUtil import GameNameUtil
 from fsgs.knownfiles import (
     ACTION_REPLAY_MK_II_2_14_MOD_ROM,
@@ -72,7 +72,7 @@ class LaunchHandler(object):
         # self.stop_flag = False
 
         self.temp_dir = temp_dir
-        self.change_handler = None
+        self.changes = None
 
         self.use_relative_paths = self.config.get(Option.RELATIVE_TEMP_FEATURE, "") == "1"
 
@@ -110,7 +110,8 @@ class LaunchHandler(object):
         self.config["save_states_dir"] = ""
         self.config["floppy_overlays_dir"] = ""
         self.config["flash_memory_dir"] = ""
-        self.change_handler = GameChangeHandler(self.temp_dir)
+        # FS-UAE has saved states and floppy overlays at the top of the state folder.
+        self.changes = DriveChanges(self.get_state_dir(), (".uss", ".sdf"))
 
         self.config["cdroms_dir"] = FSGSDirectories.get_cdroms_dir()
         self.config["configurations_dir"] = FSGSDirectories.get_configurations_dir()
@@ -1070,12 +1071,34 @@ class LaunchHandler(object):
     def init_changes(self):
         print("LaunchHandler.init_changes")
         self.on_progress(gettext("Restoring changes..."))
-        self.change_handler.init(self.get_state_dir(), ignore=["*.uss", "*.sdf"])
+        try:
+            self.changes.restore(self.temp_dir)
+        except OSError as e:
+            # Not started without what was saved.
+            traceback.print_exc()
+            raise TaskFailure(
+                gettext("The saved files in {path} could not be restored: {error}").format(
+                    path=self.get_state_dir(), error=e
+                )
+            ) from e
 
     def update_changes(self):
         print("LaunchHandler.update_changes")
         self.on_progress(gettext("Saving changes..."))
-        self.change_handler.update(self.get_state_dir())
+        try:
+            failed = self.changes.keep()
+            error = ", ".join(failed)
+        except OSError as e:
+            traceback.print_exc()
+            error = str(e)
+        if error:
+            # The temporary folder is not deleted then, so what was saved is still there.
+            raise TaskFailure(
+                gettext(
+                    "What the game has saved could not be kept in {path}: {error}\n\n"
+                    "The files are still in {temp_dir}"
+                ).format(path=self.get_state_dir(), error=error, temp_dir=self.temp_dir)
+            )
 
     def cleanup(self):
         print("LaunchHandler.cleanup")
