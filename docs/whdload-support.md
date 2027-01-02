@@ -180,7 +180,8 @@ https://www.amigaforever.com/kb/15-120 for more information about relevant kicks
 
 - WHDLoad quit key
 - State dir name
-- Unsafe save states
+- Save states: from 3.3.0 they can be used with WHDLoad games too. A state does not contain the
+  files the game has saved, so one that is loaded after the game has saved more may not match them.
 
 ## Related options
 

@@ -102,6 +102,9 @@ class LaunchHandler(object):
                 self.temp_dir = tempfile.mkdtemp(prefix="fs-uae-")
         print("temp dir", self.temp_dir)
         self.config["floppies_dir"] = self.temp_dir
+        # Saved states refer to files in this folder with $RUN/ in place of its path,
+        # so that they can be loaded in the next launch, which has another folder.
+        self.config["run_dir"] = self.temp_dir
         print("state dir", self.get_state_dir())
         self.config["state_dir"] = self.get_state_dir()
         self.config["save_states_dir"] = ""
@@ -466,42 +469,27 @@ class LaunchHandler(object):
             src = dest
         elif src.startswith("hd://game/"):
             self.unpack_game_hard_drive(index, src)
-            self.disable_save_states()
             return
         elif src.startswith("file_list:"):
             self.unpack_game_hard_drive(index, src)
-            self.disable_save_states()
             return
         elif src.startswith("hd://template/workbench/"):
             self.prepare_workbench_hard_drive(index, src)
-            self.disable_save_states()
             return
         elif src.startswith("hd://template/empty/"):
             self.prepare_empty_hard_drive(index, src)
-            self.disable_save_states()
             return
 
         if ext in Archive.extensions:
             print("zipped hard drive", src)
             self.unpack_hard_drive(index, src)
-            self.disable_save_states()
 
         elif src.endswith("HardDrive"):
             print("XML-described hard drive", src)
             self.unpack_hard_drive(index, src)
-            self.disable_save_states()
         else:
             src = Paths.expand_path(src)
             self.config[key] = src
-
-    def disable_save_states(self):
-        # Save states cannot currently be used with temporarily created
-        # hard drives, as HD paths are embedded into the save states, and
-        # restoring the save state causes problems.
-
-        if self.config.get("unsafe_save_states") == "1":
-            return
-        self.config["save_states"] = "0"
 
     def prepare_workbench_hard_drive(self, i, src):
         # dir_name = "DH{0}".format(i)
